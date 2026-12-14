@@ -1,5 +1,7 @@
 #include <spdlog/spdlog.h>
 #include "Mods.hpp"
+#include <algorithm>
+#include "utility/FunctionHook.hpp"
 #include "Config.hpp"
 #include "imgui_internal.h"
 #include "mods/Coroutine/Coroutines.hpp"
@@ -431,17 +433,38 @@ Mods::Mods()
 }
 
 std::optional<std::string> Mods::on_initialize(const bool& load_configs) {
+    // TU8 port: only these mods are required for the trainer to run at all; any other mod that
+    // fails to initialize (e.g. a pattern that no longer matches) is disabled on its own.
+    static const std::string_view core_mods[] = { "GameplayStateTracker", "InputSystem", "PlayerTracker" };
+    m_failed_mods.clear();
     for (auto& mod : m_mods) {
         spdlog::info("{:s}::on_initialize()", mod->get_name().data());
 
-        if (auto e = mod->on_initialize(); e != std::nullopt) {
-            spdlog::info("{:s}::on_initialize() has failed: {:s}", mod->get_name().data(), *e);
-            return e;
+        FunctionHook::set_current_owner(mod.get());
+        auto e = mod->on_initialize();
+        FunctionHook::set_current_owner(nullptr);
+
+        if (e != std::nullopt) {
+            const bool is_core = std::find(std::begin(core_mods), std::end(core_mods), mod->get_name()) != std::end(core_mods);
+            spdlog::error("{:s}::on_initialize() has failed: {:s}{}", mod->get_name().data(), *e, is_core ? " (core mod, aborting)" : " (mod disabled)");
+            if (is_core) {
+                return e;
+            }
+            FunctionHook::remove_all_owned_by(mod.get());
+            mod->m_init_error = *e;
+            if (mod->m_is_enabled) {
+                *mod->m_is_enabled = false;
+            }
+            m_failed_mods.push_back(std::string{ mod->get_name() });
         }
+    }
+    if (!m_failed_mods.empty()) {
+        spdlog::warn("{} mod(s) disabled because they failed to initialize on this game version", m_failed_mods.size());
     }
 
     for (auto& i : m_mods)
-        i->after_all_inits();
+        if (!i->init_failed())
+            i->after_all_inits();
 
     if (load_configs)
     {
@@ -484,6 +507,7 @@ void Mods::set_focused_mod(const std::string& modName) const
 
 void Mods::on_frame() const {
     for (auto& mod : m_mods) {
+        if (mod->init_failed()) continue;
         mod->on_frame();
     }
 }
@@ -491,6 +515,10 @@ void Mods::on_frame() const {
 void Mods::save_mods() {
     for (auto& mod : m_mods) {
         if (mod->get_name() == "AprilFools") {
+            continue;
+        }
+
+        if (mod->init_failed()) {
             continue;
         }
 
@@ -520,6 +548,9 @@ void Mods::load_mods(const std::optional<utility::Config>& cfg) const {
         std::string togglename = std::string(mod->get_name());
         togglename.append("_on");
 
+	    if (mod->init_failed()) {
+	    	continue;
+	    }
 	    if (mod->m_is_enabled) {
 	    	*mod->m_is_enabled = m_config.get<bool>(togglename).value_or(false);
 	    	mod->on_config_load(m_config);
@@ -529,12 +560,14 @@ void Mods::load_mods(const std::optional<utility::Config>& cfg) const {
 
 void Mods::on_draw_debug_ui() const {
 	for (auto& mod : m_mods) {
+		if (mod->init_failed()) continue;
 		mod->on_draw_debug_ui();
 	}
 }
 
 void Mods::on_draw_ui() const {
     for (auto& mod : m_mods) {
+        if (mod->init_failed()) continue;
         mod->on_draw_ui();
     }
 }
@@ -547,6 +580,23 @@ void Mods::draw_entry(Mod* mod){
     }
 
     const auto window = ImGui::GetCurrentWindow();
+
+    if (mod->init_failed()) {
+        // TU8 port: show the mod greyed out with the reason it could not be initialized.
+        // (imgui 1.83 has no BeginDisabled; use the internal item flag + alpha)
+        ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
+        ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * 0.5f);
+        bool off = false;
+        ImGui::Checkbox(mod->get_checkbox_name().c_str(), &off);
+        ImGui::SameLine();
+        ImGui::TextUnformatted((mod->m_full_name_string + " [unavailable]").c_str());
+        ImGui::PopStyleVar();
+        ImGui::PopItemFlag();
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+            ImGui::SetTooltip("Not working on this game version yet:\n%s", mod->m_init_error.c_str());
+        }
+        return;
+    }
 
     ImGui::Checkbox(mod->get_checkbox_name().c_str(), mod->m_is_enabled);
     ImGui::SameLine();

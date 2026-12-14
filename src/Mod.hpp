@@ -417,6 +417,9 @@ public:
     virtual void on_draw_ui() {}
 	virtual void on_draw_debug_ui() {}
     bool* m_is_enabled{ nullptr };
+    // TU8 port: set when on_initialize() failed; the mod is then kept out of the UI/config/frame loops.
+    std::string m_init_error{};
+    bool init_failed() const { return !m_init_error.empty(); }
     //bool& m_is_enabled = *ischecked;
     int m_on_page = Page_None;
     //ModKey modkeytoggle = ModKey("hotkey_on");
@@ -462,7 +465,8 @@ public:
 		g_keyBinds.Get()->AddBind(std::string(get_name()),
 			[this]() {
 
-				if(m_is_enabled != nullptr) *m_is_enabled = !*m_is_enabled;
+				if (init_failed() || m_is_enabled == nullptr) return;
+				*m_is_enabled = !*m_is_enabled;
 
                 {
                     ImGuiToast toast(*m_is_enabled ? ImGuiToastType_Success : ImGuiToastType_Error, 500);

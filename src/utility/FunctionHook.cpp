@@ -37,6 +37,11 @@ FunctionHook::FunctionHook(Address target, Address destination, bool useLog)
     if (const auto status = MH_CreateHook(target.as<LPVOID>(), destination.as<LPVOID>(), reinterpret_cast<LPVOID*>(&m_original)); status == MH_OK) {
         m_target = target;
         m_destination = destination;
+        m_owner = s_current_owner;
+        {
+            std::scoped_lock __{ s_registry_mutex };
+            s_registry.push_back(this);
+        }
 
         if (_useLog)
             spdlog::info("Hook init successful {:p}->{:p}", target.ptr(), destination.ptr());
@@ -54,6 +59,21 @@ FunctionHook::FunctionHook(Address target, Address destination, bool useLog)
 
 FunctionHook::~FunctionHook() {
     remove();
+    std::scoped_lock __{ s_registry_mutex };
+    s_registry.erase(std::remove(s_registry.begin(), s_registry.end(), this), s_registry.end());
+}
+
+void FunctionHook::remove_all_owned_by(const void* owner) {
+    if (owner == nullptr) {
+        return;
+    }
+    std::scoped_lock __{ s_registry_mutex };
+    for (auto* h : s_registry) {
+        if (h->m_owner == owner) {
+            spdlog::warn("Removing hook {:x} of a mod that failed to initialize", h->m_target);
+            h->remove();
+        }
+    }
 }
 
 bool FunctionHook::create() {

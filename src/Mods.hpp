@@ -29,6 +29,11 @@ public:
         return m_config;
     }
 
+	// TU8 port: names of mods that failed on_initialize() and were disabled
+	const auto& get_failed_mods() const {
+		return m_failed_mods;
+	}
+
 	const auto& get_mods() const {
         return m_mods;
     }
@@ -36,6 +41,7 @@ public:
 private:
     mutable std::string m_focused_mod;
     std::vector<std::unique_ptr<Mod>> m_mods;
+    std::vector<std::string> m_failed_mods;
     utility::Config m_config;
 
     std::unique_ptr<Coroutines::Coroutine<void(Mods::*)(), Mods*>> m_init_sdk_coroutine = std::make_unique<Coroutines::Coroutine<void(Mods::*)(), Mods*>>(&Mods::init_sdk, true, true);
@@ -43,7 +49,8 @@ private:
     void init_sdk()
     {
         for (const auto& i : m_mods)
-            i->on_sdk_init();
+            if (!i->init_failed())
+                i->on_sdk_init();
         m_init_sdk_coroutine->stop();
         m_init_sdk_coroutine = nullptr;
     }

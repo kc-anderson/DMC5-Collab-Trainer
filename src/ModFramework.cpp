@@ -1601,7 +1601,11 @@ void ModFramework::draw_options() const
 
                 ImGui::Separator();
 
-                current_mod->on_draw_ui();
+                if (current_mod->init_failed()) {
+                    ImGui::TextWrapped("Unavailable on this game version: %s", current_mod->m_init_error.c_str());
+                } else {
+                    current_mod->on_draw_ui();
+                }
             
 #ifndef NDEBUG
                 ImGui::PushStyleColor(ImGuiCol_WindowBg, {0.15f, 0.15f, 0.15f, 0.94f});
