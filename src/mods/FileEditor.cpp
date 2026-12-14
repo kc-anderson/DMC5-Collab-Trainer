@@ -190,18 +190,11 @@ naked void FileEditor::scroll_list_detour(){
         jmp  original_code
 
     original_code:
-        mov  [r15], rax
-        mov  eax, [r15]
-        jmp  m_scroll_list_jmp_ret
-        push r8
-        mov ecx, dword ptr [rdi+0xE8]
-        lea r8, FileEditor::get_costume_list_size
-        call r8
-        pop r8
-        pop rcx
-        mov [r15], rax
-        mov eax, [r15]
-        jmp qword ptr [m_scroll_list_jmp_ret]
+        // TU8 (ui2120GUI.updateCostumeList +0x281): mov [r14],eax; mov eax,[r14]  (TU6 used r15). The 1.23ca detour
+        // wrote 'mov [r15], rax' (8 bytes) where the game writes a dword; restored to the game's dword store.
+        mov  dword ptr [r14], eax
+        mov  eax, dword ptr [r14]
+        jmp  qword ptr [m_scroll_list_jmp_ret]
     }
 }
 
@@ -213,13 +206,13 @@ naked void FileEditor::costume_list_detour() {
     custom_list:
         cmp  eax, 0x8
         jnl  jmp_jnl
-        cmp  byte ptr [r13 + 0xE8], 0
+        cmp  byte ptr [r14 + 0xE8], 0
         je   lea_nero
-        cmp  byte ptr [r13 + 0xE8], 1
+        cmp  byte ptr [r14 + 0xE8], 1
         je   lea_dante
-        cmp  byte ptr [r13 + 0xE8], 2
+        cmp  byte ptr [r14 + 0xE8], 2
         je   lea_gilver
-        cmp  byte ptr [r13 + 0xE8], 3
+        cmp  byte ptr [r14 + 0xE8], 3
         je   lea_vergil
 
     lea_nero:
@@ -247,11 +240,11 @@ naked void FileEditor::costume_list_detour() {
         jmp  original_result
 
     original_code:
-        cmp  eax, [rdx + 0x18]
+        cmp  eax, dword ptr [rcx + 0x18] // TU8: list in rcx (TU6 rdx), ui2120GUI in r14 (TU6 r13)
         jnl  jmp_jnl
 
     load_original_array:
-        mov  rcx, [rdx + 0x10]
+        mov  rcx, [rcx + 0x10]
 
     original_result:
         test rcx, rcx
@@ -295,12 +288,13 @@ std::optional<std::string> FileEditor::on_initialize() {
   load_sys_mods();
 
   auto file_loader_fn = m_patterns_cache->find_addr(base, "40 53 57 41 55 41 57 48 83 EC 48 49");
-  auto costume_list_maker_fn = m_patterns_cache->find_addr(base, "48 8B C4 55 53 41 55 41 56 48 8D 68 A1");
+  // TU8: setupCostumeList's prologue changed; resolved from the TU8 method table, fallback = TU8 prologue
+  auto costume_list_maker_fn = find_method_addr("app.ui2120GUI", "setupCostumeList", "40 55 53 41 56 41 57 48 8D 6C 24 C1 48 81 EC E8 00 00 00 45 33 FF 4C 8B F2 48 8B 92 30 01 00 00");
   auto selected_costume_processor_fn = m_patterns_cache->find_addr(base, "48 89 5C 24 18 57 48 83 EC 20 C7 82 C0 00 00 00 09 00 00 00 48 8B FA");
   auto ui_costume_name_fn = m_patterns_cache->find_addr(base, "48 89 5C 24 10 57 48 83 EC 20 41 8B F8 48 8D 59 40 4C 8B C2 48 8B CB 48 8D 54 24 30 E8 DF FD FF FF 48 8B 44 24 30 48 3B 03");
 
-  auto scroll_list_addr = m_patterns_cache->find_addr(base, "41 89 07 41 8B 07");
-  auto costume_list_addr = m_patterns_cache->find_addr(base, "3B 42 18 7D 56");
+  auto scroll_list_addr = m_patterns_cache->find_addr(base, "41 89 06 41 8B 06 41 3B C4 7F"); // TU8: DevilMayCry5.exe+37FBF1 (TU6 '41 89 07 41 8B 07', r15 -> r14)
+  auto costume_list_addr = m_patterns_cache->find_addr(base, "3B 41 18 7D ? 48 8B 49 10 48 85 C9 75"); // TU8: DevilMayCry5.exe+380537 (TU6 '3B 42 18 7D 56', rdx -> rcx)
   //auto ui_costume_name_manager_addr = patterns->find_addr(base, "49 8B 44 C1 38 48 8B 5C 24 38 48 83 C4 20 5F");
 
   if (!file_loader_fn) {
@@ -341,7 +335,8 @@ std::optional<std::string> FileEditor::on_initialize() {
       return "Failed to initialize m_costume_list_hook";
   }
 
-  FileEditor::m_costume_list_jnl_ret = costume_list_addr.value() + 0x5B;
+  // TU8 port: jge target from the rel8 at +3 (TU6 used a fixed +0x5B, which TU8 happens to keep)
+  FileEditor::m_costume_list_jnl_ret = costume_list_addr.value() + 5 + *(int8_t*)(costume_list_addr.value() + 4);
 
   m_file_loader_hook = std::make_unique<FunctionHook>(*file_loader_fn, (uintptr_t)&FileEditor::file_loader_internal);
   m_costume_list_maker_hook = std::make_unique<FunctionHook>(*costume_list_maker_fn, (uintptr_t)&FileEditor::costume_list_maker_internal);

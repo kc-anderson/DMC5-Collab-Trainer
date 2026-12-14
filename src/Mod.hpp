@@ -375,6 +375,7 @@ public:
 			{ "app.fsm2.player.PositionControllerAction", "updatePosition", 0x67CB00 },
 			{ "app.PlayerVergilPL", "checkAirTrick", 0x5CBED0 },
 			{ "app.fsm2.player.pl0800.TrickAction", "getRange", 0x1C1FBB0 },
+			{ "app.ui2120GUI", "setupCostumeList", 0x380450 },
 		};
 		if (!is_known_tu8_exe()) {
 			return std::nullopt;

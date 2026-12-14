@@ -59,6 +59,7 @@
 | `app.fsm2.player.PositionControllerAction::updatePosition` | `0x67CB00` |
 | `app.PlayerVergilPL::checkAirTrick` | `0x5CBED0` |
 | `app.fsm2.player.pl0800.TrickAction::getRange` | `0x1C1FBB0` |
+| `app.ui2120GUI::setupCostumeList` | `0x380450` |
 (The first one was also confirmed at runtime through the TDB before the table replaced the lookups.)
 
 ## Hard-coded statics remapped to TU8 (TU6 values in source comments)
@@ -98,7 +99,11 @@ Full mapping evidence: `tools/data/statics_mapped.json`.
   TU8 computes the same max as `movss xmm0,[rdi+24]; comiss xmm1,xmm0; ... cmovbe` (height in xmm1), so the hook is at
   `+0xFEE04B` (8 bytes) and the cheat path sets both xmm0 and xmm1 to `Character.groundPos.y` (`+0x3E4`, offset unchanged).
 - **SpardaWorkshop** enemy placer `0x1B9B852-3`; DanteSDTRework addr8; DanteSDTRegen; NoScreenShake; VergilAirTrick speedAcc.
-- **AssetSwapper / FileEditor**: not ported (TU8 restructured `setupCostumeList`); soft-fails.
+- **AssetSwapper / FileEditor** (ported end of session 1, untested): `setupCostumeList` hook from the method table
+  (`0x380450`, new prologue). scroll_list at `0x37FBF1` in `updateCostumeList` (r15→r14; the 1.23ca detour's 8-byte
+  `mov [r15], rax` corrected to the game's dword store). costume_list at `0x380537` in `setupCostumeList` (list
+  rdx→rcx, ui2120GUI r13→r14; jge target from rel8). file_loader / ui_costume_name / decideConfirm unchanged.
+  ui2120GUI field offsets (0xCC, 0xE0, 0xE8) are identical on TU8.
 
 ## Infrastructure fixes
 - **D3D11Hook** refuses to inline-hook Present/ResizeBuffers outside `dxgi.dll`. REFramework installs vtable hooks
