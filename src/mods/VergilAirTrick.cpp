@@ -460,7 +460,7 @@ std::optional<std::string> VergilAirTrick::on_initialize()
           return "Unanable to find AirTrick.maxXZAddr pattern.";
     }
 
-	auto speedAccAddr = m_patterns_cache->find_addr(base, "F3 0F 10 8E A4 00 00 00 0F 5A C0 0F 5A C9 48 85 C0 0F 84 40"); //DevilMayCry5.exe+1DDD539
+	auto speedAccAddr = m_patterns_cache->find_addr(base, "F3 0F 10 8E A4 00 00 00 0F 5A C0 0F 5A C9 48 85 C0 0F 84 61"); //DevilMayCry5.exe+1DDD539 // TU8: DevilMayCry5.exe+1C1E9F9
     if (!speedAccAddr) {
           return "Unanable to find AirTrick.speedAccAddr pattern.";
     }
