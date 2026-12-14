@@ -1,25 +1,27 @@
 name: Build
-on: [push, workflow_dispatch]
-env:
-  BUILD_TYPE: RelWithDebInfo
+# Real compile + link of sssiyan.dll on every push to main that touches code (the container syntax check can't link).
+# Kris still builds locally with build_tu8.bat; this run proves a commit compiles before he spends time on it.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**.md', 'tools/**']
+  workflow_dispatch:
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (ClangCL, x64)
+        run: cmake -S . -B build -A x64 -T ClangCL -DDEVELOPER_MODE=OFF
+
+      - name: Build (Release)
+        run: cmake --build build --config Release -- /m /v:minimal
+
+      - name: Upload sssiyan.dll
+        uses: actions/upload-artifact@v4
         with:
-          submodules: recursive
-
-      - name: Configure CMake
-        run: cmake -S ${{github.workspace}} -B ${{github.workspace}}/build -G "Visual Studio 17 2022" -A x64 -T ClangCL -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DDEVELOPER_MODE=OFF
-
-      - name: Build
-        run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v2.3.1
-        with:
-          name: DMC5
-          path: "${{github.workspace}}/build/RelWithDebInfo"
+          name: sssiyan-${{ github.sha }}
+          path: build/fluffymod/reframework/plugins/sssiyan.dll
           if-no-files-found: error

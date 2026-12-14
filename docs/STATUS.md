@@ -8,28 +8,20 @@ _Last updated: 2026-12-14 (session 1, evening)._ Update this file at the end of 
 - No gameplay feature has been verified in game yet. Input is still being fixed (see open issues).
 
 ## Open issues (in priority order)
-1. **Controller died with the ControllerHook active (original 1.23ca behaviour, "mode 0").**
-   | ControllerHook | DInputHook | Result |
-   |---|---|---|
-   | on (mode 0) | on | pad dead (early builds, before the boot-race/SDK fixes) |
-   | off | off | pad works |
-   | off | on | pad works |
-   | on, mode 1 (original only) | on | pad works |
-   | on, mode 2 (hotkeys, never write pad data) | on | pad works; no controller hotkey fired; `ignoring` always false |
-   Mode 0 differs from mode 2 only by zeroing the pad while `m_is_ignoring_input`, which the log never showed true.
-   The pad-dead runs were all on early builds, so the cause may already be gone. Next run: **mode 0** on the current
-   build. If the pad dies, the `[ControllerHook] ... ignoring` lines show whether zeroing happened.
-2. **DEL did nothing: root cause found.** On TU8 the game's DInput keyboard buffer stays empty while keys are
-   pressed (log: zero key-downs over a minute of pressing DEL; only LWin while alt-tabbing). The trainer took its
-   hotkeys from that buffer. Fix (after `d1ae698`): hotkeys come from `GetAsyncKeyState` polling once per frame while a
-   window of the game process is in the foreground; DInputHook only blocks the game's keyboard while the menu is
-   focused (menu-key test also uses the polled state). Diagnostics: `[DInputHook] keyboard device ...
-   SetCooperativeLevel(...)` result, whether the game buffer ever has a key down, and the window/foreground facts in
-   the heartbeat. Open question: the trainer re-sets the game keyboard's cooperative level to
-   `FOREGROUND|NONEXCLUSIVE` on its window (1.23ca behaviour). If that window is wrong, it would explain the empty buffer
-   and could break keyboard gameplay. Check the log, and ask Kris whether keyboard gameplay still works.
+1. **Controller: resolved on the current build.** Mode 0 (original 1.23ca behaviour) on build `6b2411c`: pad works.
+   The pad-dead runs were all on early builds (before the boot-race/SDK fixes). The bisect table is kept in git
+   history (`d1ae698`). `ControllerHookMode` stays as a switch.
+2. **DEL still does nothing (polling build `6b2411c`).** Facts from the log: keyboard polling works (W/A/S/D, digits,
+   Esc...). Esc fires the "Close Menu Key" bind, so the KeyBinder path works. Keyboard and mouse still reach the game,
+   and the game's own DInput buffer now has keys (the SetCooperativeLevel re-set succeeded on the right window). But
+   **no 0xD3 (DIK_DELETE) was ever produced**. Insert/End came out as 0x52/0x4F (numpad codes), i.e.
+   `MapVirtualKey(MAPVK_VK_TO_VSC_EX)` dropped the E0 prefix. Fix (next build): explicit VK→DIK table for all extended
+   keys, plus a `[TU8] poll: VK 0x.. down -> DIK 0x..` log. If VK 0x2E never appears when DEL is pressed, Windows
+   never reports DEL as down to the process (check the keyboard/Fn layer).
 3. Co-op Trainer 1.3.19 coexistence untested.
-4. DX11 is not supported together with current REFramework (trainer's D3D11 hook refuses to stack on REF's vtable
+4. CI: `.github/workflows/build.yml` (from upstream) failed on every push (deprecated upload-artifact v2). Fixed to
+   checkout/upload-artifact v4, Release, main only, artifact = sssiyan.dll. Deps are vendored, so `.gitmodules` is gone.
+5. DX11 is not supported together with current REFramework (trainer's D3D11 hook refuses to stack on REF's vtable
    hook, so no crash but no UI). Kris runs DX12.
 
 ## Test priorities once input works

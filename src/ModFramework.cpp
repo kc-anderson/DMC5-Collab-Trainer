@@ -432,6 +432,40 @@ void ModFramework::queue_notification(const ImGuiToast& notif) {
 // while DEL was pressed repeatedly), so the old path (keys taken from the game's GetDeviceState calls) never saw DEL.
 // Keys are reported only while a window of this process is in the foreground; otherwise an empty state is fed so
 // held keys get released. Also logs a heartbeat and the window facts every 10 s.
+// VK -> DirectInput DIK code. Extended keys are listed explicitly: MapVirtualKey(MAPVK_VK_TO_VSC_EX) did not
+// report the E0 prefix for them on Kris's PC (Insert/End came out as 0x52/0x4F, the numpad codes, and DEL never
+// produced 0xD3), so it can't be trusted for these. Everything else is a plain scancode.
+static uint8_t tu8_vk_to_dik(int vk) {
+    switch (vk) {
+    case VK_INSERT:   return 0xD2; // DIK_INSERT
+    case VK_DELETE:   return 0xD3; // DIK_DELETE
+    case VK_HOME:     return 0xC7; // DIK_HOME
+    case VK_END:      return 0xCF; // DIK_END
+    case VK_PRIOR:    return 0xC9; // DIK_PRIOR (PgUp)
+    case VK_NEXT:     return 0xD1; // DIK_NEXT (PgDn)
+    case VK_UP:       return 0xC8; // DIK_UP
+    case VK_DOWN:     return 0xD0; // DIK_DOWN
+    case VK_LEFT:     return 0xCB; // DIK_LEFT
+    case VK_RIGHT:    return 0xCD; // DIK_RIGHT
+    case VK_RCONTROL: return 0x9D; // DIK_RCONTROL
+    case VK_RMENU:    return 0xB8; // DIK_RMENU (RAlt)
+    case VK_LWIN:     return 0xDB; // DIK_LWIN
+    case VK_RWIN:     return 0xDC; // DIK_RWIN
+    case VK_APPS:     return 0xDD; // DIK_APPS
+    case VK_DIVIDE:   return 0xB5; // DIK_DIVIDE
+    case VK_SNAPSHOT: return 0xB7; // DIK_SYSRQ
+    case VK_PAUSE:    return 0xC5; // DIK_PAUSE
+    case VK_NUMLOCK:  return 0x45; // DIK_NUMLOCK
+    case VK_LSHIFT:   return 0x2A; // DIK_LSHIFT
+    case VK_RSHIFT:   return 0x36; // DIK_RSHIFT
+    case VK_LCONTROL: return 0x1D; // DIK_LCONTROL
+    case VK_LMENU:    return 0x38; // DIK_LMENU (LAlt)
+    default: break;
+    }
+    const UINT sc = MapVirtualKeyA((UINT)vk, MAPVK_VK_TO_VSC);
+    return (sc > 0 && sc < 0x80) ? (uint8_t)sc : 0;
+}
+
 static void tu8_poll_keyboard(ModFramework* fw, HWND wnd) {
     static uint64_t frames = 0;
     static uint64_t last_heartbeat = 0;
@@ -453,21 +487,32 @@ static void tu8_poll_keyboard(ModFramework* fw, HWND wnd) {
             (uintptr_t)wnd, (uintptr_t)fg, focused);
     }
 
+    static std::array<bool, 256> s_vk_down{};
+    std::array<bool, 256> vk_down_now{};
     std::array<uint8_t, 256> keys{};
     if (focused) {
         for (int vk = 0x08; vk < 0xFF; ++vk) {
+            // generic Shift/Ctrl/Alt are covered by their left/right variants (0xA0-0xA5)
+            if (vk == VK_SHIFT || vk == VK_CONTROL || vk == VK_MENU) {
+                continue;
+            }
             if ((GetAsyncKeyState(vk) & 0x8000) == 0) {
                 continue;
             }
-            const UINT sc = MapVirtualKeyA((UINT)vk, MAPVK_VK_TO_VSC_EX);
-            if (sc == 0) {
-                continue;
+            const uint8_t dik = tu8_vk_to_dik(vk);
+            if (dik != 0) {
+                keys[dik] = 0x80;
             }
-            const bool extended = ((sc >> 8) & 0xFF) == 0xE0 || ((sc >> 8) & 0xFF) == 0xE1;
-            const UINT dik = (sc & 0x7F) | (extended ? 0x80 : 0);
-            keys[dik & 0xFF] = 0x80;
+            // diagnostics: raw VK -> DIK for the first key-downs
+            static int s_vk_logged = 0;
+            if (!s_vk_down[vk] && s_vk_logged < 200) {
+                ++s_vk_logged;
+                spdlog::info("[TU8] poll: VK {:#04x} down -> DIK {:#04x}", vk, (uint32_t)dik);
+            }
+            vk_down_now[vk] = true;
         }
     }
+    s_vk_down = vk_down_now;
     fw->on_direct_input_keys(keys);
 }
 
