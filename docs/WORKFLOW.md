@@ -30,7 +30,7 @@
    name and `cat` them into place.
 5. Verify with `sha1sum` on both sides. Only then tell Kris to build.
 
-Last synced rev: **`872ba33`** (2026-12-14). Session-1 docs/tools commits after it change no `src/` files.
+Last synced rev: **`c05e6e8`** (2026-12-14).
 
 ## Building (Kris runs it)
 `build_tu8.bat` (double-click): vswhere → VS instance with MSVC x64 + `VC.Llvm.Clang` → VsDevCmd →
