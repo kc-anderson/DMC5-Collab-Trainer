@@ -30,7 +30,7 @@
    name and `cat` them into place.
 5. Verify with `sha1sum` on both sides. Only then tell Kris to build.
 
-Last synced rev: **`c05e6e8`** (2026-12-14).
+Last synced rev: **`6b2411c`** (2026-12-14).
 
 ## Building (Kris runs it)
 `build_tu8.bat` (double-click): vswhere → VS instance with MSVC x64 + `VC.Llvm.Clang` → VsDevCmd →
