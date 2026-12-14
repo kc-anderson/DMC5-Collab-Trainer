@@ -62,7 +62,14 @@ public:
 		{
 			auto data = patternsCfg->get(pattern);
 			if (data.has_value())
-				return std::make_optional<uintptr_t>(uintptrBase + to_uintptr_t( data.value()));
+			{
+				// TU8 port: never trust a cached address blindly. Re-check the bytes at the cached
+				// location; if they no longer match (game updated, stale AOBList.ini) fall through to a rescan.
+				const uintptr_t cached = uintptrBase + to_uintptr_t(data.value());
+				auto verify = utility::scan(cached, 512, pattern);
+				if (verify.has_value() && verify.value() == cached)
+					return std::make_optional<uintptr_t>(cached);
+			}
 		}
 		auto res = utility::scan(base, pattern);
 		if (isInitViaPatternsList)
