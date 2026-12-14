@@ -114,20 +114,20 @@ public:
 			return "Unable to find DoppelNoComeBack.doppelDistanceComeBackAddr pattern.";
 		}
 
-		auto doppeBwJustCumBackAddr = m_patterns_cache->find_addr(base, "E8 ? ? ? ? 48 8B 43 50 48 83 78 18 00 75 1F 48 8B 97 B0 18");//DevilMayCry5.exe+528C5F // TU8: DevilMayCry5.exe+5A67AD
+		auto doppeBwJustCumBackAddr = m_patterns_cache->find_addr(base, "E8 CC 51 02 00");//DevilMayCry5.exe+528C5F
 		if (!doppeBwJustCumBackAddr)
 		{
 			return "Unable to find DoppelNoComeBack.doppeBwJustCumBackAddr pattern.";
 		}
 
-		auto doppeFeJustCumBackAddr = m_patterns_cache->find_addr(base, "E8 ? ? ? ? 48 8B 43 50 48 83 78 18 00 0F 85 ? ? ? ? 48 8B 87 40 19 00 00 48 8B");//DevilMayCry5.exe+528D6D // TU8: DevilMayCry5.exe+5A68BB
+		auto doppeFeJustCumBackAddr = m_patterns_cache->find_addr(base, "E8 BE 50 02 00");//DevilMayCry5.exe+528D6D
 		if (!doppeBwJustCumBackAddr)
 		{
 			return "Unable to find DoppelNoComeBack.doppeFeJustCumBackAddr pattern.";
 		}
 
 		jaJmp = doppelDistanceCumBackAddr.value() + 0x22;
-		doppelComeBackFunc = m_patterns_cache->find_addr(base, "48 89 5C 24 18 57 48 81 EC 90 00 00 00 48 8B 41 50 48 8B FA 48 8B 92 B0 18 00").value_or(g_framework->get_module().as<uintptr_t>() + 0x54DE30); // TU8: DevilMayCry5.exe+5C7370
+		doppelComeBackFunc = m_patterns_cache->find_addr(base, "48 89 5C 24 18 57 48 81 EC 90 00 00 00 48 8B 41 50 48").value_or(g_framework->get_module().as<uintptr_t>() + 0x54DE30);
 
 		if (!install_hook_absolute(doppelDistanceCumBackAddr.value(), m_distance_doppel_hook, &distance_detour, &distanceRet, 0x6))
 		{

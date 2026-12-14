@@ -126,13 +126,13 @@ namespace EndLvlHooks
 
             _mod = this;
 
-            auto retryMissionAddr = m_patterns_cache->find_addr(base, "20 5F C3 CC CC CC 48 89 5C 24 18 56 48 83 EC 20 48 8B F2 48");// DevilMayCry5.exe+249DCA0 (-0x6) // TU8: DevilMayCry5.exe+2339A2A
+            auto retryMissionAddr = m_patterns_cache->find_addr(base, "40 5F C3 CC CC CC 48 89 5C 24 18 56");// DevilMayCry5.exe+249DCA0 (-0x6)
             if (!retryMissionAddr)
             {
                 return "Unanable to find retryMissionAddr pattern.";
             }
 
-            auto exitMissionAddr = m_patterns_cache->find_addr(base, "A5 01 00 00 CC CC CC CC CC 48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 41");// DevilMayCry5.exe+249DA90 (-0x9) // TU8: DevilMayCry5.exe+23396E7
+            auto exitMissionAddr = m_patterns_cache->find_addr(base, "20 5F C3 CC CC CC CC CC CC 48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 41");// DevilMayCry5.exe+249DA90 (-0x9)
             if (!retryMissionAddr)
             {
                 return "Unanable to find exitMissionAddr pattern.";
@@ -144,7 +144,7 @@ namespace EndLvlHooks
                 return "Unanable to find checkpointMissionAddr pattern.";
             }
 
-            auto exitBpMissionAddr = m_patterns_cache->find_addr(base, "5D C3 48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 41 56 48 83 EC 20 41");// DevilMayCry5.exe+24A1600 (-0x2) // TU8: DevilMayCry5.exe+233D6EE
+            auto exitBpMissionAddr = m_patterns_cache->find_addr(base, "C3 CC 48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 41 56 48 83 EC 20 41");// DevilMayCry5.exe+24A1600 (-0x2)
             if (!exitBpMissionAddr)
             {
                 return "Unanable to find exitBpMissionAddr pattern.";
@@ -152,19 +152,19 @@ namespace EndLvlHooks
 
             auto exitSecretMissionAddr = g_framework->get_module().as<uintptr_t>() + 0x249FD20; //Bad AOB shit
 
-            auto requestResultAddr = m_patterns_cache->find_addr(base, "FF FF CC CC 48 89 5C 24 18 48 89 6C 24 20 56 41 56 41 57 48 83 EC 50 45");// DevilMayCry5.exe+88E940 (-0x4) // TU8: DevilMayCry5.exe+8E4BDC
+            auto requestResultAddr = m_patterns_cache->find_addr(base, "C3 CC CC CC 48 89 5C 24 18 48 89 6C 24 20 56 41 56 41 57 48 83 EC 50 45");// DevilMayCry5.exe+88E940 (-0x4)
             if (!exitBpMissionAddr)
             {
                 return "Unanable to find requestResultAddr pattern.";
             }
 
-            auto requestResultStaffRollAddr = m_patterns_cache->find_addr(base, "C4 20 5F C3 CC CC CC CC CC CC CC CC CC CC CC CC 48 89 5C 24 18 48 89 6C 24 20 56 41 56 41 57 48 83 EC 50 45 33" /*"48 89 5C 24 18 48 89 6C 24 20 56 41 56 41 57 48 83 EC 50 45 33 FF 45 0F B6 F0 41 8B EF 48 8B F2"*/);// DevilMayCry5.app_FlowManager__requestResultStaffRoll241224// DevilMayCry5.exe+88F1D0 // TU8: DevilMayCry5.exe+8E5400
+            auto requestResultStaffRollAddr = m_patterns_cache->find_addr(base, "6E FF FF C3 CC CC CC CC CC CC CC CC CC CC CC CC 48 89 5C 24 18" /*"48 89 5C 24 18 48 89 6C 24 20 56 41 56 41 57 48 83 EC 50 45 33 FF 45 0F B6 F0 41 8B EF 48 8B F2"*/);// DevilMayCry5.app_FlowManager__requestResultStaffRoll241224// DevilMayCry5.exe+88F1D0
             if (!requestResultStaffRollAddr)
             {
                 return "Unanable to find requestResultStaffRollAddr pattern.";
             }
 
-            auto restartTrainingAddr = m_patterns_cache->find_addr(base, "48 89 5C 24 10 56 48 83 EC 20 48 8B F2 48 8B D9 E8 ? ? ? ? 0F B6 C8 48 8B 43 50 48 83 78 18 00 0F 85 ? ? ? ? 85 C9 0F 84"); // TU8: DevilMayCry5.exe+233C2A0
+            auto restartTrainingAddr = m_patterns_cache->find_addr(base, "48 89 5C 24 10 56 48 83 EC 20 48 8B F2 48 8B D9 E8 0B 69");
             //DevilMayCry5.app_MissionSettingManager__restartTraining115258
             if (!restartTrainingAddr)
             {

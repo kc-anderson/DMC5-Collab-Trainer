@@ -725,7 +725,7 @@ std::optional<std::string> HeavyDay::on_initialize() {
   auto dantefix_addr = m_patterns_cache->find_addr(base, "41 8D 50 38 E8 23 F4 76 01");
 
   auto styleenable1_addr = m_patterns_cache->find_addr(base, "83 F8 39 0F 84 95 08 00 00");
-  auto styleenable2_addr = m_patterns_cache->find_addr(base, "0F 87 ? ? ? ? A9 00 00 00 10 0F 87 ?"); // TU8: DevilMayCry5.exe+EC1A7C
+  auto styleenable2_addr = m_patterns_cache->find_addr(base, "0F 87 4C 0D 00 00");
   auto styleenableend_addr = m_patterns_cache->find_addr(base,"23 00 00 44 0F 28 4C 24 70");
   
   if (!enemystep_addr) {

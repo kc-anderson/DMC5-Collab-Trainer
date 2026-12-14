@@ -1512,13 +1512,13 @@ public:
 
 		//set_up_hotkey();
 
-		auto doCommSpecAddr = m_patterns_cache->find_addr(base, "CC CC CC CC CC CC 48 89 5C 24 10 57 48 83 EC 20 48 8B 41 50 48 8B FA 48 8B 92 10 03 00 00 48 8B D9 48 83 78 18 00 75 11 48 85"); // TU8: DevilMayCry5.exe+D1DACA
+		auto doCommSpecAddr = m_patterns_cache->find_addr(base, "C3 CC CC CC CC CC 48 89 5C 24 10 57 48 83 EC 20 48 8B 41 50 48 8B FA 48 8B 92");
 		//DevilMayCry5.app_WeaponForceEdge__doCommandSpecial02222022 (-0x6)
 		if (!doCommSpecAddr)
 			return "Unable to find BossVergilMoves.doCommSpecAddr.";
 
 		//_pl0800CheckCommandAddr = m_patterns_cache->find_addr(base, "FF 01 CC CC CC CC CC CC CC CC 48 89 5C 24 08").value_or(0);
-		_pl0800CheckCommandAddr = m_patterns_cache->find_addr(base, "38 48 83 C4 20 5F C3 CC CC 48 89 5C 24 08 57 48 83 EC 20 48 8B 41 50 48 8B FA 48 8B D9 48 83 78 18 00 75 4E 48 8B").value_or(0); // TU8: DevilMayCry5.exe+46DC77
+		_pl0800CheckCommandAddr = m_patterns_cache->find_addr(base, "38 48 83 C4 20 5F C3 CC CC 48 89 5C 24 10 57 48 83 EC 20 48 8B 41 50 48 8B FA").value_or(0);
 		//DevilMayCry5.app_PlayerVergilPL__checkCommand113989 (-0xA)
 		//DevilMayCry5.app_PlayerVergilPL__updateCommandType114150 (-0x9)
 		if (_pl0800CheckCommandAddr == 0)

@@ -437,7 +437,7 @@ std::optional<std::string> EnemyWaveEditor::on_initialize() {
     return "Unanable to find emDataLstAddr pattern.";
   }
 
-  auto emPrefabLoad = m_patterns_cache->find_addr(base, "48 89 5C 24 40 E8 ? ? ? ? 48 8B 4E 50 48 8B D8 48 83 79 18 00 75");// DevilMayCry5.exe+F34F8B // TU8: DevilMayCry5.exe+12D010B
+  auto emPrefabLoad = m_patterns_cache->find_addr(base, "48 89 5C 24 40 E8 3B");// DevilMayCry5.exe+F34F8B
   if (!emPrefabLoad)
   {
       return "Unanable to find emPrefabLoad pattern.";

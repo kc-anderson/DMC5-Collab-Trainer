@@ -566,7 +566,7 @@ std::optional<std::string> AirMoves::on_initialize()
 		return "Unable to find AirMoves.feDriveAirAddr pattern.";
 	}
 
-	auto rbStingerAirAddr = m_patterns_cache->find_addr(base, "DE 21 01 32 C0 48 8B 5C 24 60 48 83 C4 50 5F C3 48 8B 02 48 8B 48 F0");//DevilMayCry5.exe+1261038 (-0x23) // TU8: DevilMayCry5.exe+12AB865
+	auto rbStingerAirAddr = m_patterns_cache->find_addr(base, "07 2E 01 32 C0 48 8B 5C 24 60 48 83 C4 50 5F C3 48 8B 02 48 8B 48 F0");//DevilMayCry5.exe+1261038 (-0x23)
 	if (!rbStingerAirAddr)
 	{
 		return "Unable to find AirMoves.rbStingerAirAddr pattern.";
@@ -578,7 +578,7 @@ std::optional<std::string> AirMoves::on_initialize()
 	//	return "Unable to find AirMoves.rbStingerAirAddr pattern.";
 	//}
 
-	auto balrogUpdraftAirAddr = m_patterns_cache->find_addr(base, "BF 99 78 FF 0F B6 C8 48 8B 43 50");//DevilMayCry5.exe+C1F4A1 (-0x4) // TU8: DevilMayCry5.exe+CB213D
+	auto balrogUpdraftAirAddr = m_patterns_cache->find_addr(base, "4F B9 83 FF 0F B6 C8 48 8B 43 50");//DevilMayCry5.exe+C1F4A1 (-0x4)
 	if (!balrogUpdraftAirAddr)
 	{
 		return "Unable to find AirMoves.balrogUpdraftAirAddr pattern.";
@@ -590,13 +590,13 @@ std::optional<std::string> AirMoves::on_initialize()
 		return "Unable to find AirMoves.kick13AirAddr pattern.";
 	}
 
-	auto airDodgeCrashAddr = m_patterns_cache->find_addr(base, "4E 0E 01 48 8B 43 50 48 83 78 18 00");//DevilMayCry5.exe+542474 (-0x7) // TU8: DevilMayCry5.exe+5BC87D
+	auto airDodgeCrashAddr = m_patterns_cache->find_addr(base, "1D 11 01 48 8B 43 50 48 83 78 18 00");//DevilMayCry5.exe+542474 (-0x7)
 	if (!airDodgeCrashAddr)
 	{
 		return "Unable to find AirMoves.airDodgeCrashAddr pattern.";
 	}
 
-	auto iceAgeAirAddr = m_patterns_cache->find_addr(base, "26 79 FE 0F B6 C8 48 8B 43 50");//DevilMayCry5.exe+1C99917 (-0x3) // TU8: DevilMayCry5.exe+1CA9464
+	auto iceAgeAirAddr = m_patterns_cache->find_addr(base, "14 7C FE 0F B6 C8 48 8B 43 50");//DevilMayCry5.exe+1C99917 (-0x3)
 	if (!iceAgeAirAddr)
 	{
 		return "Unable to find AirMoves.iceAgeAirAddr pattern.";

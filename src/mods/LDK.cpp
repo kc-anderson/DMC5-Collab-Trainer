@@ -541,7 +541,7 @@ std::optional<std::string> LDK::on_initialize() {
   if (!capbypass_addr2) {
     return "Unable to find Cap bypass 2 pattern.";
   }
-  auto nopfunction_addr1 = m_patterns_cache->find_addr(base, "E8 ? ? ? ? 48 8B 47 50 48 83 78 18 00 75 73 4C 8D 4C 24 40"); // TU8: DevilMayCry5.exe+156BAE2
+  auto nopfunction_addr1 = m_patterns_cache->find_addr(base, "E8 D7 0C 07 FF");
   if (!nopfunction_addr1) {
 	  return "Unable to find nop function 1 pattern.";
   }

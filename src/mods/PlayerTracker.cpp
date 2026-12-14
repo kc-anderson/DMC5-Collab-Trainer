@@ -650,7 +650,7 @@ std::optional<std::string> PlayerTracker::on_initialize() {
 	if (!incombat_addr) {
 		return "Unable to find In Combat pattern.";
 	}
-	auto sin_addr = m_patterns_cache->find_addr(base, "0F 57 F6 F3 0F 5A F0 0F 28 C7 E8 ? ? ? ? F3 0F"); // TU8: DevilMayCry5.exe+16DEDA6
+	auto sin_addr = m_patterns_cache->find_addr(base, "0F 57 F6 F3 0F 5A F0 0F 28 C7 E8 D1 36");
 	if (!sin_addr) {
 		return "Unable to find Sin pattern.";
 	}
@@ -686,35 +686,35 @@ std::optional<std::string> PlayerTracker::on_initialize() {
 		return "Unable to find PlayerTracker.pl0800GuardCheckAddr pattern.";
 	}
 
-	auto plSetDieAddr = m_patterns_cache->find_addr(base, "CC CC CC CC CC CC 48 89 5C 24 08 57 48 83 EC 20 48 8B FA 48 8B D9 E8 ? ? ? ? 48 8B 43 50 48 83 78 18 00 0F 85 ? ? ? ? 48 8B D7 48 8B CB E8 ? ? ? ? 0F B6"); // TU8: DevilMayCry5.exe+16AC5EA
+	auto plSetDieAddr = m_patterns_cache->find_addr(base, "02 03 00 00 C3 CC 48 89 5C 24 08");
 	//DevilMayCry5.app_Player__setDie171231 (-0x6)
 	if (!pl0800GuardCheckAddr)
 	{
 		return "Unable to find PlayerTracker.plSetDieAddr pattern.";
 	}
 
-	auto plLockOnUpdateAddr = m_patterns_cache->find_addr(base, "CC CC CC CC CC CC CC CC CC CC CC 48 89 5C 24 18 57 48 83 EC 20 48 8B 41 50 48 8B FA 48 8B D9 48 83 78 18 00 0F 85 ? ? ? ? 83 7A 5C 10 0F 85"); // TU8: DevilMayCry5.exe+16CD515
+	auto plLockOnUpdateAddr = m_patterns_cache->find_addr(base, "30 48 83 C4 20 5F C3 CC CC CC CC 48 89 5C 24 18 57 48 83 EC 20 48 8B 41");
 	//DevilMayCry5.app_Player__updateLockOn171422 (-0xB)
 	if (!plLockOnUpdateAddr)
 	{
 		return "Unable to find PlayerTracker.plLockOnUpdateAddr pattern.";
 	}
 
-	auto pl0000QuickSilverWorldStartAddr = m_patterns_cache->find_addr(base, "48 89 5C 24 10 57 48 83 EC 20 48 8B FA 48 8B D9 E8 ? ? ? ? 48 8B 43 50 48 83 78 18 00 0F 85 ? ? ? ? 8B 47 40"); // TU8: DevilMayCry5.exe+D93CF0
+	auto pl0000QuickSilverWorldStartAddr = m_patterns_cache->find_addr(base, "48 89 5C 24 10 57 48 83 EC 20 48 8B FA 48 8B D9 E8 CB D2");
 	//DevilMayCry5.app_fsm2_player_pl0000_shell_QuickSilverWorldSlowAction__start315768
 	if (!pl0000QuickSilverWorldStartAddr)
 	{
 		return "Unable to find PlayerTracker.pl0000QuickSilverWorldStartAddr pattern.";
 	}
 
-	auto pl0000QuickSilverWorldStopStartAddr = m_patterns_cache->find_addr(base, "48 89 5C 24 08 57 48 83 EC 30 48 8B FA 48 8B D9 E8 ? ? ? ? 48 8B 43 50 48 83 78 18 00 75 48 48 8B 15"); // TU8: DevilMayCry5.exe+EC8B70
+	auto pl0000QuickSilverWorldStopStartAddr = m_patterns_cache->find_addr(base, "48 89 5C 24 08 57 48 83 EC 30 48 8B FA 48 8B D9 E8 2B BA");
 	//DevilMayCry5.app_fsm2_player_pl0000_shell_QuickSilverWorldStopAction__start315771
 	if (!pl0000QuickSilverWorldStopStartAddr)
 	{
 		return "Unable to find PlayerTracker.pl0000QuickSilverWorldStopStartAddr pattern.";
 	}
 
-	auto plOnJustEscapeAddr = m_patterns_cache->find_addr(base, "CC CC CC CC CC CC CC CC CC CC 48 89 5C 24 18 48 89 6C 24 20 57 48 83 EC 40 48 8B 41 50 49 8B E8 48 8B FA 48 8B D9 48 83 78 18 00 0F 85 ? ? ? ? 48 8B 82 B0"); // TU8: DevilMayCry5.exe+16A9826
+	auto plOnJustEscapeAddr = m_patterns_cache->find_addr(base, "CD CC CC CC CC CC CC CC CC CC 48 89 5C 24 18 48 89 6C 24 20 57 48 83 EC 40");
 	//DevilMayCry5.app_Player__onJustEscape171220 (-0xA)
 	if (!plOnJustEscapeAddr)
 	{
@@ -744,12 +744,12 @@ std::optional<std::string> PlayerTracker::on_initialize() {
 	if (!fsmPosControllerUpdateSpeedAddr)
 		return "Unable to find PlayerTracker.fsmPosControllerUpdateSpeedAddr pattern.";
 
-	auto fsmPosControllerActionStartAddr = m_patterns_cache->find_addr(base, "40 55 56 57 48 83 EC 60 49 8B E8 48 8B FA 48 8B F1"); // TU8: DevilMayCry5.exe+67FA50
+	auto fsmPosControllerActionStartAddr = m_patterns_cache->find_addr(base, "40 55 56 57 48 83 EC 60 49");
 	//DevilMayCry5.app_fsm2_player_PositionControllerAction__start311797
 	if (!fsmPosControllerActionStartAddr)
 		return "Unable to find PlayerTracker.fsmPosControllerActionStartAddr pattern.";
 
-	auto setAirTrickActionAddr = m_patterns_cache->find_addr(base, "48 89 5C 24 08 57 48 83 EC 70 48 8B DA 48 8B F9 E8 ? ? ? ? 0F"); // TU8: DevilMayCry5.exe+443880
+	auto setAirTrickActionAddr = m_patterns_cache->find_addr(base, "48 89 5C 24 08 57 48 83 EC 70 48 8B DA 48 8B F9 E8 7B");
 	//DevilMayCry5.app_PlayerVergilPL__setAirTrickAction114006
 	if (!setAirTrickActionAddr)
 		return "Unable to find PlayerTracker.setAirTrickActionAddr pattern.";

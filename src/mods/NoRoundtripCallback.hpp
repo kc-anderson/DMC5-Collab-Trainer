@@ -101,19 +101,19 @@ public:
 		m_author_string = "V.P.Zadov";
 		m_description_string = "Disables the callback animations for Dante & Vergil's roundtrip moves.";
 
-		auto FEBackAddr = m_patterns_cache->find_addr(base, "F3 0F 11 4C 24 20 E8 ? ? ? ? 48 8B 43 50 48 83 78 18 00 75 AB 48 8B 05");//DevilMayCry5.exe+C85DE6 // TU8: DevilMayCry5.exe+D1DF56
+		auto FEBackAddr = m_patterns_cache->find_addr(base, "F3 0F 11 4C 24 20 E8 AF F8");//DevilMayCry5.exe+C85DE6
 		if (!FEBackAddr)
 		{
 			return "Unable to find NoRoundtripCallback.FEBackAddr pattern.";
 		}
 
-		auto RbBackAddr = m_patterns_cache->find_addr(base, "F3 0F 11 4C 24 20 E8 ? ? ? ? 48 8B 43 50 48 83 78 18 00 0F 85 ? ? ? ? 48 8B 05 ? ? ? ? 48 8B CB 48 8B 97 38 03");//DevilMayCry5.exe+1261CFC // TU8: DevilMayCry5.exe+12AC41C
+		auto RbBackAddr = m_patterns_cache->find_addr(base, "F3 0F 11 4C 24 20 E8 29 4A");//DevilMayCry5.exe+1261CFC
 		if (!RbBackAddr)
 		{
 			return "Unable to find NoRoundtripCallback.RbBackAddr pattern.";
 		}
 
-		auto SdBackAddr = m_patterns_cache->find_addr(base, "F3 0F 11 4C 24 20 E8 ? ? ? ? 48 8B 43 50 48 83 78 18 00 0F 85 ? ? ? ? 48 8B 05 ? ? ? ? 48 8B CB 48 8B 97 40 03");//DevilMayCry5.exe+16E678C // TU8: DevilMayCry5.exe+17350FC
+		auto SdBackAddr = m_patterns_cache->find_addr(base, "F3 0F 11 4C 24 20 E8 99 FF");//DevilMayCry5.exe+16E678C
 		if (!SdBackAddr)
 		{
 			return "Unable to find NoRoundtripCallback.SdBackAddr pattern.";

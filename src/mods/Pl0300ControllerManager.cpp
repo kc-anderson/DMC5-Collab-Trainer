@@ -521,17 +521,17 @@ std::optional<std::string> PlCntr::Pl0300Cntr::Pl0300ControllerManager::on_initi
     auto addEmFuncAddr = m_patterns_cache->find_addr(base, "B6 00 CC CC CC CC CC CC CC CC 48 89 5C 24 18");
     requestAddEmFuncAddr = addEmFuncAddr ? addEmFuncAddr.value() + 0x0A : (uintptr_t)base + 0x19DD130;
 
-    auto requestBossCam = m_patterns_cache->find_addr(base, "48 8B FA 48 8B 15 ? ? ? ? 41 0F B6 F0 0F 29 B4 24 F0 00 00 00 48 8B"); // TU8: DevilMayCry5.exe+C0F808
+    auto requestBossCam = m_patterns_cache->find_addr(base, "48 8B C4 48 89 58 10 48 89 70 18 48 89 78 20 55 48 8D 68 A1 48 81 EC F0");
     //DevilMayCry5.app_PlayerCameraController__RequestBossCamera147662
     requestBossCameraFunc = requestBossCam ? requestBossCam.value() : (uintptr_t)base + 0xD018E0;
 
-    auto requestAddEmAddr = m_patterns_cache->find_addr(base, "E8 ? ? ? ? 48 8B 46 50 48 83 78 18 00 0F 85 ? ? ? ? 48 8B 15 ? ? ? ? 45 33 C0 8B 1D ? ? ? ? 48 8B CE E8 ? ? ? ? 44 89 7C 24 38"); // DevilMayCry5.exe+9D30A1  // TU8: DevilMayCry5.exe+A153F1
+    auto requestAddEmAddr = m_patterns_cache->find_addr(base, "E8 8A A0 00 01"); // DevilMayCry5.exe+9D30A1 
     if (!pl300MissionNo)
     {
         return "Unanable to find Pl0300ControllerManager.requestAddEmAddr pattern.";
     }
 
-    auto pl0300DoStartAddr = m_patterns_cache->find_addr(base, "40 55 56 57 48 8D AC 24 30 E8 FF FF");//DevilMayCry5.app_player_pl0300_PlayerVergil__doStart218741  // TU8: DevilMayCry5.exe+A14510
+    auto pl0300DoStartAddr = m_patterns_cache->find_addr(base, "40 55 56 57 48 8D AC 24 C0 E5 FF FF");//DevilMayCry5.app_player_pl0300_PlayerVergil__doStart218741 
     if (!pl0300DoStartAddr)
     {
         return "Unable to find Pl0300ControllerManager.pl0300DoStartAddr pattern.";
@@ -550,7 +550,7 @@ std::optional<std::string> PlCntr::Pl0300Cntr::Pl0300ControllerManager::on_initi
         return "Unable to find Pl0300ControllerManager.checkEmThinkOffAddr pattern.";
     }
 
-    auto pl0300UpdateLockOnAddr = m_patterns_cache->find_addr(base, "48 89 5C 24 10 57 48 83 EC 20 48 8B FA 48 8B D9 E8 ? ? ? ? 48 8B 43 50 48 83 78 18 00 0F 85 ? ? ? ? 83 BF 08");//DevilMayCry5.app_player_pl0300_PlayerVergil__updateLockOn218720 // TU8: DevilMayCry5.exe+A10640
+    auto pl0300UpdateLockOnAddr = m_patterns_cache->find_addr(base, "48 89 5C 24 10 57 48 83 EC 20 48 8B FA 48 8B D9 E8 7B 35");//DevilMayCry5.app_player_pl0300_PlayerVergil__updateLockOn218720
     if (!checkEmThinkOffAddr)
     {
         return "Unable to find Pl0300ControllerManager.pl0300UpdateLockOnAddr pattern.";
@@ -574,7 +574,7 @@ std::optional<std::string> PlCntr::Pl0300Cntr::Pl0300ControllerManager::on_initi
         return "Unable to find Pl0300ControllerManager.pl0300CheckDamageAddr pattern.";
     }
 
-    auto pl0300DoppelDestroyReqBossCamAddr = m_patterns_cache->find_addr(base, "E8 ? ? ? ? 48 8B 47 50 48 39 68 18 0F 85 ? ? ? ? EB 07");//DevilMayCry5.exe+9CF246 // TU8: DevilMayCry5.exe+A11C06
+    auto pl0300DoppelDestroyReqBossCamAddr = m_patterns_cache->find_addr(base, "E8 95 26 33 00");//DevilMayCry5.exe+9CF246
     if (!pl0300DoppelDestroyReqBossCamAddr)
     {
         return "Unable to find Pl0300ControllerManager.pl0300DoppelDestroyReqBossCamAddr pattern.";
