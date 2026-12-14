@@ -184,7 +184,7 @@ static naked void fixparameter_detour() {
         mov r9, [PlayerTracker::yamatocommonparameter]
     code:
         mov rcx, [rbx+0x50]
-        mov r14, rax
+        mov r15, rax // TU8: r15 (TU6: r14)
         jmp qword ptr [DoppelWeaponSwitcher::fixparameter_jmp_ret]
     }
 }
@@ -540,7 +540,10 @@ std::optional<std::string> DoppelWeaponSwitcher::on_initialize() {
       return "Failed to initialize resetweapon";
   }
 
-  auto fixparameter_addr = m_patterns_cache->find_addr(base, "48 8B 4B 50 4C 8B F0 48 83 79 18 00 0F 85 ? ? ? ? 48 85 C0 74 16 48 8B 08 48 8B 15 ? ? ? ? 48 8B 09 E8 ? ? ? ? 84 C0 75 03 45 33 F6 8B 4F 68 85"); // TU8: DevilMayCry5.exe+3287DE (located by the same parameter-type check after the +0x308 vcall)
+  // TU8: WeaponYamatoPL.createShell (the TU6 site's function, matched through the six xrefs to the Yamato parameter
+  // type slot, TU6 0x7DF03E0 / TU8 0x7D19560). Session-1's first guess (+0x3287DE) was StartJudgementCutEnd.update,
+  // which has the same instruction pair but is the wrong function. TU8 keeps the result in r15 instead of r14.
+  auto fixparameter_addr = m_patterns_cache->find_addr(base, "48 8B 4B 50 4C 8B F8 48 83 79 18 00 0F 85 ? ? ? ? 48 89 BC 24 08 05 00 00 33 FF"); // TU8: DevilMayCry5.exe+1C06CF8
   if (!fixparameter_addr) {
       return "Unable to find fixparameter pattern.";
   }

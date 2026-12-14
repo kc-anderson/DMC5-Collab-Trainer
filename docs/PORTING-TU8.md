@@ -90,8 +90,10 @@ Full mapping evidence: `tools/data/statics_mapped.json`.
 - **DoppelWeaponSwitcher**: weapon class vtables (TU6 hard-coded .data slots, the reason 1.24 broke weapon
   switching on TU7) now come from `sdk::find_type_definition("app.WeaponYamatoPL" / "app.WeaponBeowulf" /
   "app.WeaponForceEdge")->managed_vt` in `on_sdk_init`. One-shot runtime check logs MATCH/NO MATCH against Vergil's
-  equipped weapon. `fixparameter` re-pointed to TU8 `0x3287DE` (moderate confidence: matched by the `+0x308` vcall and
-  type check of global `0x7D19560`). Two patterns contained stray tab characters (now stripped).
+  equipped weapon. `fixparameter` hooks TU8 `0x1C06CF8` in `WeaponYamatoPL.createShell` (TU6 `0x1C0714C`, function `0x1C07070`).
+  The function was matched through the six xrefs to the Yamato parameter type slot (TU6 `0x7DF03E0` ↔ TU8 `0x7D19560`, same
+  order and same code shape). TU8 keeps the result in **r15** instead of r14, and the detour was changed to match.
+  The first session-1 pick (`0x3287DE`, StartJudgementCutEnd.update) had the same instruction pair in the wrong function. Two patterns contained stray tab characters (now stripped).
 - **EnemyFixes**: `cerberusThunderWave` optional (instruction gone on TU8).
 - **SpardaWorkshop** enemy placer `0x1B9B852-3`; DanteSDTRework addr8; DanteSDTRegen; NoScreenShake; VergilAirTrick speedAcc.
 - **AssetSwapper / FileEditor**: not ported (TU8 restructured `setupCostumeList`); soft-fails.
