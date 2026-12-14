@@ -130,7 +130,8 @@ std::optional<std::string> VergilInstantSDT::on_initialize() {
   }
   VergilInstantSDT::jmp_out4 = addr4.value() + 43;
 
-  VergilInstantSDT::jmp_ja1 = m_patterns_cache->find_addr(base, "02 02 48 8B 5C 24 30 32").value()+2;
+  // TU8 port: the ja target is the rel8 of addr1's own "comisd xmm1,xmm2 / ja" (old pattern gone on TU8)
+  VergilInstantSDT::jmp_ja1 = addr1.value() + 6 + *(int8_t*)(addr1.value() + 5);
 
   if (!install_hook_absolute(addr1.value(), m_function_hook1, &detour1, &jmp_ret1, 6)) {
     //  return a error string in case something goes wrong
