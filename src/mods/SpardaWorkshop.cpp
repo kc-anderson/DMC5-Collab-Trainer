@@ -136,7 +136,7 @@ std::optional<std::string> SpardaWorkshop::on_initialize() {
   if (!sceneplacer_addr) {
     return "Unable to find sceneplacer pattern.";
   }
-  auto enemyplacer_addr = m_patterns_cache->find_addr(base, "01 00 00 F3 0F 10 86 80 00 00 00 F3");
+  auto enemyplacer_addr = m_patterns_cache->find_addr(base, "00 00 00 F3 0F 10 86 80 00 00 00 F3"); // TU8: DevilMayCry5.exe+1B9B84F
   if (!enemyplacer_addr) {
       return "Unable to find enemyplacer pattern.";
   }

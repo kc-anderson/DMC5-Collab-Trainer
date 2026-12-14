@@ -42,13 +42,13 @@ std::optional<std::string> VergilAirTrickNoSS::on_initialize() {
 
     auto base = g_framework->get_module().as<HMODULE>(); // note HMODULE
 
-    auto checkAirTrickAddr = m_patterns_cache->find_addr(base, "FE 01 EB 8F CC CC CC CC CC 48 89 5C 24 18");
+    auto checkAirTrickAddr = find_method_addr("app.PlayerVergilPL", "checkAirTrick", "48 89 5C 24 18 57 48 83 EC 20 48 8B D9 48 8B FA 48 8B 8A 28 04 00 00 48 8B 43 50 48 83 78 18 00 75 13 48 85 C9 75 1B 8D 51 38 45 33 C0 48 8B CB E8 BB D7 EF") /* TU8: by name, fallback +5CBED0 */;
     //DevilMayCry5.app_PlayerVergilPL__checkAirTrick113998 (-0x9)
     if (!checkAirTrickAddr) {
         return "Unable to find VergilAirTrickNoSS.checkAirTrickAddr pattern.";
     }
 
-    _checkAirTrickHook = std::make_unique<FunctionHook>(checkAirTrickAddr.value() + 0x9, &check_air_trick_hook);
+    _checkAirTrickHook = std::make_unique<FunctionHook>(checkAirTrickAddr.value(), &check_air_trick_hook);
     if (!_checkAirTrickHook->create())
         return "Unable to create VergilAirTrickNoSS._checkAirTrickHook.";
 

@@ -564,7 +564,7 @@ std::optional<std::string> DoppelWeaponSwitcher::on_initialize() {
       return "Failed to initialize doppeljjdc";
   }
 
-  auto doppelonlyjjdc_addr = m_patterns_cache->find_addr(base, "E8 90 74 FE FF");
+  auto doppelonlyjjdc_addr = m_patterns_cache->find_addr(base, "E8 ? ? ? ? 48 8B 43 50 48 83 78 18 00 0F 85 ? ? ? ? 48 8B D7 48 8B CB E8 ? ? ? ? 48 8B 43 50 48 83 78 18 00 0F 85 ? ? ? ? 40 84 ED"); // TU8: DevilMayCry5.exe+45597B
   if (!doppelonlyjjdc_addr) {
       return "Unable to find doppelonlyjjdc pattern.";
   }
@@ -574,7 +574,7 @@ std::optional<std::string> DoppelWeaponSwitcher::on_initialize() {
       return "Failed to initialize doppelonlyjjdc";
   }
   
-  auto doppelonlyjjdcteleport_addr = m_patterns_cache->find_addr(base, "48 8B D7 E8 07 71 FE FF");
+  auto doppelonlyjjdcteleport_addr = m_patterns_cache->find_addr(base, "48 8B D7 E8 ? ? ? ? 48 8B 43 50 48 83 78 18 00 0F 85 ? ? ? ? 48 8B 97 B0 18"); // TU8: DevilMayCry5.exe+455941
   if (!doppelonlyjjdcteleport_addr) {
       return "Unable to find doppelonlyjjdcteleport pattern.";
   }
@@ -585,8 +585,9 @@ std::optional<std::string> DoppelWeaponSwitcher::on_initialize() {
   }
 
   DoppelWeaponSwitcher::doppeljjdc_jmp_jne = doppelonlyjjdcteleport_addr.value();
-  DoppelWeaponSwitcher::doppelonlyjjdc_jmp_call = doppelonlyjjdc_addr.value()-0x18B6B;
-  DoppelWeaponSwitcher::doppelonlyjjdcteleport_jmp_call = doppelonlyjjdcteleport_addr.value()-0x18EF1;
+  // TU8 port: derive the call targets from the call instructions' rel32 instead of fixed distances
+  DoppelWeaponSwitcher::doppelonlyjjdc_jmp_call = doppelonlyjjdc_addr.value() + 5 + *(int32_t*)(doppelonlyjjdc_addr.value() + 1);
+  DoppelWeaponSwitcher::doppelonlyjjdcteleport_jmp_call = doppelonlyjjdcteleport_addr.value() + 3 + 5 + *(int32_t*)(doppelonlyjjdcteleport_addr.value() + 4);
   /// <summary>
   /// Make the doppelganger use proper idle animations
   /// </summary>
