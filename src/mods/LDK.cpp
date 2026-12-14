@@ -185,7 +185,7 @@ static naked void nopfunction_detour1() {
 		push r10
 		push r11
 		sub rsp, 32
-		call qword ptr [LDK::pause_spawn_asm]
+		call LDK::pause_spawn_asm
 		add rsp, 32
 		pop r11
 		pop r10
@@ -416,7 +416,7 @@ static naked void hitvfxskip_detour() {
 		push rdx
 		push rcx
 		sub rsp, 32
-		call [set_hitvfxstate]
+		call set_hitvfxstate
 		add rsp, 32
 		pop rcx
 		pop rdx

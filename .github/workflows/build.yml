@@ -19,6 +19,11 @@ jobs:
       - name: Build (Release)
         run: cmake --build build --config Release -- /m /v:minimal
 
+      - name: Check for absolute-address calls (clang-cl naked-asm pitfall)
+        run: |
+          python -m pip install --quiet pefile
+          python tools/ci/check_abs_calls.py build/fluffymod/reframework/plugins/sssiyan.dll
+
       - name: Upload sssiyan.dll
         uses: actions/upload-artifact@v4
         with:

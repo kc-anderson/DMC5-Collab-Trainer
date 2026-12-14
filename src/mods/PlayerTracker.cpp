@@ -402,7 +402,7 @@ naked void PlayerTracker::trickster_cmp_detour()
 		mov rcx, rbx
 		mov edx, 0
 		sub rsp, 32
-		call qword ptr[PlayerTracker::plDante_request_set_style_asm]
+		call PlayerTracker::plDante_request_set_style_asm
 		add rsp, 32
 		pop r11
 		pop r10
@@ -436,7 +436,7 @@ naked void PlayerTracker::swordmaster_cmp_detour()
 		mov rcx, rbx
 		mov edx, 1
 		sub rsp, 32
-		call qword ptr[PlayerTracker::plDante_request_set_style_asm]
+		call PlayerTracker::plDante_request_set_style_asm
 		add rsp, 32
 		pop r11
 		pop r10
@@ -470,7 +470,7 @@ naked void PlayerTracker::gunslinger_cmp_detour()
 		mov rcx, rbx
 		mov edx, 2
 		sub rsp, 32
-		call qword ptr[PlayerTracker::plDante_request_set_style_asm]
+		call PlayerTracker::plDante_request_set_style_asm
 		add rsp, 32
 		pop r11
 		pop r10
@@ -504,7 +504,7 @@ naked void PlayerTracker::royalguard_cmp_detour()
 		mov rcx, rbx
 		mov edx, 3
 		sub rsp, 32
-		call qword ptr[PlayerTracker::plDante_request_set_style_asm]
+		call PlayerTracker::plDante_request_set_style_asm
 		add rsp, 32
 		pop r11
 		pop r10

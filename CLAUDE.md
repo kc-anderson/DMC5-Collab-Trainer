@@ -30,6 +30,7 @@ Read in this order before doing anything:
   `find_method_addr`) or defer to `on_sdk_init` (game thread, after all mods initialised).
 - A pattern that still matches once is **not** proof it hits the right code: TU8 moved and re-compiled a lot, several
   old patterns matched a different function. Verify with the TU6→TU8 function map (`tools/analysis`).
+- In naked `__asm` detours, `call Func` for functions, never `call qword ptr [Func]` (see PORTING-TU8.md rule 5).
 - Compute jump/call targets from the rel8/rel32 at the hooked instruction instead of separate patterns.
 - Commit every change with a message that says *why*. Update `docs/STATUS.md` and `docs/PORTING-TU8.md` in the same
   session. Future sessions start from these files and nothing else.

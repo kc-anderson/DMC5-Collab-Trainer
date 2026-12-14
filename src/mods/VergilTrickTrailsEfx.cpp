@@ -51,7 +51,7 @@ static naked void trick_end_draw_self_detour()
 		push r10
 		push r11
 		sub rsp, 32
-		call qword ptr [VergilTrickTrailsEfx::set_up_end_efx_asm]
+		call VergilTrickTrailsEfx::set_up_end_efx_asm
 		add rsp, 32
 		pop r11
 		pop r10
@@ -87,7 +87,7 @@ static naked void action_set_draw_self_detour()
 		push r10
 		push r11
 		sub rsp, 32
-		call qword ptr [VergilTrickTrailsEfx::set_up_end_efx_asm]
+		call VergilTrickTrailsEfx::set_up_end_efx_asm
 		add rsp, 32
 		pop r11
 		pop r10
@@ -121,7 +121,7 @@ static naked void trickdodge_set_draw_self_detour()
 		push r10
 		push r11
 		sub rsp, 32
-		call qword ptr [VergilTrickTrailsEfx::set_up_end_efx_asm]
+		call VergilTrickTrailsEfx::set_up_end_efx_asm
 		add rsp, 32
 		pop r11
 		pop r10

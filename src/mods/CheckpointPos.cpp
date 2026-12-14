@@ -51,7 +51,7 @@ static naked void restart_pos_detour() {
         push rax
 		push rcx
         sub rsp, 32
-        call [load_boss_checkpoint]
+        call load_boss_checkpoint
         add rsp, 32
 		pop rcx
 		pop rax

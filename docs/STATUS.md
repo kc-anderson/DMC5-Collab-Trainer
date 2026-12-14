@@ -8,15 +8,15 @@ _Last updated: 2026-12-14 (session 1, evening)._ Update this file at the end of 
 - No gameplay feature has been verified in game yet. Input is still being fixed (see open issues).
 
 ## Open issues (in priority order)
-1. **Controller: inconclusive run on `c618f02`.** The pad didn't work, but the log has no pad device at all (the HID
-   slot `idx 0x10` never appeared, only the empty slots 0x17/0x2f), and REFramework logged a device-arrival event
-   (`Event 8000`) 8 s before the game closed. The pad was most likely not connected or awake when the game started.
-   On `6b2411c` with the same mode 0 the pad worked. Asked Kris to confirm that the pad was on before launch.
-2. **DEL: Windows never reports VK_DELETE as down to the game process.** In run `c618f02` the polling logged Esc
-   (fired Close Menu Key) and Down (→ DIK 0xD0, the table works), but no VK 0x2E. Run `6b2411c` didn't either. So the
-   key is swallowed before the process sees it (a remapper / low-level keyboard hook / Fn layer), or it wasn't pressed.
-   No-rebuild test in place: `Collab Trainer\Configs\Keys.ini` with `KB: Menu Key=F8` (format: `KB: <bind name>=<key
-   names, ", "-separated>`, names from `KeyBinder::SToDIK`). Asked Kris to try F8, and DEL in Notepad.
+1. **Crash on Dante style switch (build `c618f02`), fixed after `f177be8`.** Kris used a Power Chord combo (his
+   REFramework Lua mod, `kc-anderson/DMC5-Power-Chord`, which requests style changes), and the trainer crashed at
+   `sssiyan+0x3E2A`: `call qword ptr [0xFFFFFFFF80003CF0]` in `PlayerTracker::royalguard_cmp_detour`. Toolchain
+   issue, not TU8: see PORTING-TU8.md rule 5. **Every** naked detour that called a trainer function (37 sites:
+   AirMoves, DMC3JCE, PlayerTracker style detours, VergilTrickTrailsEfx, Pl0300ControllerManager, BossDanteSetup,
+   EnemyWaveEditor, VergilAirTrick, LDK, JCENoMotivationLimit, CheckpointPos, EnemyFixes, DanteAirMustang) would have
+   crashed the same way when triggered.
+2. **Menu works with F8** (`Keys.ini`: `KB: Menu Key=F8`). Windows never reported VK_DELETE to the game process on
+   Kris's PC (two runs). Cause outside the trainer (remapper/Fn layer?); asked Kris. The pad worked in the F8 run.
 3. Co-op Trainer 1.3.19 coexistence untested.
 4. CI: `.github/workflows/build.yml` (from upstream) failed on every push (deprecated upload-artifact v2). Fixed to
    checkout/upload-artifact v4, Release, main only, artifact = sssiyan.dll. Deps are vendored, so `.gitmodules` is gone.

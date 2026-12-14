@@ -104,7 +104,7 @@ private:
 			mov rcx, r13
 			mov rdx, rsi
 			sub rsp, 32
-			call qword ptr [EnemyFixes::update_spawn_pos_asm]
+			call EnemyFixes::update_spawn_pos_asm
 			add rsp, 32
 			pop r13
 			pop r11

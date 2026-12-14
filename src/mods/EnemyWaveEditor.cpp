@@ -287,7 +287,7 @@ static naked void emlist_detour()
 		push r11
         mov rcx, rax//[EnemyWaveEditor::curListAddr]
         sub rsp, 32
-        call qword ptr [EnemyWaveEditor::handle_emlist_asm]
+        call EnemyWaveEditor::handle_emlist_asm
         add rsp, 32
         pop r11
 		pop r10
@@ -356,7 +356,7 @@ static naked void load_enemy_detour()
 		push r11//
         mov rcx, rdx
         sub rsp, 32
-        call qword ptr [EnemyWaveEditor::load_prefabs_asm]
+        call EnemyWaveEditor::load_prefabs_asm
         add rsp, 32
         pop r11//
 		pop r10//

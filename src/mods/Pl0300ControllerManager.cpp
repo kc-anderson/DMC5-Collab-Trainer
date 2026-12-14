@@ -25,7 +25,7 @@ naked void PlCntr::Pl0300Cntr::Pl0300ControllerManager::em6000_request_add_em_de
         push r10
         push r11
         sub rsp, 32
-        call qword ptr [Pl0300ControllerManager::is_pl0300_controller_asm]
+        call Pl0300ControllerManager::is_pl0300_controller_asm
         add rsp, 32
         pop r11
         pop r10
@@ -63,7 +63,7 @@ naked void PlCntr::Pl0300Cntr::Pl0300ControllerManager::em6000_damage_check_deto
         push rsp
         mov rcx, rdi
         sub rsp, 32
-        call qword ptr [Pl0300ControllerManager::check_pl0300_asm]
+        call Pl0300ControllerManager::check_pl0300_asm
         add rsp, 32
         pop rsp
         pop r9
@@ -99,7 +99,7 @@ naked void PlCntr::Pl0300Cntr::Pl0300ControllerManager::pl0300_destroy_doppel_re
         push rsp
         mov rcx, rbx
         sub rsp, 32
-        call qword ptr [Pl0300ControllerManager::check_pl0300_asm]
+        call Pl0300ControllerManager::check_pl0300_asm
         add rsp, 32
         pop rsp
         pop r9

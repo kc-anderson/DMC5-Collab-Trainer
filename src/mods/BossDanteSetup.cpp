@@ -180,7 +180,7 @@ static naked void set_damage_react_detour()
 		push r11
 		mov rcx, rdx
 		sub rsp, 32
-		call qword ptr [BossDanteSetup::set_rg_action_asm]
+		call BossDanteSetup::set_rg_action_asm
 		add rsp, 32
 		pop r11
 		pop r10

@@ -378,7 +378,7 @@ static naked void air_trick_routine3_detour()
 		push r11
 		mov rcx, rdi
 		sub rsp, 32
-		call qword ptr [VergilAirTrick::change_pos_asm]
+		call VergilAirTrick::change_pos_asm
 		add rsp, 32
 		pop r11
 		pop r10

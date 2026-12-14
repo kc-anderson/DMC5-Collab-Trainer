@@ -53,7 +53,7 @@ static naked void no_motivation2_detour()
 		push rcx
 		mov rcx, rbx
 		sub rsp, 32
-		call qword ptr [JCENoMotivationLimit::check_mods_settnigs_asm]
+		call JCENoMotivationLimit::check_mods_settnigs_asm
 		add rsp, 32
 		cmp al, 1
 		pop rcx
