@@ -235,11 +235,11 @@ std::optional<std::string> CameraSettings::on_initialize() {
   }
   CameraSettings::jmp_jneSiyansCamFix1 = addr5.value() + 360;
 
-  auto addr6 = m_patterns_cache->find_addr(base, "80 BB 94 04 00 00 00 0F 85 6F");
+  auto addr6 = m_patterns_cache->find_addr(base, "80 BB 94 04 00 00 00 0F 85 ? ? ? ? 66"); // TU8: DevilMayCry5.exe+C2D57C
   if (!addr6) {
     return "Unable to find CameraSettings6 pattern.";
   }
-  CameraSettings::jmp_jneCloseAutoCorrect = addr6.value() + 380;
+  CameraSettings::jmp_jneCloseAutoCorrect = addr6.value() + 7 + 6 + *(int32_t*)(addr6.value() + 9); // TU8: jne target from rel32 (was +380)
 
   auto addr7 = m_patterns_cache->find_addr(base, "89 87 80 02 00 00 48 8B 43 50 48 83");
   if (!addr7) {

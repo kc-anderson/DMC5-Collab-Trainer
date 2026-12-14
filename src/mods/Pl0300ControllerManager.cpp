@@ -518,12 +518,13 @@ std::optional<std::string> PlCntr::Pl0300Cntr::Pl0300ControllerManager::on_initi
         return "Unanable to find Pl0300ControllerManager.app_Em5900Base_AttackRate_AttackRateVergilMode__get_missionNo213806 pattern.";
     }
 
-    auto addEmFuncAddr = m_patterns_cache->find_addr(base, "B6 00 CC CC CC CC CC CC CC CC 48 89 5C 24 18");
-    requestAddEmFuncAddr = addEmFuncAddr ? addEmFuncAddr.value() + 0x0A : (uintptr_t)base + 0x19DD130;
+    // TU8: app.EnemyManager.requestAddObject resolved by name (fallback: TU8 pattern)
+    auto addEmFuncAddr = find_method_addr("app.EnemyManager", "requestAddObject", "48 89 5C 24 18 48 89 6C 24 20 56 57 41 56 48 83 EC 30 49 8B F0 4C 8B F2 48 8B 15 69");
+    requestAddEmFuncAddr = addEmFuncAddr ? addEmFuncAddr.value() : (uintptr_t)base + 0x18C4630;
 
-    auto requestBossCam = m_patterns_cache->find_addr(base, "48 8B FA 48 8B 15 ? ? ? ? 41 0F B6 F0 0F 29 B4 24 F0 00 00 00 48 8B"); // TU8: DevilMayCry5.exe+C0F808
+    auto requestBossCam = find_method_addr("app.PlayerCameraController", "RequestBossCamera", "48 89 5C 24 18 55 56 57 48 8D 6C 24 B9 48 81 EC 00 01 00 00 48 8B 41 50") /* TU8: by name, fallback +C0F7F0 */; // TU8: DevilMayCry5.exe+C0F808
     //DevilMayCry5.app_PlayerCameraController__RequestBossCamera147662
-    requestBossCameraFunc = requestBossCam ? requestBossCam.value() : (uintptr_t)base + 0xD018E0;
+    requestBossCameraFunc = requestBossCam ? requestBossCam.value() : (uintptr_t)base + 0xC0F7F0; // TU8
 
     auto requestAddEmAddr = m_patterns_cache->find_addr(base, "E8 ? ? ? ? 48 8B 46 50 48 83 78 18 00 0F 85 ? ? ? ? 48 8B 15 ? ? ? ? 45 33 C0 8B 1D ? ? ? ? 48 8B CE E8 ? ? ? ? 44 89 7C 24 38"); // DevilMayCry5.exe+9D30A1  // TU8: DevilMayCry5.exe+A153F1
     if (!pl300MissionNo)
@@ -537,7 +538,7 @@ std::optional<std::string> PlCntr::Pl0300Cntr::Pl0300ControllerManager::on_initi
         return "Unable to find Pl0300ControllerManager.pl0300DoStartAddr pattern.";
     }
 
-    auto pl0300CheckDevilTriggerCancelAddr = m_patterns_cache->find_addr(base, "00 5F C3 CC CC CC CC CC CC CC 48 89 5C 24 10 57 48 83 EC 60");
+    auto pl0300CheckDevilTriggerCancelAddr = find_method_addr("app.player.pl0300.PlayerVergil", "checkDevilTriggerCancel", "48 89 5C 24 10 57 48 83 EC 60 48 8B 41 50 48 8B FA 48 8B D9 48 83 78 18 00 74 0D 32 C0 48 8B 5C 24 78 48 83 C4 60 5F C3 80 BA 60 1F") /* TU8: by name, fallback +A0ED70 */;
     //DevilMayCry5.app_player_pl0300_PlayerVergil__checkDevilTriggerCancel218714 (-0xA)
     if (!pl0300CheckDevilTriggerCancelAddr)
     {
@@ -556,7 +557,7 @@ std::optional<std::string> PlCntr::Pl0300Cntr::Pl0300ControllerManager::on_initi
         return "Unable to find Pl0300ControllerManager.pl0300UpdateLockOnAddr pattern.";
     }
 
-    auto pl0300UpdateLockOnTargetAddr = m_patterns_cache->find_addr(base, "B8 01 EB 8F CC CC CC CC CC 48 89 5C 24 08");//DevilMayCry5.app_player_pl0300_PlayerVergil__updateLockOnTargetOnEnemy218668(-0x9)
+    auto pl0300UpdateLockOnTargetAddr = find_method_addr("app.player.pl0300.PlayerVergil", "updateLockOnTargetOnEnemy", "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B 41 50 48 8B FA 48 8B B2 00 03 00") /* TU8: by name, fallback +A00AC0 */;//DevilMayCry5.app_player_pl0300_PlayerVergil__updateLockOnTargetOnEnemy218668(-0x9)
     if (!pl0300UpdateLockOnTargetAddr)
     {
         return "Unable to find Pl0300ControllerManager.pl0300UpdateLockOnTargetAddr pattern.";
@@ -604,7 +605,7 @@ std::optional<std::string> PlCntr::Pl0300Cntr::Pl0300ControllerManager::on_initi
     _pl0300StartHook = std::make_unique<FunctionHook>(pl0300DoStartAddr.value(), &pl0300_start_func_hook);
     _pl0300StartHook->create();
 
-    _pl0300CheckDtCancelHook = std::make_unique<FunctionHook>(pl0300CheckDevilTriggerCancelAddr.value() + 0xA, &pl0300_check_dt_cancel_hook);
+    _pl0300CheckDtCancelHook = std::make_unique<FunctionHook>(pl0300CheckDevilTriggerCancelAddr.value(), &pl0300_check_dt_cancel_hook);
     _pl0300CheckDtCancelHook->create();
 
     _checkEmThinkOffHook = std::make_unique<FunctionHook>(checkEmThinkOffAddr.value(), &check_em_think_off_hook);
@@ -613,7 +614,7 @@ std::optional<std::string> PlCntr::Pl0300Cntr::Pl0300ControllerManager::on_initi
     _pl0300UpdateLockOnHook = std::make_unique<FunctionHook>(pl0300UpdateLockOnAddr.value(), &pl0300_update_lock_on_hook);
     _pl0300UpdateLockOnHook->create();
 
-    _pl0300UpdateLockOnTargetOnEnemyHook = std::make_unique<FunctionHook>(pl0300UpdateLockOnTargetAddr.value() + 0x9, &pl0300_update_lock_on_target_on_enemy_hook);
+    _pl0300UpdateLockOnTargetOnEnemyHook = std::make_unique<FunctionHook>(pl0300UpdateLockOnTargetAddr.value(), &pl0300_update_lock_on_target_on_enemy_hook);
     _pl0300UpdateLockOnTargetOnEnemyHook->create();
 
     _pl0300TeleportCalcDestHook = std::make_unique<FunctionHook>(pl0300TeleportDestAddr.value(), &pl0300_teleport_calc_dest_hook);

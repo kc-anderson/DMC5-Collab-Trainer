@@ -41,7 +41,7 @@ std::optional<std::string> NoScreenShake::on_initialize() {
   set_up_hotkey();
 
   auto base = g_framework->get_module().as<HMODULE>(); // note HMODULE
-  auto addr      = m_patterns_cache->find_addr(base, "00 CC CC CC CC CC CC CC 48 89 5C 24 18 56 57");
+  auto addr      = m_patterns_cache->find_addr(base, "CC CC CC CC CC CC CC CC 48 89 5C 24 18 56 57 41 57 48 83 EC 60 48 8B 84 24 A8 00 00 00 49 8B D8 0F 29 74 24 50 48 8B F2 0F 29 7C"); // TU8: DevilMayCry5.exe+BD3BC8
   if (!addr) {
     return "Unable to find NoScreenShake pattern.";
   }

@@ -88,7 +88,7 @@ public:
 
 		set_up_hotkey();
 
-		auto updateDtHpAddr = m_patterns_cache->find_addr(base, "83 F8 01 75 0A E9 31");// DevilMayCry5.exe+196FE35
+		auto updateDtHpAddr = m_patterns_cache->find_addr(base, "83 F8 01 75 0A E9 ? ? ? ? E9 ? ? ? ? C3 CC CC CC CC CC CC CC CC CC CC CC 48 89 5C 24");// DevilMayCry5.exe+196FE35 // TU8: DevilMayCry5.exe+19CD395
 		if (!updateDtHpAddr)
 		{
 			return "Unanable to find DanteSDTRegen.updateDtHpAddr pattern.";
