@@ -8,27 +8,26 @@ _Last updated: 2026-12-14 (session 1, evening)._ Update this file at the end of 
 - No gameplay feature has been verified in game yet. Input is still being fixed (see open issues).
 
 ## Open issues (in priority order)
-1. **Controller stops working when the trainer's ControllerHook processes input.**
-   - Bisect so far (via `TU8Debug.ini`, see WORKFLOW.md):
-     | ControllerHook | DInputHook | Result |
-     |---|---|---|
-     | on (mode 0) | on | pad dead |
-     | off | off | pad works |
-     | off | on | pad works, DEL does nothing |
-     | on, **mode 1** (call original only) | on | pad works, DEL does nothing |
-   - So installing the hook on TU8 `DevilMayCry5.exe+0x27F8A30` (TU6 `+0x288CD10`, TU7 `+0x2891060`; same
-     function, byte-identical body) is fine. What kills the pad is the detour's processing after the original
-     call: `on_gamepad_keys` → `KeyBinder::OnGamePadUpdate` (trainer hotkeys), or zeroing the pad when
-     `m_is_ignoring_input` (diagnostics said that flag was false).
-   - Next run: **mode 2** (hotkeys on, never modify pad data). The log names every hotkey the controller fires
-     (`[KeyBinder] controller fired '...'`). Pad dead in mode 2 → a hotkey's action kills input, and the log names it.
-     Pad alive in mode 2 → the zeroing path runs after all; instrument `ignore_input()` callers.
-2. **DEL (menu key) does nothing.** Facts from the logs: the game reads the keyboard through DInput every frame
-   (size 256, OK; the heartbeat shows the last read <20 ms ago), and the trainer's present hook runs every frame
-   (~60 fps heartbeat). So keys reach `on_direct_input_keys`. Unknown: whether 0xD3 shows up in the buffer, whether
-   the "Menu Key" bind fires, and whether the UI renders when `draw_ui` is true. Build after `872ba33` logs all three
-   (`[TU8] key down DIK 0x..`, `[KeyBinder] keyboard fired '...'` / `pressed while binds are ignored`,
-   `[TU8] Menu Key fired, draw_ui = ...`, `[TU8] UI draw_ui=... lists= vtx= display ...`).
+1. **Controller died with the ControllerHook active (original 1.23ca behaviour, "mode 0").**
+   | ControllerHook | DInputHook | Result |
+   |---|---|---|
+   | on (mode 0) | on | pad dead (early builds, before the boot-race/SDK fixes) |
+   | off | off | pad works |
+   | off | on | pad works |
+   | on, mode 1 (original only) | on | pad works |
+   | on, mode 2 (hotkeys, never write pad data) | on | pad works; no controller hotkey fired; `ignoring` always false |
+   Mode 0 differs from mode 2 only by zeroing the pad while `m_is_ignoring_input`, which the log never showed true.
+   The pad-dead runs were all on early builds, so the cause may already be gone. Next run: **mode 0** on the current
+   build. If the pad dies, the `[ControllerHook] ... ignoring` lines show whether zeroing happened.
+2. **DEL did nothing: root cause found.** On TU8 the game's DInput keyboard buffer stays empty while keys are
+   pressed (log: zero key-downs over a minute of pressing DEL; only LWin while alt-tabbing). The trainer took its
+   hotkeys from that buffer. Fix (after `d1ae698`): hotkeys come from `GetAsyncKeyState` polling once per frame while a
+   window of the game process is in the foreground; DInputHook only blocks the game's keyboard while the menu is
+   focused (menu-key test also uses the polled state). Diagnostics: `[DInputHook] keyboard device ...
+   SetCooperativeLevel(...)` result, whether the game buffer ever has a key down, and the window/foreground facts in
+   the heartbeat. Open question: the trainer re-sets the game keyboard's cooperative level to
+   `FOREGROUND|NONEXCLUSIVE` on its window (1.23ca behaviour). If that window is wrong, it would explain the empty buffer
+   and could break keyboard gameplay. Check the log, and ask Kris whether keyboard gameplay still works.
 3. Co-op Trainer 1.3.19 coexistence untested.
 4. DX11 is not supported together with current REFramework (trainer's D3D11 hook refuses to stack on REF's vtable
    hook, so no crash but no UI). Kris runs DX12.

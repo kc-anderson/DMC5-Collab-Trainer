@@ -96,9 +96,11 @@ HRESULT DInputHook::get_device_state_internal(IDirectInputDevice* device, DWORD 
     // If we are ignoring input then we call the original to remove buffered    
     // input events from the devices queue without modifying the out parameters.
     if (m_do_once && size == 256) {
-        device->Unacquire();
-        device->SetCooperativeLevel(m_wnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
-        device->Acquire();
+        const auto hr_un = device->Unacquire();
+        const auto hr_coop = device->SetCooperativeLevel(m_wnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
+        const auto hr_acq = device->Acquire();
+        spdlog::info("[DInputHook] keyboard device {:p}: Unacquire {:x}, SetCooperativeLevel(wnd {:x}) {:x}, Acquire {:x}",
+            (void*)device, (uint32_t)hr_un, (uintptr_t)m_wnd, (uint32_t)hr_coop, (uint32_t)hr_acq);
 
         m_do_once = false;
     }
@@ -125,19 +127,33 @@ HRESULT DInputHook::get_device_state_internal(IDirectInputDevice* device, DWORD 
         s_last_keyboard_read_ms.store(GetTickCount64());
     }
 
-    // Feed keys back to the framework
+    // TU8 port: hotkeys no longer come from here (the game's buffer is empty on TU8); ModFramework polls the
+    // keyboard each frame instead. This hook only blocks the game's keyboard while the menu has focus.
+
+    // Diagnostics: does the game's own keyboard buffer ever contain a pressed key?
     if (is_input_valid) {
-        g_framework->on_direct_input_keys(*(std::array<uint8_t, 256>*)data);
+        static int s_seen = 0;
+        if (s_seen < 20) {
+            const auto* k = (const uint8_t*)data;
+            for (int i = 0; i < 256; ++i) {
+                if (k[i] & 0x80) {
+                    ++s_seen;
+                    spdlog::info("[DInputHook] game keyboard buffer has DIK {:#04x} down", i);
+                    break;
+                }
+            }
+        }
     }
 
     bool are_menu_keys_down = false;
 
     auto menu_keys = g_framework->get_menu_key();
 
-    if (is_input_valid && !menu_keys.empty()) { // TU8 port: only index a keyboard-sized buffer
+    if (is_input_valid && !menu_keys.empty()) { // TU8 port: test the polled keyboard state, not the game buffer
+        const auto& polled = g_framework->get_keyboard_state();
         are_menu_keys_down = true;
         for (auto key : menu_keys) {
-            are_menu_keys_down = are_menu_keys_down && (*(std::array<uint8_t, 256>*)data)[key];
+            are_menu_keys_down = are_menu_keys_down && polled[key];
         }
     }
 
