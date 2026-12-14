@@ -1,0 +1,396 @@
+miss	src/PositionHooks.cpp	27	E8 ? ? ? ? 48 8B 5B ? 48 85 DB 75 ? 48 8B 4D 40 48 31 E1		
+ok	src/PositionHooks.cpp	30	E8 ? ? ? ? 48 8B 5B ? 48 85 DB 75 ? 48 8B 4D 40 48 ? ?		0x24c06da
+miss	src/PositionHooks.cpp	48	75 ? 48 89 FA 48 89 D9 E8 ? ? ? ? 48 8B 43 50 48 83 78 18 00 75 ? 45 89		
+miss	src/PositionHooks.cpp	57	40 55 56 57 48 8D AC 24 ? ? ? ? 48 81 EC ? ? 00 00 48 8B 41 50		
+multi	src/PositionHooks.cpp	60	40 55 ? 57 48 8D AC 24 ? ? ? ? 48 81 EC ? ? 00 00 48 8B 41 50		0x57dba0,0xb697f0,0xc1c1b0
+miss	src/PositionHooks.cpp	93	40 53 57 48 81 ec ? ? ? ? 48 8b 41 ? 48 89 d7 48 8b 92 ? ? 00 00		
+miss	src/PositionHooks.cpp	95	40 53 57 48 81 EC ? ? ? ? 48 ? ? ? 48 ? ? 48 ? ? ? ? 00 00		
+ok	src/mods/BossDanteSetup.cpp	247	80 7E 20 00 0F 84 01 02 00 00	DevilMayCry5.exe+19C34A9	0x18a4849
+ok	src/mods/BossDanteSetup.cpp	255	8B 49 10 85 C9 74 35	DevilMayCry5.exe+19C637C	0x18abb3c
+ok	src/mods/BossDanteSetup.cpp	262	F3 0F 11 4A 18 48 8B	DevilMayCry5.exe+318477	0x374f67
+ok	src/mods/BossDanteSetup.cpp	268	F3 0F 10 40 14 48 8B 43 50 0F 5A C8	DevilMayCry5.exe+19C304E	0x18a44ce
+ok	src/mods/BossDanteSetup.cpp	274	32 48 85 C0 75 10	DevilMayCry5.exe+19BD0C4 (0x1)	0x18a2823
+miss	src/mods/BossDanteSetup.cpp	280	E8 92 4F DB FE	DevilMayCry5.exe+19C9BF9	
+ok	src/mods/BossDanteSetup.cpp	286	83 BF B0 09 00 00 01 0F 85 42	DevilMayCry5.exe+19C346A	0x18a480a
+ok	src/mods/BossDanteSetup.cpp	292	39 41 18 48 8B 5C 24 30	DevilMayCry5.exe+7A3E6D	0x7f8b2d
+miss	src/mods/BossDanteSetup.cpp	298	E8 2A 7C 03 00	DevilMayCry5.exe+1991B91	
+miss	src/mods/BossDanteSetup.cpp	307	B0 01 48 83 C4 20 5B C3 CC CC 40 53 48 83 EC 30	DevilMayCry5.exe+77EB90 (-0xA) // DevilMayCry5.app_WorkRateSystem__setWorkRate96343	
+miss	src/mods/BossDanteSetup.cpp	308	B0 01 48 83 C4 20 5B C3 CC CC 40 53 48 83 EC 30		
+ok	src/mods/BossDanteSetup.cpp	313	40 53 56 57 48 83 EC 70 48 8B D9		0x18aee10
+ok	src/mods/VergilInfSDT.cpp	32	40 53 57 48 83 EC 58 80		0x5ac210
+multi	src/mods/AerialPushback.cpp	91	F3 0F 11 57 28 48 8B 43 50 48 83 78 18 00 0F	DevilMayCry5.exe+1445670	0x175ae58,0x1b9b874
+ok	src/mods/AerialPushback.cpp	95	F3 44 0F 11 7F 28		0x1308340
+ok	src/mods/AirMoves.cpp	551	0F B6 C8 48 8B 43 50 48 83 78 18 00 75 CD 85 C9 74 34	DevilMayCry5.exe+1C0930F	0x1c08def
+ok	src/mods/AirMoves.cpp	557	41 FF 90 A0 05 00 00	DevilMayCry5.app_character_Character__checkGroundHit167863+60B	0x13a97f4
+ok	src/mods/AirMoves.cpp	563	0F B6 C8 48 8B 43 50 48 83 78 18 00 75 CD 85 C9 74 7C	DevilMayCry5.exe+C85970	0xd1cd20
+miss	src/mods/AirMoves.cpp	569	07 2E 01 32 C0 48 8B 5C 24 60 48 83 C4 50 5F C3 48 8B 02 48 8B 48 F0	DevilMayCry5.exe+1261038 (-0x23)	
+miss	src/mods/AirMoves.cpp	575	07 2E 01 32 C0 48 8B 5C 24 60 48 83 C4 50 5F C3 48 8B 02 48 8B 48 F0 48	DevilMayCry5.exe+16E3058 (-0x23)	
+miss	src/mods/AirMoves.cpp	581	4F B9 83 FF 0F B6 C8 48 8B 43 50	DevilMayCry5.exe+C1F4A1 (-0x4)	
+multi	src/mods/AirMoves.cpp	587	0F B6 C8 48 8B 43 50 48 83 78 18 00 75 98 85 C9 74 33	DevilMayCry5.exe+11DB125	0x1225ad5,0x1c091a5
+ok	src/mods/AirMoves.cpp	593	1D 11 01 48 8B 43 50 48 83 78 18 00	DevilMayCry5.exe+542474 (-0x7)	0x15fae0f
+miss	src/mods/AirMoves.cpp	599	14 7C FE 0F B6 C8 48 8B 43 50	DevilMayCry5.exe+1C99917 (-0x3)	
+ok	src/mods/AirMoves.cpp	605	0F B6 C8 48 8B 43 50 48 83 78 18 00 0F 85 C1 FE FF FF 85 C9 0F	DevilMayCry5.exe+1C9A245	0x1ca9e95
+ok	src/mods/AllStart.cpp	165	66 C7 47 5E 00 00		0x9a5966
+ok	src/mods/InfiniteSummonVitality.cpp	48	D2 EB 34 F3 0F 10 48 14 F3 0F 10 40 10		0x1ef82c3
+ok	src/mods/DanteSelectReleaseType.hpp	78	89 70 18 48 8B 43 50 48 8B 97	DevilMayCry5.exe+197F967	0x1861557
+ok	src/mods/NoDTCooldown.cpp	82	89 87 1C 11 00 00 48 8B 43 50 48 83		0x16ebd2e
+ok	src/mods/NoDTCooldown.cpp	92	0F 2F C6 0F 87 A6 00 00 00 48		0x14182ce
+multi	src/mods/NoDTCooldown.cpp	103	89 87 1C 11 00 00 48 8B 43 50 48		0x16ebd2e,0x19d09a3
+ok	src/mods/DisableGauntletStages.cpp	44	0F 85 5D 02 00 00 38		0x3bf651
+ok	src/mods/EnemyWaveEditor.cpp	435	83 78 18 01 0F 8C 66 02 00 00	DevilMayCry5.exe+FE5583	0x104af63
+miss	src/mods/EnemyWaveEditor.cpp	440	48 89 5C 24 40 E8 3B	DevilMayCry5.exe+F34F8B	
+ok	src/mods/EnemyWaveEditor.cpp	446	45 89 7E 08 41 88 96 98 00 00 00	DevilMayCry5.exe+25BBF28	0x2538ae8
+ok	src/mods/EnemyWaveEditor.cpp	452	3B 48 74 0F 8C 9F 01 00 00	DevilMayCry5.exe+36ED34	0x3c63b4
+ok	src/mods/HoldToMash.cpp	48	41 85 40 48 0F 97 C0		0x1777820
+ok	src/mods/HeavyDay.cpp	714	85 C9 0F 84 AA 00 00 00 F3 0F 10 8B		0x16d6e1b
+ok	src/mods/HeavyDay.cpp	715	39 82 08 01 00 00 0F		0x5670fa
+ok	src/mods/HeavyDay.cpp	716	44 85 A7 90 00 00 00		0xe1a91b
+ok	src/mods/HeavyDay.cpp	717	41 8B 40 20 83 F9 01		0x29b6fba
+multi	src/mods/HeavyDay.cpp	718	83 BB F4 00 00 00 01		0x237bfe2,0x237bff8
+ok	src/mods/HeavyDay.cpp	719	41 8B 86 F4 00 00 00		0x237bf3c
+ok	src/mods/HeavyDay.cpp	720	8B 42 5C 83 F8 10 74 36		0x372ceb
+ok	src/mods/HeavyDay.cpp	721	0F 87 60 01 00 00 A9		0x16e8760
+ok	src/mods/HeavyDay.cpp	722	41 80 B8 CA 0E 00 00 00 74 58		0xedab13
+ok	src/mods/HeavyDay.cpp	723	4D F3 0F 10 4A 28		0xedab27
+ok	src/mods/HeavyDay.cpp	724	41 88 86 93 00 00 00		0x15a4913
+miss	src/mods/HeavyDay.cpp	725	41 8D 50 38 E8 23 F4 76 01		
+ok	src/mods/HeavyDay.cpp	727	83 F8 39 0F 84 95 08 00 00		0xec1ea4
+miss	src/mods/HeavyDay.cpp	728	0F 87 4C 0D 00 00		
+miss	src/mods/HeavyDay.cpp	729	23 00 00 44 0F 28 4C 24 70		
+miss	src/mods/NoRoundtripCallback.hpp	104	F3 0F 11 4C 24 20 E8 AF F8	DevilMayCry5.exe+C85DE6	
+miss	src/mods/NoRoundtripCallback.hpp	110	F3 0F 11 4C 24 20 E8 29 4A	DevilMayCry5.exe+1261CFC	
+miss	src/mods/NoRoundtripCallback.hpp	116	F3 0F 11 4C 24 20 E8 99 FF	DevilMayCry5.exe+16E678C	
+ok	src/mods/ExceedValue.cpp	50	48 8B 88 48 19 00 00 33 F6 48 85		0x149cafa
+miss	src/mods/VergilSDTNoConcentrationLose.cpp	39	2B FF FF FF F3 0F 10 90 8C 00 00 00	DevilMayCry5.exe+572C5D	
+miss	src/mods/VergilAirTrickNoSS.cpp	45	FE 01 EB 8F CC CC CC CC CC 48 89 5C 24 18		
+ok	src/mods/FileFrameCuts.cpp	115	F3 0F 10 42 58 66 85 C0 74 0E		0x28b70dd
+ok	src/mods/VergilSDTTrickEfx.cpp	63	83 F8 02 74 06 41 83 CE	DevilMayCry5.exe+58991C      //patterns->find_addr(base, "8B 86 B0 09 00 00 4C"); //DevilMayCry5.exe+1DDCB5D	0x4755ec
+ok	src/mods/VergilSDTTrickEfx.cpp	63	8B 86 B0 09 00 00 4C	DevilMayCry5.exe+1DDCB5D	0x4755dd
+ok	src/mods/VergilSDTTrickEfx.cpp	68	48 83 78 18 00 75 18 8B 47 74	DevilMayCry5.exe+15822AD	0x146150d
+miss	src/mods/CaliburExceed.cpp	47	16 41 00 8B CF EB 03 8B 48 18 48 8B 43 50 48 39 78 18		
+ok	src/mods/InfiniteTrickUp.cpp	34	80 BF BC 19 00 00 00	DevilMayCry5.exe+550BA5	0x5ca335
+ok	src/mods/GameInput.cpp	348	A1 01 00 00 48 8B 97 C0 00 00 00 48 8B CB 48 85 D2		0x1369028
+ok	src/mods/GameInput.cpp	349	44 85 82 98 00 00 00		0x1a4bbcf
+ok	src/mods/GameInput.cpp	350	45 89 66 3C 48 8B 46 50		0x1a4d57e
+ok	src/mods/GameInput.cpp	352	85 AB 90 00 00 00		0x1a4bc30
+ok	src/mods/GameInput.cpp	353	45 89 66 48 48 8B 46 50		0x1a4d58c
+ok	src/mods/GameInput.cpp	355	85 AB 94 00 00 00		0x1a4bcb0
+ok	src/mods/GameInput.cpp	356	85 73 3C 75 03		0x1a4bce5
+ok	src/mods/GameInput.cpp	357	45 89 66 44 48 8B 46 50		0x1a4d59a
+ok	src/mods/VergilAirTrick.cpp	438	07 00 00 8B 86 B8 00 00 00	DevilMayCry5.exe+1DDCB5D	0x1c1e01a
+ok	src/mods/VergilAirTrick.cpp	443	60 F3 0F 10 86 D0 00 00 00	DevilMayCry5.exe+1DDC4FF	0x1c1daa3
+ok	src/mods/VergilAirTrick.cpp	448	08 00 00 8B 86 A0 00 00 00	DevilMayCry5.exe+1DDCB43	0x1c1e000
+ok	src/mods/VergilAirTrick.cpp	453	0A 00 00 F3 0F 10 86 A8 00 00 00	DevilMayCry5.exe+1DDD585	0x1c1ea42
+ok	src/mods/VergilAirTrick.cpp	458	06 00 00 F3 0F 10 96 B0 00 00 00	DevilMayCry5.exe+1DDCCC5	0x1c1e182
+miss	src/mods/VergilAirTrick.cpp	463	F3 0F 10 8E A4 00 00 00 0F 5A C0 0F 5A C9 48 85 C0 0F 84 40	DevilMayCry5.exe+1DDD539	
+ok	src/mods/VergilAirTrick.cpp	468	03 00 00 C7 47 68 03 00 00 00	DevilMayCry5.exe+1DE0427	0x1c216c4
+multi	src/mods/VergilAirTrick.cpp	474	F3 41 0F 10 86 AC 00 00 00	DevilMayCry5.exe+1DDE979	0x1c1fe60,0x2a9f0a3
+multi	src/mods/VergilAirTrick.cpp	479	5B C3 40 53 55 41 56		0xacb3be,0xd01fee,0xd0266e
+ok	src/mods/VergilAirTrick.cpp	482	40 53 55 41 56 48 83 EC 20 49 8B E8 4C 8B F2 48 8B 52		0x1c1d550
+ok	src/mods/Pl0300ControllerManager.cpp	515	48 89 5C 24 08 57 48 83 EC 20 48 8B 41 50 48 8B D9 BF FF	app_Em5900Base_AttackRate_AttackRateVergilMode__get_missionNo213806	0x9dd360
+miss	src/mods/Pl0300ControllerManager.cpp	521	B6 00 CC CC CC CC CC CC CC CC 48 89 5C 24 18		
+miss	src/mods/Pl0300ControllerManager.cpp	524	48 8B C4 48 89 58 10 48 89 70 18 48 89 78 20 55 48 8D 68 A1 48 81 EC F0		
+miss	src/mods/Pl0300ControllerManager.cpp	528	E8 8A A0 00 01	DevilMayCry5.exe+9D30A1	
+miss	src/mods/Pl0300ControllerManager.cpp	534	40 55 56 57 48 8D AC 24 C0 E5 FF FF	DevilMayCry5.app_player_pl0300_PlayerVergil__doStart218741	
+miss	src/mods/Pl0300ControllerManager.cpp	540	00 5F C3 CC CC CC CC CC CC CC 48 89 5C 24 10 57 48 83 EC 60		
+ok	src/mods/Pl0300ControllerManager.cpp	547	40 53 48 83 EC 20 48 8B 41 50 48 8B D9 45	DevilMayCry5.app_character_Character__checkEnemyThinkOff167898	0x13b1b60
+miss	src/mods/Pl0300ControllerManager.cpp	553	48 89 5C 24 10 57 48 83 EC 20 48 8B FA 48 8B D9 E8 7B 35	DevilMayCry5.app_player_pl0300_PlayerVergil__updateLockOn218720	
+miss	src/mods/Pl0300ControllerManager.cpp	559	B8 01 EB 8F CC CC CC CC CC 48 89 5C 24 08	DevilMayCry5.app_player_pl0300_PlayerVergil__updateLockOnTargetOnEnemy218668(-0x9)	
+ok	src/mods/Pl0300ControllerManager.cpp	565	48 89 5C 24 10 48 89 74 24 18 55 48 8D 6C 24 A9 48 81 EC 00	DevilMayCry5.app_fsm2_pl0300_Teleport__calcDestination310338	0x1802de0
+ok	src/mods/Pl0300ControllerManager.cpp	571	0F 94 C0 0F 29 B4 24 10 01 00 00	DevilMayCry5.exe+9DAFC2	0xa1d312
+miss	src/mods/Pl0300ControllerManager.cpp	577	E8 95 26 33 00	DevilMayCry5.exe+9CF246	
+ok	src/mods/MissionManager.cpp	20	89 43 7C 48 8B 5C 24 40	DevilMayCry5.exe+24A9311	0x2345e71
+ok	src/mods/NeroInfCalibur.cpp	42	C6 87 FA 18 00 00 013		0x21548f3
+ok	src/mods/OneHitKill.cpp	45	F3 0F 10 8F 14 1A 00 00 BA		0x19ce896
+ok	src/mods/ModSample.cpp	45	F3 0F 10 8F 14 1A 00 00 BA		0x19ce896
+multi	src/mods/LongerRagtimeBubble.cpp	53	48 8B CB 0F 5A C9 0F 5A C6		0xaed070,0x18743f0,0x18744a5
+ok	src/mods/DisableEnemyAI.cpp	53	80 B8 9C 00 00 00 00 74 11		0x13b1bbc
+ok	src/mods/WalkOnKeyboard.cpp	57	F3 41 0F 11 46 30 48 8B 46		0x1a4d98a
+ok	src/mods/GroundTrickNoDistanceRestriction.cpp	53	F3 0F 10 41 14 48 8B 4F	DevilMayCry5.exe+10BFE80	0x111a740
+ok	src/mods/GroundTrickNoDistanceRestriction.cpp	58	74 C0 F3 0F 10 48 14	DevilMayCry5.exe+10C18E8	0x111bb66
+ok	src/mods/LDK.cpp	532	8B 40 70 89 87 50 07 00 00		0xc53f28
+ok	src/mods/LDK.cpp	536	3B 41 30 7D 12		0x1046ee3
+ok	src/mods/LDK.cpp	540	44 3B F0 7E 52		0x1205e31
+miss	src/mods/LDK.cpp	544	E8 D7 0C 07 FF		
+ok	src/mods/LDK.cpp	548	48 8B C4 55 56 57 41 54 41 56 41 57 48 8D A8		0x489350
+ok	src/mods/LDK.cpp	552	C7 40 10 15 00 00 00 48		0xa0d105
+ok	src/mods/LDK.cpp	556	74 04 32 C0 EB 02 B0 01 0F B6 D0		0x1139c7e
+ok	src/mods/LDK.cpp	560	41 89 8D 30 0E 00 00		0x1139c9d
+ok	src/mods/LDK.cpp	564	49 8B 4D 10 F3 0F 11 45 90		0x113a3bc
+ok	src/mods/LDK.cpp	568	75 F3 48 85 ED		0x1026e9d
+ok	src/mods/LDK.cpp	573	49 63 40 24 48 89 5C 24 50	DevilMayCry5.exe+11C5E9C	0x121206c
+ok	src/mods/LDK.cpp	578	76 80 78 51 00 74 04	DevilMayCry5.exe+916E9D	0x759a7c
+ok	src/mods/VergilInstantSDT.cpp	111	66 0F 2F CA 77 D9 F3 0F 10 8F 20		0x591931
+ok	src/mods/VergilInstantSDT.cpp	116	00 00 00 F3 0F 10 5E 48		0x5acd4b
+ok	src/mods/VergilInstantSDT.cpp	121	66 0F 2F C1 77 19 F3 0F 11 97 34		0x5ac76d
+ok	src/mods/VergilInstantSDT.cpp	127	66 0F 2F D1 73 25 F3 0F 10 8F 20		0x5ac868
+miss	src/mods/VergilInstantSDT.cpp	133	02 02 48 8B 5C 24 30 32		
+ok	src/mods/DanteAirTrickSettings.cpp	77	F3 0F 10 4A 10 0F 57 C0 F3 41 0F 5A C2	DevilMayCry5.exe+F24790	0xf8a610
+ok	src/mods/DanteAirTrickSettings.cpp	82	F3 41 0F 10 40 10 0F 5A C0 48 85 C0	DevilMayCry5.exe+F256F3	0xf8b563
+ok	src/mods/DanteAirTrickSettings.cpp	87	F3 0F 10 4F 68 48 8D 47	DevilMayCry5.exe+F25034	0xf8aeb4
+ok	src/mods/SpardaWorkshop.cpp	135	8B 42 08 89 41 38 80		0x4327c7b
+miss	src/mods/SpardaWorkshop.cpp	139	01 00 00 F3 0F 10 86 80 00 00 00 F3		
+ok	src/mods/DifficultySelect.cpp	68	89 B8 8C 00 00 00		0x109fc68
+ok	src/mods/DifficultySelect.cpp	78	89 91 8C 00 00 00 48 8B		0x3c053d
+ok	src/mods/DanteInfIgnition.cpp	68	8B 87 60 03 00 00 83		0xcb87b8
+miss	src/mods/DanteInfIgnition.cpp	78	48 85 C0 0F 94 C0 84 C0 0F 85 60		
+miss	src/mods/EntitySpeeds.cpp	133	F3 0F 11 96 B4 00 00 00 48		
+ok	src/mods/EntitySpeeds.cpp	304	F3 0F 11 41 4C 48 8B 5C		0xbdbde4
+ok	src/mods/SprintInBattle.cpp	53	80 BA CA 0E 00 00 00 0F 85 1E		0x19a955e
+miss	src/mods/PetChargeNoInterrupt.cpp	51	74 10 48 8B D7 48 8B CB E8 C3		
+ok	src/mods/GameplayStateTracker.cpp	94	48 8B DA 48 8B F9 83 F8 1A	DevilMayCry5.exe+89429E	0x8e9a6e
+ok	src/mods/GameplayStateTracker.cpp	100	39 B8 90 00 00 00 48	DevilMayCry5.exe+132B592	0x135f582
+ok	src/mods/GameplayStateTracker.cpp	106	19 8B 41 60 83 E8 16	DevilMayCry5.exe+1547B29	0x1585468
+ok	src/mods/GameplayStateTracker.cpp	112	88 8E 94 00 00 00	DevilMayCry5.exe+FD9606	0x103dd56
+ok	src/mods/GameplayStateTracker.cpp	118	41 88 41 24 41 0F 95 C0	DevilMayCry5.exe+1330642	0x1364132
+ok	src/mods/GameplayStateTracker.cpp	124	24 01 48 8B 5C 24 30 48 83 C4 20 5F C3 CC CC 48 89 5C 24 08 48		0x19b84f1
+ok	src/mods/GameplayStateTracker.cpp	131	40 55 53 57 48 8D AC 24 40 FC FF FF		0x12677a0
+ok	src/mods/GameplayStateTracker.cpp	138	5D 5B C3 CC CC CC CC 48 89 5C 24 10 56		0xcc5609
+ok	src/mods/EmpoweredCane.cpp	53	77 5B 89 53 20		0x18050f5
+ok	src/mods/DanteTwoTricks.cpp	54	60 17 00 00 48 85 C0 75 1E		0xf8b46c
+ok	src/mods/NeroTomboyLockOn.cpp	54	20 85 C9 75 15 48 8B D3		0x2118802
+miss	src/mods/JCENoMotivationLimit.cpp	104	83 BA 58 1B 00 00 02 0F 85 F9 00 00 00 48 85 D2 74 7A F3 0F 10 8A 20 1B 00 00 F3 0F 10 05 0E A5 24 06 0F 5A C9 0F 5A C0	"DevilMayCry5.exe"+1C0A520	
+multi	src/mods/JCENoMotivationLimit.cpp	110	5F C3 83 BA 58 1B 00 00 02 75 50 45 33 C0 48 8B CB 48 85 D2 74 22	DevilMayCry5.exe+1C0A5CD	0x1225ecd,0x1c0939b
+ok	src/mods/JCENoMotivationLimit.cpp	116	83 BB 58 1B 00 00 02 75	DevilMayCry5.exe+54F45E	0x5c8f6e
+ok	src/mods/JCENoMotivationLimit.cpp	122	83 BB 58 1B 00 00 02 0F 85 76 FF FF FF 48 8B 5C 24 30	DevilMayCry5.exe+54F495	0x5c8fa5
+ok	src/mods/PlSetActionData.hpp	223	CC CC CC CC 48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 41 56 48 83 EC 60 80 BC	DevilMayCry5.app_Player__setAction171195 (-0x4)	0x16a1f1c
+ok	src/mods/HUDOptions.cpp	146	89 83 C4 00 00 00 F3		0x1fbc88a
+ok	src/mods/HUDOptions.cpp	157	F3 0F 11 4F 40 77		0x7687c9
+ok	src/mods/HUDOptions.cpp	167	0F 2F C8 F3 0F 11 4B 40 77 A3		0xd82de6
+ok	src/mods/HUDOptions.cpp	177	80 BA 08 01 00 00 00 48 89		0x146e6bb
+miss	src/mods/NoScreenShake.cpp	44	00 CC CC CC CC CC CC CC 48 89 5C 24 18 56 57		
+ok	src/mods/Inertia.cpp	205	48 8B 41 08 44 8B 40 78		0x25bf280
+ok	src/mods/Inertia.cpp	217	89 43 18 8B 42 30		0x593206
+ok	src/mods/MoveReplacer.cpp	223	41 8B 1E 49 8B CD		0x25ba7f0
+ok	src/mods/MoveReplacer.cpp	224	FE FE FF FF 48 83 C3 04 48 FF C7		0x25bb67e
+ok	src/mods/MoveReplacer.cpp	225	49 8B 46 20 41 8B CC		0x25bd528
+ok	src/mods/MoveReplacer.cpp	226	66 44 21 73 1A		0x25bc50e
+ok	src/mods/InfHP.cpp	46	F3 0F 11 73 10 48 8B 5C 24 40 48		0x4415fa
+miss	src/mods/VergilDisableSDTAccumulate.cpp	44	E8 09 F0 DB 00		
+miss	src/mods/VergilDisableSDTAccumulate.cpp	49	C3 CC CC CC 48 89 6C 24 18 57 41		
+ok	src/mods/NeroGP01overGerberaPickup.cpp	51	44 89 59 20 41 B9 01 00 00 00		0x2126c2d
+miss	src/mods/VergilSDTAlwaysCancels.hpp	67	E6 FE FF 0F B6 C8 48 8B 43 50	DevilMayCry5.exe+52BF79 (-0x3)	
+ok	src/mods/BreakerSwitcher.cpp	763	8B 8E CC 17 00 00 48 85		0x1e9807d
+ok	src/mods/BreakerSwitcher.cpp	764	4C 63 60 20 48 85 D2		0x2108e28
+ok	src/mods/BreakerSwitcher.cpp	765	0F 85 DC 02 00 00 48 8B 87 08		0x1ad807a
+ok	src/mods/BreakerSwitcher.cpp	766	41 8D 41 FF 48 8B FA		0x138334a
+ok	src/mods/BreakerSwitcher.cpp	767	C3 CC CC 40 53 56 41 55		0x1d4562d
+ok	src/mods/BreakerSwitcher.cpp	768	75 4E 80 BA C2 18 00 00 00		0x15092f2
+multi	src/mods/DanteGuardflyWip.cpp	54	0F 2F C2 0F 83 81 00 00 00		0x594419,0x119d13d
+ok	src/mods/FileEditor.cpp	297	40 53 57 41 55 41 57 48 83 EC 48 49		0x24ba3b0
+miss	src/mods/FileEditor.cpp	298	48 8B C4 55 53 41 55 41 56 48 8D 68 A1		
+ok	src/mods/FileEditor.cpp	299	48 89 5C 24 18 57 48 83 EC 20 C7 82 C0 00 00 00 09 00 00 00 48 8B FA		0x37e1f0
+ok	src/mods/FileEditor.cpp	300	48 89 5C 24 10 57 48 83 EC 20 41 8B F8 48 8D 59 40 4C 8B C2 48 8B CB 48 8D 54 24 30 E8 DF FD FF FF 48 8B 44 24 30 48 3B 03		0x27156c0
+miss	src/mods/FileEditor.cpp	302	41 89 07 41 8B 07		
+miss	src/mods/FileEditor.cpp	303	3B 42 18 7D 56		
+ok	src/mods/FileEditor.cpp	304	49 8B 44 C1 38 48 8B 5C 24 38 48 83 C4 20 5F		0x2715709
+ok	src/mods/Reversals.cpp	74	80 BF D0 0E 00 00 00 8B		0x16e591b
+ok	src/mods/Reversals.cpp	84	48 89 87 40 17 00 00		0x16cd5ef
+ok	src/mods/NeroSwapSidesteps.cpp	69	C7 40 10 1F 08 00 00		0x21148b2
+ok	src/mods/NeroSwapSidesteps.cpp	73	C7 40 10 20 08 00 00		0x2114734
+ok	src/mods/DamageType.cpp	64	8B A8 CC 00 00 00 E8		0x23873f5
+ok	src/mods/DanteMaxSDT.cpp	52	F3 0F 10 8F 14 1A 00 00 BA		0x19ce896
+ok	src/mods/DisableBreakaway.cpp	60	48 83 78 18 00 0F 85 7E 01 00 00 48 B8		0x2143385
+ok	src/mods/DanteInfQ4ExitWindow.cpp	52	47 50 48 83 78 18 00 75 2E F3 0F 5A		0x19cd01c
+ok	src/mods/DanteVariableGuard.cpp	53	F3 0F 10 5A 28 0F 57		0xed84c9
+ok	src/mods/TrickDodgeNoDisappear.cpp	42	33 F3 0F 10 47 64	DevilMayCry5.exe+1FDF1A1 (-0x1)	0x1fca5e0
+ok	src/mods/SecretMissionTimer.cpp	62	F3 0F 10 43 5C 0F 5A C0 F2	DevilMayCry5.exe+9473C0	0x7845e0
+ok	src/mods/SecretMissionTimer.cpp	68	3F 48 8B 56 28 48 8B CB 48 85 D2 75 1B	DevilMayCry5.exe+1FA2CC9; +0x8	0x1f8c2a1
+ok	src/mods/DamageTypeLean.cpp	58	8B A8 C8 00 00 00 E8		0x238749f
+ok	src/mods/BossVergilMoves.hpp	1515	C3 CC CC CC CC CC 48 89 5C 24 10 57 48 83 EC 20 48 8B 41 50 48 8B FA 48 8B 92		0x1225d3a
+multi	src/mods/BossVergilMoves.hpp	1520	FF 01 CC CC CC CC CC CC CC CC 48 89 5C 24 08		0x4d3d66,0x4d6926,0x4d8ef6
+miss	src/mods/BossVergilMoves.hpp	1521	38 48 83 C4 20 5F C3 CC CC 48 89 5C 24 10 57 48 83 EC 20 48 8B 41 50 48 8B FA		
+ok	src/mods/BossVergilMoves.hpp	1529	48 8B 89 28 02 00 00 48 89	DevilMayCry5.exe+2AE4540	0x2a3eb00
+ok	src/mods/BossVergilMoves.hpp	1533	48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 30 48 8B 41 50 48 8B FA 49		0x16af570
+ok	src/mods/DMC3JCE.cpp	247	0F 96 C0 84 C0 74 90	DevilMayCry5.exe+54F481	0x5c8f91
+miss	src/mods/DMC3JCE.cpp	253	0F 96 C0 84 C0 0F 84 CF 00 00 00 48 8B CB 48 85 D2 0F 84 9D 00 00 00 E8 D8	DevilMayCry5.exe+1C0A54C	
+ok	src/mods/DMC3JCE.cpp	259	F3 41 0F 11 88 20 1B 00 00	DevilMayCry5.exe+25009B2	0x23a0882
+miss	src/mods/DMC3JCE.cpp	265	48 39 78 18 0F 85 C8 18 00 00	DevilMayCry5.exe+1C0739D	
+ok	src/mods/DMC3JCE.cpp	271	4C 8B C6 4C 89 6C 24 28	DevilMayCry5.exe+56CAD7	0x45b5c7
+ok	src/mods/DMC3JCE.cpp	277	48 8B 82 E0 1B 00 00	DevilMayCry5.app_PlayerVergilPL__JudgementCutEndCancel114060	0x458d30
+multi	src/mods/DMC3JCE.cpp	283	30 5F C3 CC CC CC CC CC 48 89 5C 24 18 48 89 74 24 20 57 48 83 EC 20		0x465738,0x107ce68,0x1b016f8
+ok	src/mods/InfiniteSummonPowerup.cpp	45	F3 0F 11 87 6C 01 00 00 48 8B 43		0x30f27f
+ok	src/mods/CameraSettings.cpp	211	F3 0F 10 57 30 48 8B D6		0xc3c733
+ok	src/mods/CameraSettings.cpp	216	F3 0F 10 B2 B0 00 00 00 0F 5A F6 0F		0xc166a5
+ok	src/mods/CameraSettings.cpp	221	F3 0F 10 B2 B0 00 00 00 0F 5A F6 E8		0xc16859
+ok	src/mods/CameraSettings.cpp	226	74 17 89 8B 98 02 00 00		0xc24eb3
+ok	src/mods/CameraSettings.cpp	232	48 83 78 18 00 0F 85 5D 01 00 00 C6		0xc59dbb
+miss	src/mods/CameraSettings.cpp	238	80 BB 94 04 00 00 00 0F 85 6F		
+ok	src/mods/CameraSettings.cpp	244	89 87 80 02 00 00 48 8B 43 50 48 83		0xc5ff91
+ok	src/mods/CameraSettings.cpp	249	F3 0F 11 87 80 02 00 00 48 8B 43 50 48 8B		0xc30225
+ok	src/mods/CameraSettings.cpp	254	F3 0F 11 87 80 02 00 00 48 83		0xc2c88f
+ok	src/mods/CameraSettings.cpp	259	89 90 80 01 00 00 C3		0x2af982b
+ok	src/mods/DanteAlwaysOvertop.cpp	85	89 B7 40 03 00 00 48 8B		0x6d6f64
+ok	src/mods/DanteAlwaysOvertop.cpp	89	89 86 BC 00 00 00 4C		0x21b355c
+ok	src/mods/DanteAlwaysOvertop.cpp	93	09 00 00 48 8B 43 50 48 83 78 18 00 75 26 48 85 FF 74 A1 89 AF 40 03 00 00		0x203a749
+ok	src/mods/TextEditor.cpp	106	40 53 57 41 56 48 83 EC 20 45 33		0x2738a30
+ok	src/mods/VergilSetMaxJJC.cpp	63	8B 47 48 39 81 E0 18 00 00		0x76099e
+ok	src/mods/VergilTrickUpLockedOn.cpp	124	40 38 B2 D0 0E 00 00 75		0x5cc418
+ok	src/mods/VergilTrickUpLockedOn.cpp	130	80 BA D0 0E 00 00 00 0F 85 86		0x5c9ffc
+ok	src/mods/VergilTrickUpLockedOn.cpp	136	84 C0 0F 84 E7 02 00 006		0x5ca046
+ok	src/mods/AllOrNothing.cpp	110	F3 0F 10 4F 10 0F 57 C0 0F 5A		0x12a806e
+ok	src/mods/AllOrNothing.cpp	232	F3 0F 10 4F 10 0F 57 C0 0F 5A		0x12a806e
+ok	src/mods/NeroInfBreakers.cpp	103	FF 41 8B 44 12 04		0x2127fc2
+ok	src/mods/NeroInfBreakers.cpp	107	8B 86 CC 17 00 00 85		0x213b902
+ok	src/mods/VergilNoTrickRestriction.cpp	46	80 B9 A8 00 00 00 00 0F		0x45631e
+ok	src/mods/NeroDisableWiresnatch.cpp	108	80 BA D0 0E 00 00 00 75 21		0x2149fcd
+ok	src/mods/NeroDisableWiresnatch.cpp	112	80 BA D0 0E 00 00 00 75 2A		0x2151e3d
+ok	src/mods/VergilNoAfterimages.cpp	89	4C 39 78 18 0F 85 03 03 00 00 48	DevilMayCry5.exe+58B450	0x476f70
+ok	src/mods/FreezeBPTimer.cpp	48	F2 0F 5C C8 66 0F 5A C9 F3 0F 11 4B 10		0x21d04fd
+ok	src/mods/PlayerTracker.cpp	640	4C 8B C9 41 83 F8 FF 74		0xb10514
+ok	src/mods/PlayerTracker.cpp	645	39 6F 64 0F 84 52 01 00 00		0x314e13
+ok	src/mods/PlayerTracker.cpp	649	40 38 B0 CA 0E 00 00 0F 84 04		0x24992df
+miss	src/mods/PlayerTracker.cpp	653	0F 57 F6 F3 0F 5A F0 0F 28 C7 E8 D1 36		
+ok	src/mods/PlayerTracker.cpp	658	F3 0F 59 87 88 0F 00 00		0x16dedb5
+ok	src/mods/PlayerTracker.cpp	662	45 F3 0F 10 4A 30	Broken by copyright update	0x1a40066
+ok	src/mods/PlayerTracker.cpp	666	48 8B 7F 10 4D 85 DB		0x337041
+ok	src/mods/PlayerTracker.cpp	670	48 89 5C 24 20 55 56 41 56 48 83 EC 20 4D	DevilMayCry5.app_PlayerManager__addPlayer272229	0xb108f0
+ok	src/mods/PlayerTracker.cpp	676	48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B 41 50 48 8B F9	DevilMayCry5.app_Player__resetPadInput171164	0x168a880
+ok	src/mods/PlayerTracker.cpp	682	40 53 56 57 48 81 EC 80 00 00 00 49 8B F0 48 8B FA 48 8B D9 4D 85 C0 75 17		0x460680
+miss	src/mods/PlayerTracker.cpp	689	02 03 00 00 C3 CC 48 89 5C 24 08		
+miss	src/mods/PlayerTracker.cpp	696	30 48 83 C4 20 5F C3 CC CC CC CC 48 89 5C 24 18 57 48 83 EC 20 48 8B 41		
+miss	src/mods/PlayerTracker.cpp	703	48 89 5C 24 10 57 48 83 EC 20 48 8B FA 48 8B D9 E8 CB D2		
+miss	src/mods/PlayerTracker.cpp	710	48 89 5C 24 08 57 48 83 EC 30 48 8B FA 48 8B D9 E8 2B BA		
+miss	src/mods/PlayerTracker.cpp	717	CD CC CC CC CC CC CC CC CC CC 48 89 5C 24 18 48 89 6C 24 20 57 48 83 EC 40		
+ok	src/mods/PlayerTracker.cpp	724	44 39 83 8C 18 00 00	DevilMayCry5.exe+1967C35	0x19cab85
+ok	src/mods/PlayerTracker.cpp	730	48 89 6C 24 20 56 57 41 56 48 83 EC 30 48 8B 41		0x16ec960
+ok	src/mods/PlayerTracker.cpp	737	40 55 56 57 41 56 41 57 48 83 EC 30 49		0xb10eb0
+ok	src/mods/PlayerTracker.cpp	742	30 5F C3 40 55 53 56 57		0x1c20f1d
+multi	src/mods/PlayerTracker.cpp	747	40 55 56 57 48 83 EC 60 49		0x430d10,0x67fa50
+miss	src/mods/PlayerTracker.cpp	752	48 89 5C 24 08 57 48 83 EC 70 48 8B DA 48 8B F9 E8 7B		
+ok	src/mods/PlayerTracker.cpp	757	48 89 5C 24 08 57 48 83 EC 20 45 84 C9 49		0x10c2d50
+ok	src/mods/PlayerTracker.cpp	762	48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 30 48 8B D9 41 0F		0x2114f00
+ok	src/mods/AllStartManual.cpp	135	66 C7 47 5E 00 00		0x9a5966
+ok	src/mods/VergilDirectionalMappings.cpp	59	8B 57 10 48 85 C0 0F 84 67		0x13087bd
+ok	src/mods/NothingCancelsBubble.cpp	44	48 8B 41 50 4D 8B F8 48 8B DA 4C		0x11a475a
+ok	src/mods/EnemyInstantDT.cpp	48	F3 0F 10 48 10 0F 5A C0 0F 5A C9 66 41 0F 2E C0 7A 16 75 14 ? ? C0 48 ? ? 41 8D 50 39 E8 ? ? ? ? 0F 57 C0 EB 08 F2 0F 5E C8 66 0F 5A C1 48 8B 43 50 48 39		0x156eb39
+ok	src/mods/VergilSDTFormTracker.cpp	30	44 89 82 B0 09 00 00 48		0x14660f6
+ok	src/mods/DoppelWeaponSwitcher.cpp	498	48 8B 0F 45 8B CF		0x5bdbeb
+miss	src/mods/DoppelWeaponSwitcher.cpp	511	48 8B 03 48 8B 15 69 CF A5 07		
+ok	src/mods/DoppelWeaponSwitcher.cpp	534	48 8B 02 4C 8D 4D A0 40		0x5a09f6
+miss	src/mods/DoppelWeaponSwitcher.cpp	547	78 B9 01 0F B6 C8 48 8B 43 50		
+ok	src/mods/DoppelWeaponSwitcher.cpp	557	75 38 48 8B 97 B0 18 00 00		0x455907
+miss	src/mods/DoppelWeaponSwitcher.cpp	567	E8 90 74 FE FF		
+miss	src/mods/DoppelWeaponSwitcher.cpp	577	48 8B D7 E8 07 71 FE FF		
+ok	src/mods/DoppelWeaponSwitcher.cpp	594	8B BA 78 19 00 00 48		0x249ecee
+ok	src/mods/DoppelWeaponSwitcher.cpp	610	8B 80 78 19 00 00		0x233134d
+ok	src/mods/DoppelWeaponSwitcher.cpp	623	83 BA 78 19 00 00 02 0F 94		0x46893e
+ok	src/mods/DoppelWeaponSwitcher.cpp	643	25 48 8B 50 10 48 8B CB		0x952dec
+ok	src/mods/DoppelWeaponSwitcher.cpp	653	48 8B 51 10 48 8B CB 48 85 D2 0F 84 07		0x9532e5
+ok	src/mods/DoppelWeaponSwitcher.cpp	663	48 8B 51 10 48 8B CB 48 85 D2 0F 84 56		0x953296
+ok	src/mods/DamageMultiplier.cpp	91	C9 F3 0F 11 4F 10 48		0x12a8084
+ok	src/mods/DanteRedlineCav.cpp	48	83 BA B0 18 00 00 06		0x6d4e53
+ok	src/mods/PlayerDamageMult.cpp	78	F3 0F 10 5C 81 20		0x23851f2
+ok	src/mods/PlayerDamageMult.cpp	82	F3 0F 10 5C 91 20 48		0x238526e
+miss	src/mods/PlayerDamageMult.cpp	86	00 E3 01 FC BC 02 00 00 70	Game Difficulty Base	
+ok	src/mods/InfiniteGambits.cpp	45	FF 87 28 18 00 00 48		0x242e6eb
+ok	src/mods/TauntSelector.cpp	157	80 7F 20 00 48 8B CB 44		0x16d8b82
+ok	src/mods/EnemyStepBanHeight.cpp	48	F3 0F 10 40 14 0F 5A C0 66 0F 2F F0 76		0x16c5a6d
+ok	src/mods/VergilDoppelInitSetup.hpp	63	48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 50 48 8B 41 50 41 8B F0 48 8B DA		0x5b2450
+miss	src/mods/VergilTrickTrailsEfx.cpp	152	E8 47 3B 50 FF	DevilMayCry5.exe+1DDF054	
+miss	src/mods/VergilTrickTrailsEfx.cpp	158	E8 75 BD 68 00	DevilMayCry5.exe+C56E26	
+miss	src/mods/VergilTrickTrailsEfx.cpp	164	E8 A2 39 30 FF	DevilMayCry5.exe+1FDF1F9	
+ok	src/mods/VergilTrickTrailsEfx.cpp	170	48 89 5C 24 10 48 89 6C 24 18 56 48 83 EC 20 48 8B 41 50 41 0F		0x118db00
+ok	src/mods/NoOneTakesDamage.cpp	45	F3 0F 10 8F 14 1A 00 00 BA		0x19ce896
+ok	src/mods/JudgementCustomCost.hpp	46	1A 00 00 F3 0F 10 47 68	DevilMayCry5.exe+1388CFA(-0x3);	0x13c51ab
+ok	src/mods/SCNPathEditor.cpp	169	75 F5 48 83 C1 68		0x24c1d09
+ok	src/mods/DanteQuickSDT.cpp	60	FF F3 0F 10 8F 24 11 00 00 F3 0F 10 87 28 01 00 00		0x19ce022
+ok	src/mods/NoJCCooldown.cpp	48	F3 0F 11 87 34 13 00 00 48 8B 43 50 48 83 78 18 00 0F 85 F8		0x16daf8c
+ok	src/mods/AerialPushbackVertical.cpp	72	F3 44 0F 11 77 24 F3 44 0F 11 7F	DevilMayCry5.exe+144566A Vergil exe	0x130833a
+ok	src/mods/EnemyWaveSettings.cpp	67	49 8B F1 4D 8B E8 4C 8B FA	"DevilMayCry5.exe"+FE54FB	0x104aedb
+ok	src/mods/ChargeChecker.cpp	118	F3 0F 10 4F 5C 0F 57 C0 0F 5A C9 F3	"DevilMayCry5.exe"+20BE39E	0x1f71fde
+ok	src/mods/ChargeChecker.cpp	122	95 F3 0F 10 40 10	"DevilMayCry5.exe"+20B648B	0x1f6aee8
+ok	src/mods/DTWingsOnly.cpp	71	48 83 78 18 00 0F 94 C0 48 8B 6C 24 50		0x16ebe10
+ok	src/mods/DTWingsOnly.cpp	81	44 39 A2 B0 09 00 00		0xa9f84e
+ok	src/mods/VergilInfConcentration.cpp	68	F3 0F 10 93 50 1B 00 00		0x5b6151
+ok	src/mods/CheckpointPos.cpp	78	44 0F 29 4C 24 70 F3 44 0F 10 48	DevilMayCry5.exe+24A4DB7	0x2341457
+miss	src/mods/AprilFools.cpp	101	48 8B 50 18 48 85 D2 0F 85 93 01 00 00 85		
+ok	src/mods/AprilFools.cpp	112	44 8B 48 14 8B 48 18 48 85 ED		0xdffaf9
+ok	src/mods/EnemyFixes.hpp	1098	F3 41 0F11 4D 34 48 8B 4B 18 48 85 C9 75 10	DevilMayCry5.exe+11C58BC	0x1211a72
+ok	src/mods/EnemyFixes.hpp	1103	83 78 7C 13 75 11	DevilMayCry5.exe+1D47B50	0x1d55e60
+ok	src/mods/EnemyFixes.hpp	1108	80 BF 48 0F 00 00 00	DevilMayCry5.exe+F9E17B	0xeb42eb
+ok	src/mods/EnemyFixes.hpp	1113	80 BF 60 0F 00 00 00	DevilMayCry5.exe+F5B07B	0xe78827
+multi	src/mods/EnemyFixes.hpp	1118	48 8B D7 F3 0F 11 45 97 F3 0F 11	DevilMayCry5.exe+20DEFFD	0x37d72d,0x1831cd6
+ok	src/mods/EnemyFixes.hpp	1123	12 F3 44 0F 11 50 30	DevilMayCry5.exe+16A13EB	0x16ec3aa
+ok	src/mods/EnemyFixes.hpp	1128	F3 41 0F 11 85 20 0E 00 00 F3 41	DevilMayCry5.exe+1290351	0x113aac1
+ok	src/mods/EnemyFixes.hpp	1134	73 FD FF FF F3 0F 10 47 10	DevilMayCry5.exe+1290342 (-0x4)	0x113aaae
+ok	src/mods/EnemyFixes.hpp	1140	04 00 00 F3 0F 10 80 A0 00 00 00 F3	DevilMayCry5.exe+9AE0B7 (-0x3);	0x9f0f66
+ok	src/mods/EnemyFixes.hpp	1146	F3 0F 10 B8 A0 00 00 00 F3	DevilMayCry5.exe+1CBD779	0x217b969
+ok	src/mods/EnemyFixes.hpp	1152	00 F3 0F 11 82 40 0D 00 00	DevilMayCry5.exe+12F2545 (-0x1)	0x119c614
+ok	src/mods/EnemyFixes.hpp	1158	F3 41 0F 11 86 30 0D 00 00	DevilMayCry5.exe+12F2455	0x119c525
+ok	src/mods/EnemyFixes.hpp	1164	B7 F3 0F 10 59 10	DevilMayCry5.exe+1E9CC1D (-0x1)	0x1e8a9ac
+ok	src/mods/EnemyFixes.hpp	1170	48 83 78 18 00 75 93 F3 0F 10 87 E0	DevilMayCry5.exe+1189760	0x11d5bd0
+ok	src/mods/EnemyFixes.hpp	1176	F3 0F 10 87 90 00 00 00 F3 0F 11 4D B4	DevilMayCry5.exe+105B4C3	0x10bf493
+ok	src/mods/EnemyFixes.hpp	1182	F3 44 0F 10 52 18 48 8B D3	DevilMayCry5.exe+111D60E	0xfe9f1e
+miss	src/mods/EnemyFixes.hpp	1188	F3 0F 5F 47 24	DevilMayCry5.exe+1121E1B	
+ok	src/mods/EnemyFixes.hpp	1194	44 38 B0 A9 0F 00 00	DevilMayCry5.exe+1F39983	0x1e0a643
+ok	src/mods/EnemyFixes.hpp	1200	48 8B 43 50 49 8B 4C 24 60 F3 0F 11 45 B0	DevilMayCry5.exe+21B0233	0x20777e3
+miss	src/mods/EnemyFixes.hpp	1206	4A F1 FE 48 8B 43 50 48 83 78 18 00	DevilMayCry5.exe+21B0114 (-0x3)	
+ok	src/mods/EnemyFixes.hpp	1212	F3 0F 11 81 F0 0E 00 00	DevilMayCry5.exe+2068EBB	0x2056b1b
+ok	src/mods/EnemyFixes.hpp	1218	F3 44 0F 10 87 C0 0D 00 00	DevilMayCry5.exe+10CC7E5	0xf97b65
+ok	src/mods/DanteSDTRework.cpp	199	83 F8 01 75 12 48 8B CF		0x19ccf9d
+ok	src/mods/DanteSDTRework.cpp	210	66 0F 2F D1 73 25 F3 0F 10 8F 14		0x19cda8c
+miss	src/mods/DanteSDTRework.cpp	221	D9 F3 0F 10 8F 14 1A 00 00		
+ok	src/mods/DanteSDTRework.cpp	231	F3 0F 10 8A 14 1A 00 00 0F		0x1d6d406
+ok	src/mods/DanteSDTRework.cpp	241	1D F3 0F 10 8A 14 1A 00 00		0x19bdce0
+ok	src/mods/DanteSDTRework.cpp	251	05 05 00 00 F3 0F 10 8F 24 11 00 00 F3 0F 10 87 28 01 00 00		0x19cda21
+ok	src/mods/DanteSDTRework.cpp	261	85 C9 0F 85 8A 00 00 00 48 8B 03		0x16eb009
+miss	src/mods/DanteSDTRework.cpp	272	F3 0F 10 15 39 0F 10 06		
+ok	src/mods/NoSlowmoOrHitstop.cpp	97	F3 0F 11 52 64 48 8B 41 50		0xbdb9e4
+ok	src/mods/NoSlowmoOrHitstop.cpp	107	0F 2F 80 B0 00 00 00 73		0x2369ef3
+ok	src/mods/NoSlowmoOrHitstop.cpp	117	48 89 6C 24 20 57 41 54 41 55 41 56 41 57 48 81 EC 80		0x7d7e90
+ok	src/mods/modNeroAlwaysInitialDT.cpp	51	80 BF B0 1A 00 00 00	DevilMayCry5.exe+2104DE2 Vergil exe	0x212b9a2
+miss	src/mods/DisableTitleTimer.cpp	47	F3 0F 10 05 CF FF 45 06		
+miss	src/mods/DanteNoSdtStun.cpp	38	77 FE FF 0F B6 C8 48 8B 43 50	DevilMayCry5.exe+1973ABE (-0x3)	
+ok	src/mods/AlwaysSTaunts.cpp	101	8B 88 B0 00 00 00 48 8B 15		0x16d7fc1
+ok	src/mods/DanteAirMustang.hpp	143	41 B8 6F 08 00 00 C7	DevilMayCry5.exe+198F3FF	0x187284f
+ok	src/mods/BpStageJump.cpp	263	38 4B 79 75 03		0x3c01c8
+miss	src/mods/VergilWalkingGuard.cpp	44	5B 41 00 0F B6 C8 48 8B 43 50	DevilMayCry5.exe+171128A (-0x3)	
+ok	src/mods/DisplayEnemyHPInOrbs.cpp	55	8B 6A 78 EB 02		0x2498595
+miss	src/mods/DisplayEnemyHPInOrbs.cpp	56	44 8B 05 D5 FC 9E 05		
+miss	src/mods/BypassBPCav.cpp	86	1F 61 00 0F B6 D0 48 8B 43 50 48 8B 48 18		
+miss	src/mods/BypassBPCav.cpp	98	96 60 00 0F B6 D0 48 8B 43 50 48 8B 48 18		
+miss	src/mods/BypassBPCav.cpp	108	97 60 00 0F B6 D0 48 8B 43 50 48 8B 48 18		
+ok	src/mods/AirTrickDodge.cpp	47	0F B6 D0 48 8B 43 50 48 8B 48 18 48 85 C9 75 63 85 D2 0F 84 01	DevilMayCry5.exe+55088C	0x5ca01c
+miss	src/mods/MovingTargetSwitch.cpp	51	0F 2F 05 B1 DF F6 02		
+miss	src/mods/MovingTargetSwitch.cpp	56	3E 00 00 48 85 C9 75 12		
+ok	src/mods/LandCancels.cpp	430	C7 42 34 00 00 00 00 C3 CC CC 48		0x21ab566
+ok	src/mods/VergilInfJdCs.cpp	47	FF 87 E0 18 00 00		0x455a2f
+miss	src/mods/VergilGuardYamatoBlock.cpp	40	F3 0F 11 44 24 20 E8 F4 F3	DevilMayCry5.exe+5762A1	
+ok	src/mods/VergilGuardYamatoBlock.cpp	46	C6 8B 82 58 1B 00 00	DevilMayCry5.exe+576138 (-0x1)	0x460bc7
+miss	src/mods/DanteDtNoActivationCost.hpp	46	84 C0 0F 84 14 01 00 00 4D	DevilMayCry5.exe+19725E8	
+ok	src/mods/VergilDoppelBanish.cpp	161	80 BF A8 18 00 00 00 74 1D	No Dismiss on leaving SDT // THIS MIGHT BE WRONG PLEASE DOUBLECHECK	0x5aceea
+miss	src/mods/VergilDoppelBanish.cpp	166	E8 76 9F 92 FE	No Banish on Yamato Super // THIS MIGHT BE WRONG PLEASE DOUBLECHECK	
+miss	src/mods/VergilDoppelBanish.cpp	171	E8 C4 91 35 FF	No Banish on Beowulf Super // NEEDS AOB	
+miss	src/mods/VergilDoppelBanish.cpp	176	E8 1A E8 8A FF	No Banish on Force Edge Super // NEEDS AOB	
+miss	src/mods/VergilDoppelBanish.cpp	181	E8 1A 9F 92 FE	No Banish on SDT Yamato Super // NEEDS AOB	
+miss	src/mods/VergilDoppelBanish.cpp	186	E8 68 91 35 FF	No Banish on SDT Beowulf Super // NEEDS AOB	
+ok	src/mods/VergilDoppelBanish.cpp	191	40 53 57 41 57 48 83 EC 40 48 8B 41 50 45	The call every banish uses	0x5b2940
+ok	src/mods/VergilNoRoyalForkDelay.hpp	53	F3 0F 10 47 68 0F 5A C0 66 0F 2F C1 77 3E	DevilMayCry5.exe+14CC373	0x1506743
+ok	src/mods/DoppelNoComeBack.hpp	111	66 0F 2F C8 77 1C 48	DevilMayCry5.exe+528AEA	0x5a6638
+miss	src/mods/DoppelNoComeBack.hpp	117	E8 CC 51 02 00	DevilMayCry5.exe+528C5F	
+ok	src/mods/DoppelNoComeBack.hpp	123	E8 BE 50 02 00	DevilMayCry5.exe+528D6D	0x3c6add
+multi	src/mods/DoppelNoComeBack.hpp	130	48 89 5C 24 18 57 48 81 EC 90 00 00 00 48 8B 41 50 48		0x5c7370,0x1af5b90
+miss	src/mods/InfDT.cpp	47	F3 0F 5D 87 10 11 00 00		
+ok	src/mods/NeroInfPunchline.cpp	51	83 B8 B0 00 00 00 05		0x2143b23
+ok	src/mods/DisableAutoAssist.cpp	43	BE 89 48 14 48 8B 5C 24 30		0x17860c9
+ok	src/mods/NeroSuperMovesNoDT.cpp	65	83 BA B0 09 00 00 01 0F 85 CE		0x21543b7
+ok	src/mods/NeroSuperMovesNoDT.cpp	75	83 BA B0 09 00 00 01 0F 85 17		0x215426e
+ok	src/mods/WeightReset.cpp	150	88 43 24 48 8B 42 38		0x593235
+miss	src/mods/DanteSDTRegen.hpp	91	83 F8 01 75 0A E9 31	DevilMayCry5.exe+196FE35	
+ok	src/mods/DanteSDTRegen.hpp	97	D0 0F B6 C8 48 8B 43 50 48 83 78 18 00 0F 85 E8 01	DevilMayCry5.exe+16A26E1 (-0x1)	0x16eb4f0
+ok	src/mods/DanteAlwaysQ4SDT.cpp	55	83 B8 B0 00 00 00 07		0x19be6eb
+miss	src/mods/DanteAlwaysQ4SDT.cpp	60	32 C0 48 8B 5C 24 30 48 83 C4 20 5F C3 E8 C6		
+ok	src/mods/NeroSwapWiresnatch.cpp	88	C7 40 10 1A 00 00 00 E9		0x2112e29
+ok	src/mods/NeroSwapWiresnatch.cpp	92	C7 40 10 19 00 00 00 48 8B D0		0x2112f10
+miss	src/mods/EndLvlHooks.hpp	129	40 5F C3 CC CC CC 48 89 5C 24 18 56	DevilMayCry5.exe+249DCA0 (-0x6)	
+ok	src/mods/EndLvlHooks.hpp	135	20 5F C3 CC CC CC CC CC CC 48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 41	DevilMayCry5.exe+249DA90 (-0x9)	0x11632a7
+ok	src/mods/EndLvlHooks.hpp	141	48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 20 41 0F B6 F8	DevilMayCry5.exe+249DFA0	0x2339cd0
+miss	src/mods/EndLvlHooks.hpp	147	C3 CC 48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 41 56 48 83 EC 20 41	DevilMayCry5.exe+24A1600 (-0x2)	
+miss	src/mods/EndLvlHooks.hpp	155	C3 CC CC CC 48 89 5C 24 18 48 89 6C 24 20 56 41 56 41 57 48 83 EC 50 45	DevilMayCry5.exe+88E940 (-0x4)	
+miss	src/mods/EndLvlHooks.hpp	161	6E FF FF C3 CC CC CC CC CC CC CC CC CC CC CC CC 48 89 5C 24 18	DevilMayCry5.app_FlowManager__requestResultStaffRoll241224// DevilMayCry5.exe+88F1D0	
+miss	src/mods/EndLvlHooks.hpp	167	48 89 5C 24 10 56 48 83 EC 20 48 8B F2 48 8B D9 E8 0B 69		
+miss	src/mods/DeepTurbo.cpp	91	89 46 68 44 89 6E 6C		
+ok	src/mods/DeepTurbo.cpp	95	F3 0F 10 80 88 03 00 00 48		0x1e767de
+ok	src/mods/NeroSkipCS2.cpp	52	FF 47 58 48 8B 43 50 48 39		0x1f7204d
+ok	src/mods/Coroutine/Coroutines.hpp	142	48 8B C4 48 89 48 08 53 48 81 EC B0		0x2526730

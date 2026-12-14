@@ -1,0 +1,8 @@
+[Debug]
+; Runtime switches for the TU8 port, read at game start. Copy to <game>\Collab Trainer\Configs\TU8Debug.ini
+; ControllerHookMode: 0 = normal, 1 = call the game function only, 2 = hotkeys but never modify pad data
+DisableControllerHook=0
+ControllerHookMode=0
+DisableDInputHook=0
+; comma-separated mod names as they appear in the trainer log
+SkipMods=

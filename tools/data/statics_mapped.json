@@ -1,0 +1,675 @@
+[
+ {
+  "file": "src/ControllerHook.cpp",
+  "line": 35,
+  "rva": 42519824,
+  "sec": ".text",
+  "code": "const uintptr_t sub14288CD10Fn = base + 0x288CD10;",
+  "fnstart": true,
+  "tu8": null,
+  "how": "TU6 fn 288cd10 unmatched",
+  "name8": ""
+ },
+ {
+  "file": "src/mods/BossDanteSetup.cpp",
+  "line": 311,
+  "rva": 7859088,
+  "sec": ".text",
+  "code": "setWorkRateCall = (uintptr_t)base + 0x77EB90;",
+  "fnstart": true,
+  "tu8": 8222032,
+  "how": "fnmatch",
+  "name8": "app.WorkRateSystem::setWorkRate96490"
+ },
+ {
+  "file": "src/mods/BossDanteSetup.cpp",
+  "line": 313,
+  "rva": 27039680,
+  "sec": ".text",
+  "code": "setGuardReactionEmDante = m_patterns_cache->find_addr(base, \"40 53 56 57 48 83 EC 70 48 8B D9\").value_or((uintptr_t)base + 0x19C97C0);",
+  "fnstart": true,
+  "tu8": 25882128,
+  "how": "fnmatch",
+  "name8": "app.PlayerDante::setGuardReactionEnemyDante110629"
+ },
+ {
+  "file": "src/mods/AirMoves.cpp",
+  "line": 611,
+  "rva": 29402069,
+  "sec": ".text",
+  "code": "uintptr_t voidSlashAirAddr = p64Base + 0x1C0A3D5;",
+  "fnstart": false,
+  "tu8": 29397413,
+  "how": "insn-align",
+  "name8": "app.WeaponYamatoPL::doCommandBFS222267"
+ },
+ {
+  "file": "src/mods/AirMoves.cpp",
+  "line": 612,
+  "rva": 23998552,
+  "sec": ".text",
+  "code": "uintptr_t spStingerAirAddr = p64Base + 0x16E3058;",
+  "fnstart": false,
+  "tu8": 24326456,
+  "how": "insn-align",
+  "name8": "app.WeaponSpada::doCommandFS222206"
+ },
+ {
+  "file": "src/mods/AirMoves.cpp",
+  "line": 613,
+  "rva": 30205159,
+  "sec": ".text",
+  "code": "uintptr_t dsStingerAirAddr = p64Base + 0x1CCE4E7;",
+  "fnstart": false,
+  "tu8": 30257239,
+  "how": "insn-align",
+  "name8": "app.WeaponDevilSword::doCommandFS221989"
+ },
+ {
+  "file": "src/mods/AirMoves.cpp",
+  "line": 615,
+  "rva": 24000904,
+  "sec": ".text",
+  "code": "uintptr_t spRtAirAddr = p64Base + 0x16E3988;",
+  "fnstart": false,
+  "tu8": 24329432,
+  "how": "insn-align",
+  "name8": "app.WeaponSpada::doCommandBP222210"
+ },
+ {
+  "file": "src/mods/AirMoves.cpp",
+  "line": 616,
+  "rva": 19273720,
+  "sec": ".text",
+  "code": "uintptr_t rbRtAirAddr = p64Base + 0x12617F8;",
+  "fnstart": false,
+  "tu8": 19578760,
+  "how": "insn-align",
+  "name8": "app.WeaponRebellion::doCommandBP222186"
+ },
+ {
+  "file": "src/mods/Pl0300ControllerManager.cpp",
+  "line": 522,
+  "rva": 27119920,
+  "sec": ".text",
+  "code": "requestAddEmFuncAddr = addEmFuncAddr ? addEmFuncAddr.value() + 0x0A : (uintptr_t)base + 0x19DD130;",
+  "fnstart": true,
+  "tu8": 25970224,
+  "how": "fnmatch",
+  "name8": "app.EnemyManager::requestAddObject163487"
+ },
+ {
+  "file": "src/mods/Pl0300ControllerManager.cpp",
+  "line": 526,
+  "rva": 13637856,
+  "sec": ".text",
+  "code": "requestBossCameraFunc = requestBossCam ? requestBossCam.value() : (uintptr_t)base + 0xD018E0;",
+  "fnstart": true,
+  "tu8": 12646384,
+  "how": "fnmatch",
+  "name8": "app.PlayerCameraController::RequestBossCamera147809"
+ },
+ {
+  "file": "src/mods/LDK.cpp",
+  "line": 529,
+  "rva": 132658936,
+  "sec": ".data",
+  "code": "LDK::containernum_addr = staticbase + 0x07E836F8;",
+  "fnstart": false,
+  "votes": {
+   "0x7dacc58": 13
+  },
+  "tu8": 131779672,
+  "how": "xref 13/13"
+ },
+ {
+  "file": "src/mods/LDK.cpp",
+  "line": 591,
+  "rva": 132658936,
+  "sec": ".data",
+  "code": "LDK::missionmanager = staticbase+0x7E836F8;",
+  "fnstart": false,
+  "votes": {
+   "0x7dacc58": 13
+  },
+  "tu8": 131779672,
+  "how": "xref 13/13"
+ },
+ {
+  "file": "src/mods/LDK.cpp",
+  "line": 592,
+  "rva": 93197728,
+  "sec": ".data",
+  "code": "LDK::enemygentype = staticbase+0x58E15A0;",
+  "fnstart": false,
+  "votes": {},
+  "tu8": null,
+  "how": "no xrefs mapped"
+ },
+ {
+  "file": "src/mods/JCENoMotivationLimit.cpp",
+  "line": 110,
+  "rva": 29402573,
+  "sec": ".text",
+  "code": "auto devilConcetrationAddr = g_framework->get_module().as<uintptr_t>() + 0x1C0A5CD;",
+  "fnstart": true,
+  "tu8": 29397917,
+  "how": "fnmatch",
+  "name8": "?"
+ },
+ {
+  "file": "src/mods/BossVergilMoves.hpp",
+  "line": 662,
+  "rva": 13441312,
+  "sec": ".text",
+  "code": "_plCamCntrlSetPlAddr = g_framework->get_module().as<uintptr_t>() + 0xCD1920;",
+  "fnstart": true,
+  "tu8": 12446400,
+  "how": "fnmatch",
+  "name8": "app.PlayerCameraController::set_player147547"
+ },
+ {
+  "file": "src/mods/PlayerTracker.cpp",
+  "line": 637,
+  "rva": 132477344,
+  "sec": ".data",
+  "code": "PlayerTracker::playermanager = staticbase + 0x7E571A0;",
+  "fnstart": false,
+  "votes": {
+   "0x7d80390": 9
+  },
+  "tu8": 131597200,
+  "how": "xref 9/9"
+ },
+ {
+  "file": "src/mods/AllStartManual.cpp",
+  "line": 133,
+  "rva": 46605279,
+  "sec": ".text",
+  "code": "constexpr ptrdiff_t addr = 0x2C723DF;",
+  "fnstart": false,
+  "tu8": 45783919,
+  "how": "insn-align",
+  "name8": "?"
+ },
+ {
+  "file": "src/mods/DoppelWeaponSwitcher.cpp",
+  "line": 487,
+  "rva": 94237528,
+  "sec": ".data",
+  "code": "DoppelWeaponSwitcher::yamatotype = staticbase+0x59DF358;",
+  "fnstart": false,
+  "votes": {},
+  "tu8": null,
+  "how": "no xrefs mapped"
+ },
+ {
+  "file": "src/mods/DoppelWeaponSwitcher.cpp",
+  "line": 489,
+  "rva": 90865528,
+  "sec": ".data",
+  "code": "DoppelWeaponSwitcher::beowulftype = staticbase+0x56A7F78;",
+  "fnstart": false,
+  "votes": {},
+  "tu8": null,
+  "how": "no xrefs mapped"
+ },
+ {
+  "file": "src/mods/DoppelWeaponSwitcher.cpp",
+  "line": 491,
+  "rva": 95600728,
+  "sec": ".data",
+  "code": "DoppelWeaponSwitcher::forceedgetype = staticbase+0x5B2C058;",
+  "fnstart": false,
+  "votes": {},
+  "tu8": null,
+  "how": "no xrefs mapped"
+ },
+ {
+  "file": "src/mods/DoppelWeaponSwitcher.cpp",
+  "line": 493,
+  "rva": 132050424,
+  "sec": ".data",
+  "code": "DoppelWeaponSwitcher::weaponresetparameter = staticbase+0x7DEEDF8;",
+  "fnstart": false,
+  "votes": {
+   "0x7d17f78": 10
+  },
+  "tu8": 131170168,
+  "how": "xref 10/10"
+ },
+ {
+  "file": "src/mods/VergilTrickTrailsEfx.cpp",
+  "line": 170,
+  "rva": 19803040,
+  "sec": ".text",
+  "code": "airTrickEndDrawSelfCall = m_patterns_cache->find_addr(base, \"48 89 5C 24 10 48 89 6C 24 18 56 48 83 EC 20 48 8B 41 50 41 0F\").value_or(pBase",
+  "fnstart": true,
+  "tu8": 18406144,
+  "how": "fnmatch",
+  "name8": "app.GameModel::set_drawSelf173934"
+ },
+ {
+  "file": "src/mods/CheckpointPos.cpp",
+  "line": 76,
+  "rva": 132523472,
+  "sec": ".data",
+  "code": "plCoordBase = g_framework->get_module().as<uintptr_t>() + 0x07E625D0;",
+  "fnstart": false,
+  "votes": {
+   "0x7d8b860": 11
+  },
+  "tu8": 131643488,
+  "how": "xref 11/11"
+ },
+ {
+  "file": "src/mods/DoppelNoComeBack.hpp",
+  "line": 130,
+  "rva": 5561904,
+  "sec": ".text",
+  "code": "doppelComeBackFunc = m_patterns_cache->find_addr(base, \"48 89 5C 24 18 57 48 81 EC 90 00 00 00 48 8B 41 50 48 8B FA 48 8B 92 B0 18 00\").valu",
+  "fnstart": true,
+  "tu8": 6058864,
+  "how": "fnmatch",
+  "name8": "app.PlayerVergilPL::comeBackDoppelGanger114125"
+ },
+ {
+  "file": "src/mods/EndLvlHooks.hpp",
+  "line": 153,
+  "rva": 38403360,
+  "sec": ".text",
+  "code": "auto exitSecretMissionAddr = g_framework->get_module().as<uintptr_t>() + 0x249FD20;",
+  "fnstart": true,
+  "tu8": 36943600,
+  "how": "fnmatch",
+  "name8": "app.MissionSettingManager::exitSecretMission115402"
+ },
+ {
+  "file": "src/mods/DeepTurbo.cpp",
+  "line": 100,
+  "rva": 132471056,
+  "sec": ".data",
+  "code": "pauseBase = g_framework->get_module().as<uintptr_t>() + 0x7E55910;",
+  "fnstart": false,
+  "votes": {
+   "0x7d7eab0": 6
+  },
+  "tu8": 131590832,
+  "how": "xref 6/6"
+ },
+ {
+  "file": "src/mods/PrefabFactory/PrefabFactory.hpp",
+  "line": 40,
+  "rva": 38955040,
+  "sec": ".text",
+  "code": "static f_add_ref addRef = (f_add_ref)(g_framework->get_module().as<uintptr_t>() + 0x2526820);",
+  "fnstart": true,
+  "tu8": 38466400,
+  "how": "fnmatch",
+  "name8": "?"
+ },
+ {
+  "file": "src/mods/PrefabFactory/PrefabFactory.hpp",
+  "line": 46,
+  "rva": 38956960,
+  "sec": ".text",
+  "code": "static f_release release = (f_release)(g_framework->get_module().as<uintptr_t>() + 0x2526FA0);",
+  "fnstart": true,
+  "tu8": 2960960,
+  "how": "fnmatch",
+  "name8": "via.render.Mesh::getMaterialParam34728"
+ },
+ {
+  "file": "src/mods/GameFunctions/PlayerCheckNormalJump.hpp",
+  "line": 15,
+  "rva": 4985248,
+  "sec": ".text",
+  "code": "fAddr += 0x4C11A0;",
+  "fnstart": true,
+  "tu8": 5486576,
+  "how": "fnmatch",
+  "name8": "app.Player::checkNormalJump171629"
+ },
+ {
+  "file": "src/mods/GameFunctions/PlayerSetDT.hpp",
+  "line": 33,
+  "rva": 23736384,
+  "sec": ".text",
+  "code": "fAddr += 0x16A3040;",
+  "fnstart": true,
+  "tu8": 24033968,
+  "how": "fnmatch",
+  "name8": "app.Player::setDevilTrigger171711"
+ },
+ {
+  "file": "src/mods/GameFunctions/PlayerSetDT.hpp",
+  "line": 53,
+  "rva": 5450544,
+  "sec": ".text",
+  "code": "fAddr += 0x532B30;",
+  "fnstart": true,
+  "tu8": 5968576,
+  "how": "fnmatch",
+  "name8": "app.PlayerVergilPL::setDevilTrigger114064"
+ },
+ {
+  "file": "src/mods/GameFunctions/PrefabInstantiate.hpp",
+  "line": 18,
+  "rva": 2433280,
+  "sec": ".text",
+  "code": "fAddr += 0x252100;",
+  "fnstart": true,
+  "tu8": 2392816,
+  "how": "fnmatch",
+  "name8": "via.Prefab::instantiate24237"
+ },
+ {
+  "file": "src/mods/GameFunctions/PrefabInstantiate.hpp",
+  "line": 69,
+  "rva": 10938176,
+  "sec": ".text",
+  "code": "fAddr += 0xA6E740;",
+  "fnstart": true,
+  "tu8": 9906256,
+  "how": "fnmatch",
+  "name8": "via.Prefab::instantiate24240"
+ },
+ {
+  "file": "src/mods/GameFunctions/RequestPlCameraShake.hpp",
+  "line": 21,
+  "rva": 13362064,
+  "sec": ".text",
+  "code": "fAddr += 0xCBE390;",
+  "fnstart": true,
+  "tu8": 12403152,
+  "how": "fnmatch",
+  "name8": "app.PlayerCameraController::RequestCameraShake147464"
+ },
+ {
+  "file": "src/mods/GameFunctions/GameModelSetAction.hpp",
+  "line": 48,
+  "rva": 19841888,
+  "sec": ".text",
+  "code": "fAddr += 0x12EC360;",
+  "fnstart": true,
+  "tu8": 18431792,
+  "how": "fnmatch",
+  "name8": "app.GameModel::setAction174004"
+ },
+ {
+  "file": "src/mods/GameFunctions/GameModelSetAction.hpp",
+  "line": 81,
+  "rva": 5527200,
+  "sec": ".text",
+  "code": "fAddr += 0x5456A0;",
+  "fnstart": true,
+  "tu8": 6019552,
+  "how": "fnmatch",
+  "name8": "app.PlayerVergilPL::setAction114098"
+ },
+ {
+  "file": "src/mods/GameFunctions/GameFunc.hpp",
+  "line": 386,
+  "rva": 38955040,
+  "sec": ".text",
+  "code": "((f_add_ref)(base + 0x2526820))(_mngString);",
+  "fnstart": true,
+  "tu8": 38466400,
+  "how": "fnmatch",
+  "name8": "?"
+ },
+ {
+  "file": "src/mods/GameFunctions/PositionController.hpp",
+  "line": 22,
+  "rva": 2460608,
+  "sec": ".text",
+  "code": "fAddr += 0x258BC0;",
+  "fnstart": true,
+  "tu8": null,
+  "how": "TU6 fn 258bc0 unmatched",
+  "name8": ""
+ },
+ {
+  "file": "src/mods/GameFunctions/PositionController.hpp",
+  "line": 90,
+  "rva": 18694096,
+  "sec": ".text",
+  "code": "uintptr_t setPosAddr = 0x11D3FD0;",
+  "fnstart": true,
+  "tu8": 18986016,
+  "how": "fnmatch",
+  "name8": "app.PositionErrorCorrector::setPosition165671"
+ },
+ {
+  "file": "src/mods/GameFunctions/PositionController.hpp",
+  "line": 94,
+  "rva": 18693280,
+  "sec": ".text",
+  "code": "uintptr_t stopInternalAddr = 0x11D3CA0;",
+  "fnstart": true,
+  "tu8": 18982944,
+  "how": "fnmatch",
+  "name8": "app.PositionErrorCorrector::stopInternal165669"
+ },
+ {
+  "file": "src/mods/GameFunctions/PositionController.hpp",
+  "line": 98,
+  "rva": 18675264,
+  "sec": ".text",
+  "code": "uintptr_t restartAddr = 0x11CF640;",
+  "fnstart": true,
+  "tu8": 18975136,
+  "how": "fnmatch",
+  "name8": "app.PositionErrorCorrector::restart165666"
+ },
+ {
+  "file": "src/mods/GameFunctions/PositionController.hpp",
+  "line": 199,
+  "rva": 23256592,
+  "sec": ".text",
+  "code": "const ptrdiff_t setSafePosOffs = 0x162DE10;",
+  "fnstart": false,
+  "tu8": null,
+  "how": "no TU6 function",
+  "name8": ""
+ },
+ {
+  "file": "src/mods/GameFunctions/PlVergilDoppel.hpp",
+  "line": 18,
+  "rva": 5557440,
+  "sec": ".text",
+  "code": "fAddr += 0x54CCC0;",
+  "fnstart": true,
+  "tu8": 6054384,
+  "how": "fnmatch",
+  "name8": "app.PlayerVergilPL::generateDoppelGanger114123"
+ },
+ {
+  "file": "src/mods/GameFunctions/PlVergilDoppel.hpp",
+  "line": 46,
+  "rva": 5457152,
+  "sec": ".text",
+  "code": "fAddr += 0x534500;",
+  "fnstart": true,
+  "tu8": 5974336,
+  "how": "fnmatch",
+  "name8": "app.PlayerVergilPL::setDoppelMode114066"
+ },
+ {
+  "file": "src/mods/GameFunctions/GameModelRequestSetEffect.hpp",
+  "line": 30,
+  "rva": 132517000,
+  "sec": ".data",
+  "code": "auto id = g_framework->get_module().as<uintptr_t>() + 0x7E60C88;",
+  "fnstart": false,
+  "votes": {
+   "0x7daa240": 9
+  },
+  "tu8": 131768896,
+  "how": "xref 9/9"
+ },
+ {
+  "file": "src/mods/GameFunctions/GameModelRequestSetEffect.hpp",
+  "line": 50,
+  "rva": 19881184,
+  "sec": ".text",
+  "code": "uintptr_t killEfxAddr = 0x12F5CE0;",
+  "fnstart": true,
+  "tu8": 18481568,
+  "how": "fnmatch",
+  "name8": "app.GameModel::killEffect174039"
+ },
+ {
+  "file": "src/mods/GameFunctions/GameModelRequestSetEffect.hpp",
+  "line": 69,
+  "rva": 19873280,
+  "sec": ".text",
+  "code": "fAddr += 0x12F3E00;",
+  "fnstart": true,
+  "tu8": 18473392,
+  "how": "fnmatch",
+  "name8": "app.GameModel::requestEffect174036"
+ },
+ {
+  "file": "src/mods/GameFunctions/CreateShell.hpp",
+  "line": 18,
+  "rva": 27319312,
+  "sec": ".text",
+  "code": "static inline uintptr_t fAddr = 0x1A0DC10;",
+  "fnstart": true,
+  "tu8": 29784240,
+  "how": "fnmatch",
+  "name8": "System.Collections.Generic.List`1<app.Shell>::set_Capacity104979"
+ },
+ {
+  "file": "src/mods/GameFunctions/CreateShell.hpp",
+  "line": 40,
+  "rva": 132514896,
+  "sec": ".data",
+  "code": "uintptr_t shellMng = *(uintptr_t*)(g_framework->get_module().as<uintptr_t>() + 0x7E60450);",
+  "fnstart": false,
+  "votes": {
+   "0x7d88f78": 5
+  },
+  "tu8": 131633016,
+  "how": "xref 5/5"
+ },
+ {
+  "file": "src/mods/GameFunctions/CreateShell.hpp",
+  "line": 60,
+  "rva": 132514896,
+  "sec": ".data",
+  "code": "uintptr_t shellMng = *(uintptr_t*)(g_framework->get_module().as<uintptr_t>() + 0x7E60450);",
+  "fnstart": false,
+  "votes": {
+   "0x7d88f78": 5
+  },
+  "tu8": 131633016,
+  "how": "xref 5/5"
+ },
+ {
+  "file": "src/mods/GameFunctions/CreateShell.hpp",
+  "line": 121,
+  "rva": 28353536,
+  "sec": ".text",
+  "code": "fAddr +=  0x1B0A400;",
+  "fnstart": true,
+  "tu8": 27410112,
+  "how": "fnmatch",
+  "name8": "app.ShellManager::createShell174832"
+ },
+ {
+  "file": "src/mods/GameFunctions/CreateShell.hpp",
+  "line": 156,
+  "rva": 132514896,
+  "sec": ".data",
+  "code": "bool is_shell_mng_valid() const { return *(uintptr_t*)(g_framework->get_module().as<uintptr_t>() + 0x7E60450) != 0; }",
+  "fnstart": false,
+  "votes": {
+   "0x7d88f78": 5
+  },
+  "tu8": 131633016,
+  "how": "xref 5/5"
+ },
+ {
+  "file": "src/mods/GameFunctions/CreateShell.hpp",
+  "line": 165,
+  "rva": 132514896,
+  "sec": ".data",
+  "code": "uintptr_t shellMng = *(uintptr_t*)(g_framework->get_module().as<uintptr_t>() + 0x7E60450);",
+  "fnstart": false,
+  "votes": {
+   "0x7d88f78": 5
+  },
+  "tu8": 131633016,
+  "how": "xref 5/5"
+ },
+ {
+  "file": "src/mods/GameFunctions/CreateShell.hpp",
+  "line": 222,
+  "rva": 132514896,
+  "sec": ".data",
+  "code": "uintptr_t shellMng = *(uintptr_t*)(g_framework->get_module().as<uintptr_t>() + 0x7E60450);",
+  "fnstart": false,
+  "votes": {
+   "0x7d88f78": 5
+  },
+  "tu8": 131633016,
+  "how": "xref 5/5"
+ },
+ {
+  "file": "src/sdk/Offsets.hpp",
+  "line": 7,
+  "rva": 11163044,
+  "sec": ".text",
+  "code": "constexpr ptrdiff_t PLAYER_TRACKER = 0x00AA55A4;",
+  "fnstart": false,
+  "tu8": 11601172,
+  "how": "insn-align",
+  "name8": "app.PlayerManager::getPlayerByID272375"
+ },
+ {
+  "file": "src/sdk/Offsets.hpp",
+  "line": 8,
+  "rva": 35373209,
+  "sec": ".text",
+  "code": "constexpr ptrdiff_t STYLE_RANK     = 0x021BC099;",
+  "fnstart": false,
+  "tu8": 34104873,
+  "how": "insn-align",
+  "name8": "?"
+ },
+ {
+  "file": "src/sdk/Offsets.hpp",
+  "line": 9,
+  "rva": 23677676,
+  "sec": ".text",
+  "code": "constexpr ptrdiff_t COS_COORDINATE = 0x01694AEC;",
+  "fnstart": false,
+  "tu8": 23981493,
+  "how": "insn-align",
+  "name8": "?"
+ },
+ {
+  "file": "src/sdk/Offsets.hpp",
+  "line": 10,
+  "rva": 23677661,
+  "sec": ".text",
+  "code": "constexpr ptrdiff_t SIN_COORDINATE = 0x01694ADD;",
+  "fnstart": false,
+  "tu8": 23981478,
+  "how": "insn-align",
+  "name8": "?"
+ },
+ {
+  "file": "src/sdk/Offsets.hpp",
+  "line": 11,
+  "rva": 8031168,
+  "sec": ".text",
+  "code": "constexpr ptrdiff_t MOVE_ID        = 0x007A8BC0;",
+  "fnstart": false,
+  "tu8": 8380832,
+  "how": "insn-align",
+  "name8": "?"
+ }
+]

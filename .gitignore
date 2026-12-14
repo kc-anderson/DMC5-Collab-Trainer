@@ -10,3 +10,9 @@ src/Config.hpp
 .vscode/
 fluffymod/Collab Trainer/Injectors/sssiyan.dll
 fluffymod/reframework/plugins/sssiyan.dll
+tools/syncheck/shim/
+__pycache__/
+*.pkl
+*.img
+*.exe
+*.dmp

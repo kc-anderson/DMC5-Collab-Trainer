@@ -1,0 +1,1630 @@
+[
+ {
+  "file": "src/PositionHooks.cpp",
+  "line": 27,
+  "pat": "E8 ? ? ? ? 48 8B 5B ? 48 85 DB 75 ? 48 8B 4D 40 48 31 E1",
+  "var": "updateTransformCall",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/PositionHooks.cpp",
+  "line": 48,
+  "pat": "75 ? 48 89 FA 48 89 D9 E8 ? ? ? ? 48 8B 43 50 48 83 78 18 00 75 ? 45 89",
+  "var": "updatecamera_controllerCall",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/PositionHooks.cpp",
+  "line": 57,
+  "pat": "40 55 56 57 48 8D AC 24 ? ? ? ? 48 81 EC ? ? 00 00 48 8B 41 50",
+  "var": "update_camera_controller",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "40 55 ? 57 48 8D AC 24 ? ? ? ? 48 81 EC ? ? 00 00 48 8B 41 50",
+    3,
+    [
+     "0x57dba0",
+     "0xb697f0",
+     "0xc1c1b0"
+    ]
+   ],
+   [
+    "200",
+    "40 55 ? 57 48 8D AC 24 ? ? ? ? 48 81 EC ? ? 00 00 48 8B 41 50",
+    3,
+    [
+     "0x57dba0",
+     "0xb697f0",
+     "0xc1c1b0"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/PositionHooks.cpp",
+  "line": 60,
+  "pat": "40 55 ? 57 48 8D AC 24 ? ? ? ? 48 81 EC ? ? 00 00 48 8B 41 50",
+  "var": "update_camera_controller",
+  "comment": "",
+  "status": "multi",
+  "cand": [
+   [
+    "124h",
+    "40 55 56 57 48 8D AC 24 ? ? ? ? 48 81 EC ? ? 00 00 48 8B 41 50",
+    0,
+    []
+   ],
+   [
+    "200",
+    "40 55 56 57 48 8D AC 24 ? ? ? ? 48 81 EC ? ? 00 00 48 8B 41 50",
+    0,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "src/PositionHooks.cpp",
+  "line": 93,
+  "pat": "40 53 57 48 81 ec ? ? ? ? 48 8b 41 ? 48 89 d7 48 8b 92 ? ? 00 00",
+  "var": "updatecamera_controller2",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/PositionHooks.cpp",
+  "line": 95,
+  "pat": "40 53 57 48 81 EC ? ? ? ? 48 ? ? ? 48 ? ? 48 ? ? ? ? 00 00",
+  "var": "update_camera_controller2",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/BossDanteSetup.cpp",
+  "line": 280,
+  "pat": "E8 92 4F DB FE",
+  "var": "royalRevengeDelayAddr",
+  "comment": "DevilMayCry5.exe+19C9BF9",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 75 BB F3 0F 10 05 ? ? ? ?",
+    1,
+    [
+     "0x18af249"
+    ]
+   ],
+   [
+    "200",
+    "E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 75 BB F3 0F 10 05 ? ? ? ?",
+    1,
+    [
+     "0x18af249"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/BossDanteSetup.cpp",
+  "line": 298,
+  "pat": "E8 2A 7C 03 00",
+  "var": "setGuardReactAddr",
+  "comment": "DevilMayCry5.exe+1991B91",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "0F 85 ? ? ? ? 48 8B 43 50 48 8B 8A ? ? ? ? 48 83 78 ? ? 0F 85 ? ? ? ? 45 33 C0 48 85 C9 75 10",
+    1,
+    [
+     "0x18747f5"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/BossDanteSetup.cpp",
+  "line": 307,
+  "pat": "B0 01 48 83 C4 20 5B C3 CC CC 40 53 48 83 EC 30",
+  "var": "setWorkRateCall",
+  "comment": "DevilMayCry5.exe+77EB90 (-0xA) // DevilMayCry5.app_WorkRateSystem__setWorkRate96343",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/BossDanteSetup.cpp",
+  "line": 308,
+  "pat": "B0 01 48 83 C4 20 5B C3 CC CC 40 53 48 83 EC 30",
+  "var": "addr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/AerialPushback.cpp",
+  "line": 91,
+  "pat": "F3 0F 11 57 28 48 8B 43 50 48 83 78 18 00 0F",
+  "var": "addr",
+  "comment": "DevilMayCry5.exe+1445670",
+  "status": "multi",
+  "cand": []
+ },
+ {
+  "file": "src/mods/AirMoves.cpp",
+  "line": 569,
+  "pat": "07 2E 01 32 C0 48 8B 5C 24 60 48 83 C4 50 5F C3 48 8B 02 48 8B 48 F0",
+  "var": "rbStingerAirAddr",
+  "comment": "DevilMayCry5.exe+1261038 (-0x23)",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "FF D0 0F B6 C8 48 8B 43 50 48 83 78 ? ? 75 D2 85 C9 74 CE 48 8B 97 ? ? ? ? 48 85 D2 74 B3 48 8B 82 ? ? ? ? 48 85 C0 74 A7 48 8B 40 28 48 85 C0 74 9E 83 78 10 01 7C A7 48 8B CB 48 85 D2 75 19 45 33 C0 41 8D 50 38 E8 ? ? ? ? 32 C0 48 8B 5C 24 ? 48 83 C4 50 5F C3 F3 0F 10 05 ? ? ? ? 45 33 C9 C6 44 24 ? ? 0F 57 C9 C6 44 24 ? ? C7 44 24 ? ? ? ? ? C7 44 24 ? ? ? ? ? 45 8D 41 0D",
+    1,
+    [
+     "0x12ab886"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/AirMoves.cpp",
+  "line": 575,
+  "pat": "07 2E 01 32 C0 48 8B 5C 24 60 48 83 C4 50 5F C3 48 8B 02 48 8B 48 F0 48",
+  "var": "spStingerAirAddr",
+  "comment": "DevilMayCry5.exe+16E3058 (-0x23)",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/AirMoves.cpp",
+  "line": 581,
+  "pat": "4F B9 83 FF 0F B6 C8 48 8B 43 50",
+  "var": "balrogUpdraftAirAddr",
+  "comment": "DevilMayCry5.exe+C1F4A1 (-0x4)",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/AirMoves.cpp",
+  "line": 587,
+  "pat": "0F B6 C8 48 8B 43 50 48 83 78 18 00 75 98 85 C9 74 33",
+  "var": "kick13AirAddr",
+  "comment": "DevilMayCry5.exe+11DB125",
+  "status": "multi",
+  "cand": []
+ },
+ {
+  "file": "src/mods/AirMoves.cpp",
+  "line": 599,
+  "pat": "14 7C FE 0F B6 C8 48 8B 43 50",
+  "var": "iceAgeAirAddr",
+  "comment": "DevilMayCry5.exe+1C99917 (-0x3)",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/NoDTCooldown.cpp",
+  "line": 103,
+  "pat": "89 87 1C 11 00 00 48 8B 43 50 48",
+  "var": "addr3",
+  "comment": "",
+  "status": "multi",
+  "cand": [
+   [
+    "124h",
+    "89 87 1C 11 00 00 48 8B 43 50 48 8B",
+    1,
+    [
+     "0x19d09a3"
+    ]
+   ],
+   [
+    "200",
+    "89 87 1C 11 00 00 48 8B 43 50 48 8B",
+    1,
+    [
+     "0x19d09a3"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/EnemyWaveEditor.cpp",
+  "line": 440,
+  "pat": "48 89 5C 24 40 E8 3B",
+  "var": "emPrefabLoad",
+  "comment": "DevilMayCry5.exe+F34F8B",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "E8 ? ? ? ? 0F B6 C8 48 8B 47 50 4C 8B 48 18 4D 85 C9 75 23",
+    1,
+    [
+     "0x150bda1"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/HeavyDay.cpp",
+  "line": 718,
+  "pat": "83 BB F4 00 00 00 01",
+  "var": "pvp1_addr",
+  "comment": "",
+  "status": "multi",
+  "cand": [
+   [
+    "200",
+    "83 BB F4 00 00 00 01 0F",
+    1,
+    [
+     "0x237bfe2"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/HeavyDay.cpp",
+  "line": 725,
+  "pat": "41 8D 50 38 E8 23 F4 76 01",
+  "var": "dantefix_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/HeavyDay.cpp",
+  "line": 728,
+  "pat": "0F 87 4C 0D 00 00",
+  "var": "styleenable2_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/HeavyDay.cpp",
+  "line": 729,
+  "pat": "23 00 00 44 0F 28 4C 24 70",
+  "var": "styleenableend_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "75 7D 0F 28 D6",
+    1,
+    [
+     "0xec26c3"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/NoRoundtripCallback.hpp",
+  "line": 104,
+  "pat": "F3 0F 11 4C 24 20 E8 AF F8",
+  "var": "FEBackAddr",
+  "comment": "DevilMayCry5.exe+C85DE6",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "F3 0F 11 4C 24 ? E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 75 AB",
+    1,
+    [
+     "0xd1df56"
+    ]
+   ],
+   [
+    "200",
+    "F3 0F 11 4C 24 ? E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 75 AB",
+    1,
+    [
+     "0xd1df56"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/NoRoundtripCallback.hpp",
+  "line": 110,
+  "pat": "F3 0F 11 4C 24 20 E8 29 4A",
+  "var": "RbBackAddr",
+  "comment": "DevilMayCry5.exe+1261CFC",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "F3 0F 11 4C 24 20 E8 39 E2",
+    0,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/NoRoundtripCallback.hpp",
+  "line": 116,
+  "pat": "F3 0F 11 4C 24 20 E8 99 FF",
+  "var": "SdBackAddr",
+  "comment": "DevilMayCry5.exe+16E678C",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "F3 0F 11 4C 24 20 E8 49",
+    1,
+    [
+     "0x185c5bc"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/VergilSDTNoConcentrationLose.cpp",
+  "line": 39,
+  "pat": "2B FF FF FF F3 0F 10 90 8C 00 00 00",
+  "var": "initAddr1",
+  "comment": "DevilMayCry5.exe+572C5D",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/VergilAirTrickNoSS.cpp",
+  "line": 45,
+  "pat": "FE 01 EB 8F CC CC CC CC CC 48 89 5C 24 18",
+  "var": "checkAirTrickAddr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/CaliburExceed.cpp",
+  "line": 47,
+  "pat": "16 41 00 8B CF EB 03 8B 48 18 48 8B 43 50 48 39 78 18",
+  "var": "addr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "92 40 00 8B CF EB 03 8B 48 18 48 8B 43 50 48 39 78 18",
+    0,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/VergilAirTrick.cpp",
+  "line": 463,
+  "pat": "F3 0F 10 8E A4 00 00 00 0F 5A C0 0F 5A C9 48 85 C0 0F 84 40",
+  "var": "speedAccAddr",
+  "comment": "DevilMayCry5.exe+1DDD539",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/VergilAirTrick.cpp",
+  "line": 474,
+  "pat": "F3 41 0F 10 86 AC 00 00 00",
+  "var": "finishRangeAddr",
+  "comment": "DevilMayCry5.exe+1DDE979",
+  "status": "multi",
+  "cand": [
+   [
+    "124h",
+    "48 89 5C 24 20 55 56 41 56 48 83 EC 60 48 8B B2",
+    1,
+    [
+     "0x1c1fbb0"
+    ]
+   ],
+   [
+    "200",
+    "5B C3 40 53 55 41 56",
+    3,
+    [
+     "0xacb3be",
+     "0xd01fee",
+     "0xd0266e"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/VergilAirTrick.cpp",
+  "line": 479,
+  "pat": "5B C3 40 53 55 41 56",
+  "var": "finishRangeAddr",
+  "comment": "",
+  "status": "multi",
+  "cand": [
+   [
+    "124h",
+    "F3 41 0F 10 86 AC 00 00 00",
+    2,
+    [
+     "0x1c1fe60",
+     "0x2a9f0a3"
+    ]
+   ],
+   [
+    "124h",
+    "48 89 5C 24 20 55 56 41 56 48 83 EC 60 48 8B B2",
+    1,
+    [
+     "0x1c1fbb0"
+    ]
+   ],
+   [
+    "200",
+    "F3 41 0F 10 86 AC 00 00 00",
+    2,
+    [
+     "0x1c1fe60",
+     "0x2a9f0a3"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/Pl0300ControllerManager.cpp",
+  "line": 521,
+  "pat": "B6 00 CC CC CC CC CC CC CC CC 48 89 5C 24 18",
+  "var": "addEmFuncAddr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "5F C3 CC CC CC CC 48 89 5C 24 18 48 89 6C 24 20 56 57 41 56",
+    0,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/Pl0300ControllerManager.cpp",
+  "line": 524,
+  "pat": "48 8B C4 48 89 58 10 48 89 70 18 48 89 78 20 55 48 8D 68 A1 48 81 EC F0",
+  "var": "requestBossCam",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/Pl0300ControllerManager.cpp",
+  "line": 528,
+  "pat": "E8 8A A0 00 01",
+  "var": "requestAddEmAddr",
+  "comment": "DevilMayCry5.exe+9D30A1",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "4C 8B C7 E8 ? ? ? ? 48 8B 46 50 48 83 78 ? ? 0F 85 ? ? ? ? 48 8B 15 ? ? ? ? 45 33 C0 8B 1D ? ? ? ? 48 8B CE E8 ? ? ? ?",
+    1,
+    [
+     "0xa153ee"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/Pl0300ControllerManager.cpp",
+  "line": 534,
+  "pat": "40 55 56 57 48 8D AC 24 C0 E5 FF FF",
+  "var": "pl0300DoStartAddr",
+  "comment": "DevilMayCry5.app_player_pl0300_PlayerVergil__doStart218741",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/Pl0300ControllerManager.cpp",
+  "line": 540,
+  "pat": "00 5F C3 CC CC CC CC CC CC CC 48 89 5C 24 10 57 48 83 EC 60",
+  "var": "pl0300CheckDevilTriggerCancelAddr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/Pl0300ControllerManager.cpp",
+  "line": 553,
+  "pat": "48 89 5C 24 10 57 48 83 EC 20 48 8B FA 48 8B D9 E8 7B 35",
+  "var": "pl0300UpdateLockOnAddr",
+  "comment": "DevilMayCry5.app_player_pl0300_PlayerVergil__updateLockOn218720",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "48 89 5C 24 ? 57 48 83 EC 20 48 8B FA 48 8B D9 E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 0F 85 ? ? ? ? 83 BF ? ? ? ? ? 0F 94 C0",
+    1,
+    [
+     "0xa10640"
+    ]
+   ],
+   [
+    "200",
+    "48 89 5C 24 ? 57 48 83 EC 20 48 8B FA 48 8B D9 E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 0F 85 ? ? ? ? 83 BF ? ? ? ? ? 0F 94 C0",
+    1,
+    [
+     "0xa10640"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/Pl0300ControllerManager.cpp",
+  "line": 559,
+  "pat": "B8 01 EB 8F CC CC CC CC CC 48 89 5C 24 08",
+  "var": "pl0300UpdateLockOnTargetAddr",
+  "comment": "DevilMayCry5.app_player_pl0300_PlayerVergil__updateLockOnTargetOnEnemy218668(-0x9)",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "28 C3 CC CC CC CC CC CC CC CC CC CC 48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B 41 50 48",
+    0,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/Pl0300ControllerManager.cpp",
+  "line": 577,
+  "pat": "E8 95 26 33 00",
+  "var": "pl0300DoppelDestroyReqBossCamAddr",
+  "comment": "DevilMayCry5.exe+9CF246",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "E8 ? ? ? ? 48 8B 43 50 48 39 68 18 74 52",
+    1,
+    [
+     "0xa0f187"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/LongerRagtimeBubble.cpp",
+  "line": 53,
+  "pat": "48 8B CB 0F 5A C9 0F 5A C6",
+  "var": "ragtimebreakeradjust_addr",
+  "comment": "",
+  "status": "multi",
+  "cand": []
+ },
+ {
+  "file": "src/mods/LDK.cpp",
+  "line": 544,
+  "pat": "E8 D7 0C 07 FF",
+  "var": "nopfunction_addr1",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "E8 ? ? ? ? 48 8B 47 50 48 83 78 ? ? 75 73 4C 8D 4C 24 ?",
+    1,
+    [
+     "0x156bae2"
+    ]
+   ],
+   [
+    "200",
+    "E8 ? ? ? ? 48 8B 47 50 48 83 78 ? ? 75 73 4C 8D 4C 24 ?",
+    1,
+    [
+     "0x156bae2"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/VergilInstantSDT.cpp",
+  "line": 133,
+  "pat": "02 02 48 8B 5C 24 30 32",
+  "var": "jmp_ja1",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/SpardaWorkshop.cpp",
+  "line": 139,
+  "pat": "01 00 00 F3 0F 10 86 80 00 00 00 F3",
+  "var": "enemyplacer_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/DanteInfIgnition.cpp",
+  "line": 78,
+  "pat": "48 85 C0 0F 94 C0 84 C0 0F 85 60",
+  "var": "addr2",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/EntitySpeeds.cpp",
+  "line": 133,
+  "pat": "F3 0F 11 96 B4 00 00 00 48",
+  "var": "addr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "F3 0F 11 41 4C 48 8B 5C",
+    1,
+    [
+     "0xbdbde4"
+    ]
+   ],
+   [
+    "200",
+    "F3 0F 11 41 4C 48 8B 5C",
+    1,
+    [
+     "0xbdbde4"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/PetChargeNoInterrupt.cpp",
+  "line": 51,
+  "pat": "74 10 48 8B D7 48 8B CB E8 C3",
+  "var": "INJECT_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "85 C9 74 10 48 8B D7",
+    1,
+    [
+     "0x1f71e3e"
+    ]
+   ],
+   [
+    "200",
+    "85 C9 74 10 48 8B D7",
+    1,
+    [
+     "0x1f71e3e"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/JCENoMotivationLimit.cpp",
+  "line": 104,
+  "pat": "83 BA 58 1B 00 00 02 0F 85 F9 00 00 00 48 85 D2 74 7A F3 0F 10 8A 20 1B 00 00 F3 0F 10 05 0E A5 24 06 0F 5A C9 0F 5A C0",
+  "var": "humanConcetrationAddr",
+  "comment": "\"DevilMayCry5.exe\"+1C0A520",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "83 BA ? ? ? ? ? 0F 85 ? ? ? ? 48 85 D2 74 7A F3 0F 10 8A ? ? ? ? F3 0F 10 05 ? ? ? ? 0F 5A C9 0F 5A C0 66 0F 2F C1 0F 96 C0 84 C0 0F 84 ? ? ? ? 48 8B CB 48 85 D2 0F 84 ? ? ? ? E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 75 48 48 8B 97 ? ? ? ? 45 33 C0 48 8B CB 48 85 D2 74 7E E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 74 5C 48 8B 74 24 ? 32 C0 48 8B 5C 24 ? 48 83 C4 20 5F C3 48 85 D2 75 21 45 33 C0 48 8B CB 41 8D 50 38 E8 ? ? ? ? 48 8B 74 24 ? 32 C0 48 8B 5C 24 ? 48 83 C4 20 5F C3 83 BA ? ? ? ? ? 75 50 45 33 C0 48 8B CB 48 85 D2 74 22 E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 75 CA 48 8B 97 ? ? ? ? 48 8B CB 48 85 D2 75 0A 45 33 C0 BA ? ? ? ? EB AC 0F 57 DB 41 B8 ? ? ? ? E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 75 98 40 B6 01 48 8B 5C 24 ? 40 84 F6 48 8B 74 24 ? 0F 95 C0 48 83 C4 20 5F C3 CC CC CC CC",
+    1,
+    [
+     "0x1c092f0"
+    ]
+   ],
+   [
+    "200",
+    "83 BA ? ? ? ? ? 0F 85 ? ? ? ? 48 85 D2 74 7A F3 0F 10 8A ? ? ? ? F3 0F 10 05 ? ? ? ? 0F 5A C9 0F 5A C0 66 0F 2F C1 0F 96 C0 84 C0 0F 84 ? ? ? ? 48 8B CB 48 85 D2 0F 84 ? ? ? ? E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 75 48 48 8B 97 ? ? ? ? 45 33 C0 48 8B CB 48 85 D2 74 7E E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 74 5C 48 8B 74 24 ? 32 C0 48 8B 5C 24 ? 48 83 C4 20 5F C3 48 85 D2 75 21 45 33 C0 48 8B CB 41 8D 50 38 E8 ? ? ? ? 48 8B 74 24 ? 32 C0 48 8B 5C 24 ? 48 83 C4 20 5F C3 83 BA ? ? ? ? ? 75 50 45 33 C0 48 8B CB 48 85 D2 74 22 E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 75 CA 48 8B 97 ? ? ? ? 48 8B CB 48 85 D2 75 0A 45 33 C0 BA ? ? ? ? EB AC 0F 57 DB 41 B8 ? ? ? ? E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 75 98 40 B6 01 48 8B 5C 24 ? 40 84 F6 48 8B 74 24 ? 0F 95 C0 48 83 C4 20 5F C3 CC CC CC CC",
+    1,
+    [
+     "0x1c092f0"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/JCENoMotivationLimit.cpp",
+  "line": 110,
+  "pat": "5F C3 83 BA 58 1B 00 00 02 75 50 45 33 C0 48 8B CB 48 85 D2 74 22",
+  "var": "devilConcetrationAddr",
+  "comment": "DevilMayCry5.exe+1C0A5CD",
+  "status": "multi",
+  "cand": []
+ },
+ {
+  "file": "src/mods/NoScreenShake.cpp",
+  "line": 44,
+  "pat": "00 CC CC CC CC CC CC CC 48 89 5C 24 18 56 57",
+  "var": "addr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "E8 ? ? ? ? 48 8B AC 24 ? ? ? ? 0F 28 74 24 ? 4C 8D 9C 24 ? ? ? ? 49 8B 5B 18 49 8B 73 20 49 8B 7B 28",
+    0,
+    []
+   ],
+   [
+    "200",
+    "E8 ? ? ? ? 48 8B AC 24 ? ? ? ? 0F 28 74 24 ? 4C 8D 9C 24 ? ? ? ? 49 8B 5B 18 49 8B 73 20 49 8B 7B 28",
+    0,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/VergilDisableSDTAccumulate.cpp",
+  "line": 44,
+  "pat": "E8 09 F0 DB 00",
+  "var": "init_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "E8 ? ? ? ? 0F B6 D0 48 8B 43 50 48 8B 48 18 48 85 C9 0F 85 ? ? ? ? 85 D2 0F 85 ? ? ? ? 4C 8B 05 ? ? ? ? 48 8B D7",
+    1,
+    [
+     "0x5ac8f2"
+    ]
+   ],
+   [
+    "200",
+    "E8 ? ? ? ? 0F B6 D0 48 8B 43 50 48 8B 48 18 48 85 C9 0F 85 ? ? ? ? 85 D2 0F 85 ? ? ? ? 4C 8B 05 ? ? ? ? 48 8B D7",
+    1,
+    [
+     "0x5ac8f2"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/VergilDisableSDTAccumulate.cpp",
+  "line": 49,
+  "pat": "C3 CC CC CC 48 89 6C 24 18 57 41",
+  "var": "func_addr_temp",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "5F C3 CC 48 89 6C 24 18 57 41",
+    0,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/VergilSDTAlwaysCancels.hpp",
+  "line": 67,
+  "pat": "E6 FE FF 0F B6 C8 48 8B 43 50",
+  "var": "shortSdtTransAddr",
+  "comment": "DevilMayCry5.exe+52BF79 (-0x3)",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/DanteGuardflyWip.cpp",
+  "line": 54,
+  "pat": "0F 2F C2 0F 83 81 00 00 00",
+  "var": "addr",
+  "comment": "",
+  "status": "multi",
+  "cand": []
+ },
+ {
+  "file": "src/mods/FileEditor.cpp",
+  "line": 298,
+  "pat": "48 8B C4 55 53 41 55 41 56 48 8D 68 A1",
+  "var": "costume_list_maker_fn",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/FileEditor.cpp",
+  "line": 302,
+  "pat": "41 89 07 41 8B 07",
+  "var": "scroll_list_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/FileEditor.cpp",
+  "line": 303,
+  "pat": "3B 42 18 7D 56",
+  "var": "costume_list_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/BossVergilMoves.hpp",
+  "line": 1520,
+  "pat": "FF 01 CC CC CC CC CC CC CC CC 48 89 5C 24 08",
+  "var": "_pl0800CheckCommandAddr",
+  "comment": "",
+  "status": "multi",
+  "cand": [
+   [
+    "124h",
+    "48 89 5C 24 ? 57 48 83 EC 20 48 8B 41 50 48 8B FA 48 8B D9 48 83 78 ? ? 0F 85 ? ? ? ? 80 BA ? ? ? ? ? 74 04",
+    1,
+    [
+     "0x46dd00"
+    ]
+   ],
+   [
+    "200",
+    "48 89 5C 24 ? 57 48 83 EC 20 48 8B 41 50 48 8B FA 48 8B D9 48 83 78 ? ? 0F 85 ? ? ? ? 80 BA ? ? ? ? ? 74 04",
+    1,
+    [
+     "0x46dd00"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/BossVergilMoves.hpp",
+  "line": 1521,
+  "pat": "38 48 83 C4 20 5F C3 CC CC 48 89 5C 24 10 57 48 83 EC 20 48 8B 41 50 48 8B FA",
+  "var": "_pl0800CheckCommandAddr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "FF 01 CC CC CC CC CC CC CC CC 48 89 5C 24 08",
+    3,
+    [
+     "0x4d3d66",
+     "0x4d6926",
+     "0x4d8ef6"
+    ]
+   ],
+   [
+    "124h",
+    "48 89 5C 24 ? 57 48 83 EC 20 48 8B 41 50 48 8B FA 48 8B D9 48 83 78 ? ? 0F 85 ? ? ? ? 80 BA ? ? ? ? ? 74 04",
+    1,
+    [
+     "0x46dd00"
+    ]
+   ],
+   [
+    "200",
+    "FF 01 CC CC CC CC CC CC CC CC 48 89 5C 24 08",
+    3,
+    [
+     "0x4d3d66",
+     "0x4d6926",
+     "0x4d8ef6"
+    ]
+   ],
+   [
+    "200",
+    "48 89 5C 24 ? 57 48 83 EC 20 48 8B 41 50 48 8B FA 48 8B D9 48 83 78 ? ? 0F 85 ? ? ? ? 80 BA ? ? ? ? ? 74 04",
+    1,
+    [
+     "0x46dd00"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/DMC3JCE.cpp",
+  "line": 253,
+  "pat": "0F 96 C0 84 C0 0F 84 CF 00 00 00 48 8B CB 48 85 D2 0F 84 9D 00 00 00 E8 D8",
+  "var": "canExeJceAddr1",
+  "comment": "DevilMayCry5.exe+1C0A54C",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "0F 96 C0 84 C0 0F 84 ? ? ? ? 48 8B CB 48 85 D2 0F 84 ? ? ? ? E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 75 48 48 8B 97 ? ? ? ? 45 33 C0 48 8B CB 48 85 D2 74 7E E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 74 5C 48 8B 74 24 ? 32 C0 48 8B 5C 24 ? 48 83 C4 20 5F C3 48 85 D2 75 21 45 33 C0 48 8B CB 41 8D 50 38 E8 ? ? ? ? 48 8B 74 24 ? 32 C0 48 8B 5C 24 ? 48 83 C4 20 5F C3 83 BA ? ? ? ? ? 75 50 45 33 C0 48 8B CB 48 85 D2 74 22 E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 75 CA 48 8B 97 ? ? ? ? 48 8B CB 48 85 D2 75 0A 45 33 C0 BA ? ? ? ? EB AC 0F 57 DB 41 B8 ? ? ? ? E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 75 98 40 B6 01 48 8B 5C 24 ? 40 84 F6 48 8B 74 24 ? 0F 95 C0 48 83 C4 20 5F C3 CC CC CC",
+    1,
+    [
+     "0x1c0931c"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/DMC3JCE.cpp",
+  "line": 265,
+  "pat": "48 39 78 18 0F 85 C8 18 00 00",
+  "var": "jcePrefab2Addr",
+  "comment": "DevilMayCry5.exe+1C0739D",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/DMC3JCE.cpp",
+  "line": 283,
+  "pat": "30 5F C3 CC CC CC CC CC 48 89 5C 24 18 48 89 74 24 20 57 48 83 EC 20",
+  "var": "jceStartUpdateAddr",
+  "comment": "",
+  "status": "multi",
+  "cand": []
+ },
+ {
+  "file": "src/mods/CameraSettings.cpp",
+  "line": 238,
+  "pat": "80 BB 94 04 00 00 00 0F 85 6F",
+  "var": "addr6",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/PlayerTracker.cpp",
+  "line": 653,
+  "pat": "0F 57 F6 F3 0F 5A F0 0F 28 C7 E8 D1 36",
+  "var": "sin_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/PlayerTracker.cpp",
+  "line": 689,
+  "pat": "02 03 00 00 C3 CC 48 89 5C 24 08",
+  "var": "plSetDieAddr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "C4 20 5F C3 CC CC 48 89 5C 24 08 57 48 83 EC 20 48 8B FA 48 8B D9 E8 EB 1E",
+    0,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/PlayerTracker.cpp",
+  "line": 696,
+  "pat": "30 48 83 C4 20 5F C3 CC CC CC CC 48 89 5C 24 18 57 48 83 EC 20 48 8B 41",
+  "var": "plLockOnUpdateAddr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "5B 34 01 0F B6 C0 85 C0 0F 95 C0 48 83 C4 28 C3",
+    0,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/PlayerTracker.cpp",
+  "line": 703,
+  "pat": "48 89 5C 24 10 57 48 83 EC 20 48 8B FA 48 8B D9 E8 CB D2",
+  "var": "pl0000QuickSilverWorldStartAddr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "48 89 5C 24 10 57 48 83 EC 20 48 8B FA 48 8B D9 E8 8B 46",
+    0,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/PlayerTracker.cpp",
+  "line": 710,
+  "pat": "48 89 5C 24 08 57 48 83 EC 30 48 8B FA 48 8B D9 E8 2B BA",
+  "var": "pl0000QuickSilverWorldStopStartAddr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "48 89 5C 24 08 57 48 83 EC 30 48 8B FA 48 8B D9 E8 5B 77",
+    0,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/PlayerTracker.cpp",
+  "line": 717,
+  "pat": "CD CC CC CC CC CC CC CC CC CC 48 89 5C 24 18 48 89 6C 24 20 57 48 83 EC 40",
+  "var": "plOnJustEscapeAddr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC 48 89 5C 24 18 48 89 6C 24 20 57 48 83 EC 40",
+    1,
+    [
+     "0x16a9821"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/PlayerTracker.cpp",
+  "line": 747,
+  "pat": "40 55 56 57 48 83 EC 60 49",
+  "var": "fsmPosControllerActionStartAddr",
+  "comment": "",
+  "status": "multi",
+  "cand": []
+ },
+ {
+  "file": "src/mods/PlayerTracker.cpp",
+  "line": 752,
+  "pat": "48 89 5C 24 08 57 48 83 EC 70 48 8B DA 48 8B F9 E8 7B",
+  "var": "setAirTrickActionAddr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "48 89 5C 24 08 57 48 83 EC 70 48 8B DA 48 8B F9 E8 9B",
+    0,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/DoppelWeaponSwitcher.cpp",
+  "line": 511,
+  "pat": "48 8B 03 48 8B 15 69 CF A5 07",
+  "var": "resetweapon_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "74 52 48 8B 03 48 8B 15 ? ? ? ?",
+    1,
+    [
+     "0x3eb483"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/DoppelWeaponSwitcher.cpp",
+  "line": 547,
+  "pat": "78 B9 01 0F B6 C8 48 8B 43 50",
+  "var": "jjdcaltcheck_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/DoppelWeaponSwitcher.cpp",
+  "line": 567,
+  "pat": "E8 90 74 FE FF",
+  "var": "doppelonlyjjdc_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/DoppelWeaponSwitcher.cpp",
+  "line": 577,
+  "pat": "48 8B D7 E8 07 71 FE FF",
+  "var": "doppelonlyjjdcteleport_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/PlayerDamageMult.cpp",
+  "line": 86,
+  "pat": "00 E3 01 FC BC 02 00 00 70",
+  "var": "addr3",
+  "comment": "Game Difficulty Base",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/VergilTrickTrailsEfx.cpp",
+  "line": 152,
+  "pat": "E8 47 3B 50 FF",
+  "var": "endAirTrickAddr",
+  "comment": "DevilMayCry5.exe+1DDF054",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "EB 0C 45 33 C0 48 85 D2 0F 84 ? ? ? ? E8 ? ? ? ? 48 8B 43 50",
+    1,
+    [
+     "0x1c20736"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/VergilTrickTrailsEfx.cpp",
+  "line": 158,
+  "pat": "E8 75 BD 68 00",
+  "var": "actionEndSetDrawSeflAddr",
+  "comment": "DevilMayCry5.exe+C56E26",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "E8 ? ? ? ? 48 8B 43 50 48 39 68 18 0F 85 ? ? ? ? 48 8B 56 28 48 8B CB 48 85 D2 74 9F",
+    1,
+    [
+     "0xceb696"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/VergilTrickTrailsEfx.cpp",
+  "line": 164,
+  "pat": "E8 A2 39 30 FF",
+  "var": "trickDodgeEnableDrawSelfAddr",
+  "comment": "DevilMayCry5.exe+1FDF1F9",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "75 38 41 8D 50 38",
+    1,
+    [
+     "0x1fca5ff"
+    ]
+   ],
+   [
+    "200",
+    "E8 A2 39 30 FF 48 8B 5C 24 30 48 83 C4 20",
+    0,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/AprilFools.cpp",
+  "line": 101,
+  "pat": "48 8B 50 18 48 85 D2 0F 85 93 01 00 00 85",
+  "var": "addr2",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/EnemyFixes.hpp",
+  "line": 1118,
+  "pat": "48 8B D7 F3 0F 11 45 97 F3 0F 11",
+  "var": "nightmireStartingAddr",
+  "comment": "DevilMayCry5.exe+20DEFFD",
+  "status": "multi",
+  "cand": []
+ },
+ {
+  "file": "src/mods/EnemyFixes.hpp",
+  "line": 1188,
+  "pat": "F3 0F 5F 47 24",
+  "var": "cerberusThunderWaveAddr",
+  "comment": "DevilMayCry5.exe+1121E1B",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/EnemyFixes.hpp",
+  "line": 1206,
+  "pat": "4A F1 FE 48 8B 43 50 48 83 78 18 00",
+  "var": "shadowFsmToCenterAddr",
+  "comment": "DevilMayCry5.exe+21B0114 (-0x3)",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 0F 85 ? ? ? ? 48 8B 15 ? ? ? ? 45 33 C0 48 8B CB E8 ? ? ? ? F3 0F 10 05 ? ? ? ? F3 0F 10 0D ? ? ? ? F3 0F 10 15 ? ? ? ? F3 0F 11 40 ? F3 0F 11 48 ? F3 0F 11 50 ? F3 0F 10 05 ? ? ? ? F3 0F 10 0D ? ? ? ? F3 0F 10 15 ? ? ? ? F3 0F 11 40 ? F3 0F 11 48 ? F3 0F 11 50 ? 48 8B 4B 50",
+    1,
+    [
+     "0x20776bf"
+    ]
+   ],
+   [
+    "200",
+    "E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 0F 85 ? ? ? ? 48 8B 15 ? ? ? ? 45 33 C0 48 8B CB E8 ? ? ? ? F3 0F 10 05 ? ? ? ? F3 0F 10 0D ? ? ? ? F3 0F 10 15 ? ? ? ? F3 0F 11 40 ? F3 0F 11 48 ? F3 0F 11 50 ? F3 0F 10 05 ? ? ? ? F3 0F 10 0D ? ? ? ? F3 0F 10 15 ? ? ? ? F3 0F 11 40 ? F3 0F 11 48 ? F3 0F 11 50 ? 48 8B 4B 50",
+    1,
+    [
+     "0x20776bf"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/DanteSDTRework.cpp",
+  "line": 221,
+  "pat": "D9 F3 0F 10 8F 14 1A 00 00",
+  "var": "addr3",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/DanteSDTRework.cpp",
+  "line": 272,
+  "pat": "F3 0F 10 15 39 0F 10 06",
+  "var": "addr8",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/DisableTitleTimer.cpp",
+  "line": 47,
+  "pat": "F3 0F 10 05 CF FF 45 06",
+  "var": "addr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "F3 0F 10 05 ? ? ? ? 0F 5A C0 0F 5A D1 66 0F 2F C2 0F 87 ? ? ? ? 41 B0 01 48 8B D3",
+    1,
+    [
+     "0x18e717f"
+    ]
+   ],
+   [
+    "200",
+    "F3 0F 10 05 ? ? ? ? 0F 5A C0 0F 5A D1 66 0F 2F C2 0F 87 ? ? ? ? 41 B0 01 48 8B D3",
+    1,
+    [
+     "0x18e717f"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/DanteNoSdtStun.cpp",
+  "line": 38,
+  "pat": "77 FE FF 0F B6 C8 48 8B 43 50",
+  "var": "sdtCancellableAddr",
+  "comment": "DevilMayCry5.exe+1973ABE (-0x3)",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/VergilWalkingGuard.cpp",
+  "line": 44,
+  "pat": "5B 41 00 0F B6 C8 48 8B 43 50",
+  "var": "isPadInputAddr",
+  "comment": "DevilMayCry5.exe+171128A (-0x3)",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "0F B6 C8 48 8B 43 50 48 83 78 ? ? 0F 85 ? ? ? ? 85 C9 0F 84 ? ? ? ? 48 8B 4F 60 48 85 C9 74 A8",
+    1,
+    [
+     "0x15cdbba"
+    ]
+   ],
+   [
+    "200",
+    "0F B6 C8 48 8B 43 50 48 83 78 ? ? 0F 85 ? ? ? ? 85 C9 0F 84 ? ? ? ? 48 8B 4F 60 48 85 C9 74 A8",
+    1,
+    [
+     "0x15cdbba"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/DisplayEnemyHPInOrbs.cpp",
+  "line": 56,
+  "pat": "44 8B 05 D5 FC 9E 05",
+  "var": "jmp_cont",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/BypassBPCav.cpp",
+  "line": 86,
+  "pat": "1F 61 00 0F B6 D0 48 8B 43 50 48 8B 48 18",
+  "var": "cavrfix1_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/BypassBPCav.cpp",
+  "line": 98,
+  "pat": "96 60 00 0F B6 D0 48 8B 43 50 48 8B 48 18",
+  "var": "cavrfix2_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/BypassBPCav.cpp",
+  "line": 108,
+  "pat": "97 60 00 0F B6 D0 48 8B 43 50 48 8B 48 18",
+  "var": "cavrfix3_addr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/MovingTargetSwitch.cpp",
+  "line": 51,
+  "pat": "0F 2F 05 B1 DF F6 02",
+  "var": "addr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "0F 2F 05 ? ? ? ? 0F 83 ? ? ? ? 48 83 7A ? ?",
+    1,
+    [
+     "0x16ce4c8"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/MovingTargetSwitch.cpp",
+  "line": 56,
+  "pat": "3E 00 00 48 85 C9 75 12",
+  "var": "jmp_jae",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/VergilGuardYamatoBlock.cpp",
+  "line": 40,
+  "pat": "F3 0F 11 44 24 20 E8 F4 F3",
+  "var": "setActionAddr",
+  "comment": "DevilMayCry5.exe+5762A1",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "45 8D 41 28 F3 0F 11 44 24 ?",
+    1,
+    [
+     "0x460d2d"
+    ]
+   ],
+   [
+    "200",
+    "45 8D 41 28 F3 0F 11 44 24 ?",
+    1,
+    [
+     "0x460d2d"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/DanteDtNoActivationCost.hpp",
+  "line": 46,
+  "pat": "84 C0 0F 84 14 01 00 00 4D",
+  "var": "activationCostAddr",
+  "comment": "DevilMayCry5.exe+19725E8",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/VergilDoppelBanish.cpp",
+  "line": 166,
+  "pat": "E8 76 9F 92 FE",
+  "var": "addrYamatoBanish",
+  "comment": "No Banish on Yamato Super // THIS MIGHT BE WRONG PLEASE DOUBLECHECK",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/VergilDoppelBanish.cpp",
+  "line": 171,
+  "pat": "E8 C4 91 35 FF",
+  "var": "addrBeowulfBanish",
+  "comment": "No Banish on Beowulf Super // NEEDS AOB",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/VergilDoppelBanish.cpp",
+  "line": 176,
+  "pat": "E8 1A E8 8A FF",
+  "var": "addrForceEdgeBanish",
+  "comment": "No Banish on Force Edge Super // NEEDS AOB",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/VergilDoppelBanish.cpp",
+  "line": 181,
+  "pat": "E8 1A 9F 92 FE",
+  "var": "addrSDTYamatoBanish",
+  "comment": "No Banish on SDT Yamato Super // NEEDS AOB",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/VergilDoppelBanish.cpp",
+  "line": 186,
+  "pat": "E8 68 91 35 FF",
+  "var": "addrSDTBeowulfBanish",
+  "comment": "No Banish on SDT Beowulf Super // NEEDS AOB",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/DoppelNoComeBack.hpp",
+  "line": 117,
+  "pat": "E8 CC 51 02 00",
+  "var": "doppeBwJustCumBackAddr",
+  "comment": "DevilMayCry5.exe+528C5F",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "48 8B D7 E8 ? ? ? ? 48 8B 43 50 48 83 78 ? ? 75 1F 48 8B 97 ? ? ? ?",
+    1,
+    [
+     "0x5a67aa"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/DoppelNoComeBack.hpp",
+  "line": 130,
+  "pat": "48 89 5C 24 18 57 48 81 EC 90 00 00 00 48 8B 41 50 48",
+  "var": "doppelComeBackFunc",
+  "comment": "",
+  "status": "multi",
+  "cand": []
+ },
+ {
+  "file": "src/mods/InfDT.cpp",
+  "line": 47,
+  "pat": "F3 0F 5D 87 10 11 00 00",
+  "var": "addr",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/DanteSDTRegen.hpp",
+  "line": 91,
+  "pat": "83 F8 01 75 0A E9 31",
+  "var": "updateDtHpAddr",
+  "comment": "DevilMayCry5.exe+196FE35",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "80 BA ? ? ? ? ? 75 26 48 8B 41 50",
+    1,
+    [
+     "0x19cd370"
+    ]
+   ],
+   [
+    "200",
+    "80 BA ? ? ? ? ? 75 26 48 8B 41 50",
+    1,
+    [
+     "0x19cd370"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/DanteAlwaysQ4SDT.cpp",
+  "line": 60,
+  "pat": "32 C0 48 8B 5C 24 30 48 83 C4 20 5F C3 E8 C6",
+  "var": "jmp_jne",
+  "comment": "",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/EndLvlHooks.hpp",
+  "line": 129,
+  "pat": "40 5F C3 CC CC CC 48 89 5C 24 18 56",
+  "var": "retryMissionAddr",
+  "comment": "DevilMayCry5.exe+249DCA0 (-0x6)",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/EndLvlHooks.hpp",
+  "line": 147,
+  "pat": "C3 CC 48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 41 56 48 83 EC 20 41",
+  "var": "exitBpMissionAddr",
+  "comment": "DevilMayCry5.exe+24A1600 (-0x2)",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/EndLvlHooks.hpp",
+  "line": 155,
+  "pat": "C3 CC CC CC 48 89 5C 24 18 48 89 6C 24 20 56 41 56 41 57 48 83 EC 50 45",
+  "var": "requestResultAddr",
+  "comment": "DevilMayCry5.exe+88E940 (-0x4)",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/EndLvlHooks.hpp",
+  "line": 161,
+  "pat": "6E FF FF C3 CC CC CC CC CC CC CC CC CC CC CC CC 48 89 5C 24 18",
+  "var": "requestResultStaffRollAddr",
+  "comment": "DevilMayCry5.app_FlowManager__requestResultStaffRoll241224// DevilMayCry5.exe+88F1D0",
+  "status": "miss",
+  "cand": []
+ },
+ {
+  "file": "src/mods/EndLvlHooks.hpp",
+  "line": 167,
+  "pat": "48 89 5C 24 10 56 48 83 EC 20 48 8B F2 48 8B D9 E8 0B 69",
+  "var": "restartTrainingAddr",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "48 89 5C 24 10 56 48 83 EC 20 48 8B F2 48 8B D9 E8 6B 6D",
+    0,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "src/mods/DeepTurbo.cpp",
+  "line": 91,
+  "pat": "89 46 68 44 89 6E 6C",
+  "var": "addr1",
+  "comment": "",
+  "status": "miss",
+  "cand": [
+   [
+    "124h",
+    "F3 0F 59 8B 88 03 00 00",
+    1,
+    [
+     "0x24b8465"
+    ]
+   ],
+   [
+    "200",
+    "F3 0F 59 8B 88 03 00 00",
+    1,
+    [
+     "0x24b8465"
+    ]
+   ]
+  ]
+ }
+]
