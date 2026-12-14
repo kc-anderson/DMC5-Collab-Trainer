@@ -8,15 +8,15 @@ _Last updated: 2026-12-14 (session 1, evening)._ Update this file at the end of 
 - No gameplay feature has been verified in game yet. Input is still being fixed (see open issues).
 
 ## Open issues (in priority order)
-1. **Crash on Dante style switch (build `c618f02`), fixed after `f177be8`.** Kris used a Power Chord combo (his
-   REFramework Lua mod, `kc-anderson/DMC5-Power-Chord`, which requests style changes), and the trainer crashed at
-   `sssiyan+0x3E2A`: `call qword ptr [0xFFFFFFFF80003CF0]` in `PlayerTracker::royalguard_cmp_detour`. Toolchain
-   issue, not TU8: see PORTING-TU8.md rule 5. **Every** naked detour that called a trainer function (37 sites:
-   AirMoves, DMC3JCE, PlayerTracker style detours, VergilTrickTrailsEfx, Pl0300ControllerManager, BossDanteSetup,
-   EnemyWaveEditor, VergilAirTrick, LDK, JCENoMotivationLimit, CheckpointPos, EnemyFixes, DanteAirMustang) would have
-   crashed the same way when triggered.
-2. **Menu works with F8** (`Keys.ini`: `KB: Menu Key=F8`). Windows never reported VK_DELETE to the game process on
-   Kris's PC (two runs). Cause outside the trainer (remapper/Fn layer?); asked Kris. The pad worked in the F8 run.
+1. **REFramework menu doesn't expand when opened (Kris, build `bb8ac36`).** Not diagnosed yet. Log facts: the trainer
+   menu was open 22:10:44–22:15:45 and the REF menu was toggled after that (22:15:50+). At startup REF's message-hook
+   self-test failed once and REF re-hooked (`Sending reinitialization request for message hook`). The trainer re-creates
+   its WndProc hook on every swapchain reset, and its `remove()` restores the proc it saw at creation, which can unhook
+   anything hooked after it. Both use `RE_TOGGLE_CURSOR = WM_APP+1`. The trainer posts it with `l_param=0`, which REF
+   treats as the *game's* cursor state, and it rewrites REF's own (`l_param=1`) messages. Candidates: message-hook
+   chain clobbering, or cursor-state cross-talk. Asked Kris for an A/B (REF menu before ever opening the trainer menu;
+   after opening/closing it; without the trainer dll).
+2. **Crash on Dante style switch: fixed (`bb8ac36`), confirmed by Kris.** Cause in PORTING-TU8.md rule 5.
 3. Co-op Trainer 1.3.19 coexistence untested.
 4. CI: `.github/workflows/build.yml` (from upstream) failed on every push (deprecated upload-artifact v2). Fixed to
    checkout/upload-artifact v4, Release, main only, artifact = sssiyan.dll. Deps are vendored, so `.gitmodules` is gone.
