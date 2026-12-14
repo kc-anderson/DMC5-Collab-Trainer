@@ -342,6 +342,35 @@ public:
 
 	static inline std::unique_ptr<InitPatternsManager> m_patterns_cache = nullptr;
 
+	// TU8 port: resolve a managed method's native function by name through the TDB instead of a byte
+	// pattern. method may be a plain name or a full prototype, e.g. "setDevilTrigger(app.player.PlayerBase.DevilTrigger, System.Boolean)".
+	static std::optional<uintptr_t> find_method_addr(std::string_view type_name, std::string_view method) {
+		auto def = sdk::find_method_definition(type_name, method);
+		if (def == nullptr) {
+			spdlog::error("[TU8] method {}::{} not found in TDB", type_name, method);
+			return std::nullopt;
+		}
+		auto fn = (uintptr_t)def->get_function();
+		if (fn == 0) {
+			spdlog::error("[TU8] method {}::{} has no native function", type_name, method);
+			return std::nullopt;
+		}
+		spdlog::info("[TU8] {}::{} -> DevilMayCry5.exe+{:X}", type_name, method, fn - g_framework->get_module().as<uintptr_t>());
+		return fn;
+	}
+
+	// Same, but falls back to a TU8 byte pattern if the TDB lookup fails (e.g. generic instance names).
+	static std::optional<uintptr_t> find_method_addr(std::string_view type_name, std::string_view method, const std::string& fallback_pattern) {
+		if (auto fn = find_method_addr(type_name, method)) {
+			return fn;
+		}
+		auto res = m_patterns_cache->find_addr(g_framework->get_module().as<HMODULE>(), fallback_pattern);
+		if (res) {
+			spdlog::info("[TU8] {}::{} resolved by fallback pattern -> DevilMayCry5.exe+{:X}", type_name, method, *res - g_framework->get_module().as<uintptr_t>());
+		}
+		return res;
+	}
+
     virtual ~Mod() {};
     virtual std::string_view get_name() const { return "UnknownMod"; };
     // can be used for ModValues, like Mod_ValueName

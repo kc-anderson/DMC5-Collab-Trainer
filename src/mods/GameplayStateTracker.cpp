@@ -121,7 +121,9 @@ std::optional<std::string> GameplayStateTracker::on_initialize()
         return "Unable to find GameplayStateTracker.isPauseAddr.";
     }
 
-    auto pfbManagerAddItemAddr = m_patterns_cache->find_addr(base, "24 01 48 8B 5C 24 30 48 83 C4 20 5F C3 CC CC 48 89 5C 24 08 48");
+    // TU8: function-entry hook, resolved by name (old pattern spanned the previous function's epilogue)
+    auto pfbManagerAddItemAddr = find_method_addr("System.Collections.Generic.List`1<app.EnemyManager.EnemyPrefabManager.EnemyPrefabInfo>", "Add",
+        "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B 42 10 48 8B D9 8B 4A 18 49 8B F8 48 8B F2 48 85 C0 75 1E 45 33 C0 48 8B CB 41 8D 50 38 48 8B 5C 24 30 48 8B 74 24 38 48 83 C4 20 5F E9 4E 86"); // TU8 +2051030
     //DevilMayCry5.System_Collections_Generic_List_1_app_EnemyManager_EnemyPrefabManager_EnemyPrefabInfo___Add160796 (-0xF)
     if (!pfbManagerAddItemAddr)
     {
@@ -135,7 +137,9 @@ std::optional<std::string> GameplayStateTracker::on_initialize()
         return "Unable to find GameplayStateTracker.ui3500GuiDoOnOpenAddr.";
     }
 
-    auto ui3500GuiDoOnClosedAddr = m_patterns_cache->find_addr(base, "5D 5B C3 CC CC CC CC 48 89 5C 24 10 56");
+    // TU8: the old pattern now matches the wrong function; resolve by name
+    auto ui3500GuiDoOnClosedAddr = find_method_addr("app.ui3500GUI", "doOnClosed",
+        "48 89 5C 24 10 56 48 83 EC 20 48 8B 41 50 48 8B DA 48 8B F1 48 83 78 18 00 0F 85 ? ? ? ? 48 8B 92 F8"); // TU8 +1269440
     //DevilMayCry5.app_ui3500GUI__doOnOpen289005 (-0x7)
     if (!ui3500GuiDoOnClosedAddr)
     {
@@ -176,14 +180,14 @@ std::optional<std::string> GameplayStateTracker::on_initialize()
         return "Failed to initialize GameplayStateTracker.isPause";
     }
 
-    m_after_pfbmanager_init = std::make_unique<FunctionHook>(pfbManagerAddItemAddr.value() + 0xF, &pfb_info_add_hook);
+    m_after_pfbmanager_init = std::make_unique<FunctionHook>(pfbManagerAddItemAddr.value(), &pfb_info_add_hook);
     m_after_pfbmanager_init->create();
 
     _ui3500GuiDoOnOpenHook = std::make_unique<FunctionHook>(ui3500GuiDoOnOpenAddr.value(), &ui3500Gui_do_on_open_hook);
     if (!_ui3500GuiDoOnOpenHook->create())
         return "Can't create _ui3500GuiDoOnOpenHook.";
 
-    _ui3500GuiDoOnClosedHook = std::make_unique<FunctionHook>(ui3500GuiDoOnClosedAddr.value() + 0x7, &ui3500Gui_do_on_closed_hook);
+    _ui3500GuiDoOnClosedHook = std::make_unique<FunctionHook>(ui3500GuiDoOnClosedAddr.value(), &ui3500Gui_do_on_closed_hook);
     if (!_ui3500GuiDoOnClosedHook->create())
         return "Can't create _ui3500GuiDoOnClosedHook.";
 
