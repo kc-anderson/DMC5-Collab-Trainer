@@ -739,7 +739,7 @@ std::optional<std::string> PlayerTracker::on_initialize() {
 	if (!plManagerRemovePlAddr)
 		return "Unable to find PlayerTracker.plManagerRemovePlAddr pattern.";
 
-	auto fsmPosControllerUpdateSpeedAddr = m_patterns_cache->find_addr(base, "30 5F C3 40 55 53 56 57");
+	auto fsmPosControllerUpdateSpeedAddr = find_method_addr("app.fsm2.player.PositionControllerAction", "updatePosition", "40 55 53 56 57 41 54 41 57 48 8D AC 24 F8 FD FF") /* TU8: by name, fallback +67CB00 */;
 	//DevilMayCry5.app_fsm2_player_PositionControllerAction__updatePosition311792 (-0x3)
 	if (!fsmPosControllerUpdateSpeedAddr)
 		return "Unable to find PlayerTracker.fsmPosControllerUpdateSpeedAddr pattern.";
@@ -861,7 +861,7 @@ std::optional<std::string> PlayerTracker::on_initialize() {
 	if (!m_pl_remove_hook->create())
 		return "Faild to install PlayerTracker.m_pl_remove_hook;";
 
-	m_fsm2_pl_pos_cntr_update_speed_hook = std::make_unique<FunctionHook>(fsmPosControllerUpdateSpeedAddr.value() + 0x3, &fsm2_pl_pos_cntrl_action_update_speed_hook);
+	m_fsm2_pl_pos_cntr_update_speed_hook = std::make_unique<FunctionHook>(fsmPosControllerUpdateSpeedAddr.value(), &fsm2_pl_pos_cntrl_action_update_speed_hook);
 	if (!m_fsm2_pl_pos_cntr_update_speed_hook->create())
 		return "Faild to install PlayerTracker.m_fsm2_pl_pos_cntr_update_speed_hook;";
 
