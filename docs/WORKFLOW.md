@@ -30,7 +30,13 @@
    name and `cat` them into place.
 5. Verify with `sha1sum` on both sides. Only then tell Kris to build.
 
-Last synced rev: **`6b2411c`** (2026-12-14).
+Last synced rev: **`c618f02`** (2026-12-14).
+
+## CI
+`.github/workflows/build.yml` compiles and links the dll on GitHub's Windows runner for every push to `main` that
+touches code (docs/tools-only pushes are skipped). It's a real build, unlike the container syntax check. Check it with
+`gh run list -R kc-anderson/DMC5-Collab-Trainer` before asking Kris to build. The dll is uploaded as an artifact
+(`sssiyan-<sha>`). First green run: `c618f02`.
 
 ## Building (Kris runs it)
 `build_tu8.bat` (double-click): vswhere → VS instance with MSVC x64 + `VC.Llvm.Clang` → VsDevCmd →
