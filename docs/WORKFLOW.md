@@ -30,7 +30,7 @@
    name and `cat` them into place.
 5. Verify with `sha1sum` on both sides. Only then tell Kris to build.
 
-Last synced rev: **`bb8ac36`** (2026-12-14).
+Last synced rev: **`7059128`** (2026-12-14). Sync now uses `git apply` of `git diff --binary` (handles new files).
 
 ## CI
 `.github/workflows/build.yml` compiles and links the dll on GitHub's Windows runner for every push to `main` that

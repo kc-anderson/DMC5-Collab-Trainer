@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-14 (session 1, evening)._ Update this file at the end of every working session.
+_Last updated: 2026-12-14 (session 1, late)._ Update this file at the end of every working session.
 
 ## Where things stand
 - The trainer **builds** (VS 2022 Build Tools + ClangCL, `build_tu8.bat`) and **loads** on TU8 with REFramework
@@ -18,16 +18,17 @@ _Last updated: 2026-12-14 (session 1, evening)._ Update this file at the end of 
 5. DX11 is not supported together with current REFramework (trainer's D3D11 hook refuses to stack on REF's vtable
    hook, so no crash but no UI). Kris runs DX12.
 
-## Remaining work (as of end of session 1)
-Can do without test feedback:
-- Port AssetSwapper (FileEditor): TU8 restructured `setupCostumeList`.
-- Find out what replaced the Cerberus thunder-wave instruction (EnemyFixes sub-fix); maybe TU8 fixed it in the game.
-- Second look at moderate-confidence sites: DoppelWeaponSwitcher `fixparameter` (`0x3287DE`).
-- Harden input plumbing: don't let WndProc hook re-creation unhook REFramework; stop cursor-message cross-talk.
-- Release cleanup: put the diagnostics logging (ControllerHook every 3000 calls, DInput buffer, key-downs, UI
-  heartbeat) behind a `TU8Debug.ini` `Verbose=1`. Bump the version string. Package for Fluffy Mod Manager with a short
-  readme (menu key F8 if DEL is swallowed; DX12 required).
-Needs testers: everything gameplay-side (below), co-op coexistence with `coop_trainer.dll`.
+## Remaining work
+Done at the end of session 1 (build `7059128`, version `v1.23ca-TU8.1`, CI green; **not yet tested in game**):
+- Input plumbing: one WndProc hook per window (no more unhooking REFramework on resets); trainer cursor requests
+  marked internal (`l_param=1`).
+- Diagnostics behind `Verbose=1`; SDK type dump moved to debug level (log goes from ~4 MB to small).
+- DoppelWeaponSwitcher `fixparameter` moved to the correct function (WeaponYamatoPL.createShell, r15). The first
+  pick was wrong.
+- EnemyFixes Cerberus thunder-wave fix ported (comiss/cmovbe codegen).
+- AssetSwapper ported (all 6 hooks resolve on TU8).
+Next: Kris/friend test reports. Specifically verify AssetSwapper (costume swap list in the costume select screen),
+Cerberus fight with Enemy Fixes on, doppel JCE/weapon switching.
 
 ## Test priorities once input works
 Vergil air trick (`VergilAirTrick`, `VergilAirTrickNoSS`), Doppelganger weapon switching (`DoppelWeaponSwitcher`;
@@ -35,8 +36,7 @@ check the log for `[DoppelWeaponSwitcher] check: ... MATCH`), enemy spawner / sw
 start, then everything else.
 
 ## Feature status
-- **Known broken / disabled:** AssetSwapper (TU8 restructured `setupCostumeList`; not ported).
-  EnemyFixes: the Cerberus thunder-wave sub-fix is skipped (the instruction no longer exists on TU8); the rest of EnemyFixes loads.
+- **Known broken / disabled:** none at load time as of `7059128` (AssetSwapper and the Cerberus sub-fix ported, untested).
 - **Changed behaviour:** InfDT now holds `app.Player.devilTriggerGauge` at max from `on_frame` (TU8 removed the
   hooked `minss`). Functionally the same, but it's implemented differently.
 - **Loads, untested in game:** everything else. Patterns are verified against the TU6→TU8 function map, but
