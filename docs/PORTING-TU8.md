@@ -94,7 +94,9 @@ Full mapping evidence: `tools/data/statics_mapped.json`.
   The function was matched through the six xrefs to the Yamato parameter type slot (TU6 `0x7DF03E0` ↔ TU8 `0x7D19560`, same
   order and same code shape). TU8 keeps the result in **r15** instead of r14, and the detour was changed to match.
   The first session-1 pick (`0x3287DE`, StartJudgementCutEnd.update) had the same instruction pair in the wrong function. Two patterns contained stray tab characters (now stripped).
-- **EnemyFixes**: `cerberusThunderWave` optional (instruction gone on TU8).
+- **EnemyFixes**: `cerberusThunderWave` hooked again. TU6 hooked `maxss xmm0,[rdi+24]` in `Em5700.generateThunderWave`.
+  TU8 computes the same max as `movss xmm0,[rdi+24]; comiss xmm1,xmm0; ... cmovbe` (height in xmm1), so the hook is at
+  `+0xFEE04B` (8 bytes) and the cheat path sets both xmm0 and xmm1 to `Character.groundPos.y` (`+0x3E4`, offset unchanged).
 - **SpardaWorkshop** enemy placer `0x1B9B852-3`; DanteSDTRework addr8; DanteSDTRegen; NoScreenShake; VergilAirTrick speedAcc.
 - **AssetSwapper / FileEditor**: not ported (TU8 restructured `setupCostumeList`); soft-fails.
 

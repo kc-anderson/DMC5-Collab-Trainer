@@ -583,10 +583,16 @@ private:
             change:
             movss [rdi+0x24], xmm0
             movss [rdi+0x28], xmm0
+            // TU8: the game now computes max(xmm1, limit) with comiss + cmovbe after this hook, so make both
+            // operands the ground height (Character.groundPos.y, +0x3E4) and replay the comiss.
+            movss xmm1, xmm0
+            comiss xmm1, xmm0
             jmp qword ptr [EnemyFixes::cerberusThunderWaveRet]
 
             originalcode:
-            maxss xmm0, [rdi+0x24]
+            // TU8 (Em5700.generateThunderWave +0x24B): movss xmm0,[rdi+24]; comiss xmm1,xmm0  (TU6: maxss xmm0,[rdi+24])
+            movss xmm0, dword ptr [rdi+0x24]
+            comiss xmm1, xmm0
             jmp qword ptr [EnemyFixes::cerberusThunderWaveRet]
         }
     }
@@ -1185,9 +1191,10 @@ public:
             return "Unanable to find EnemyFixes.cerberusAddr pattern.";
         }
 
-        // TU8 port: the instruction this hooked (maxss xmm0,[rdi+24]) was compiled into a comiss/cmovbe sequence on
-        // TU8, so this one sub-fix (Cerberus thunder wave height) is skipped instead of disabling all of EnemyFixes.
-        auto cerberusThunderWaveAddr = m_patterns_cache->find_addr(base, "F3 0F 5F 47 24"); //DevilMayCry5.exe+1121E1B
+        // TU8 port: TU6 hooked 'maxss xmm0,[rdi+24]' in Em5700.generateThunderWave (TU6 +1121E1B). TU8 compiles the max
+        // as 'movss xmm0,[rdi+24]; comiss xmm1,xmm0; ... cmovbe' with the height in xmm1, so the hook moved to that
+        // movss/comiss pair (8 bytes) and the detour was rewritten for it. Still optional: skipped if not found.
+        auto cerberusThunderWaveAddr = m_patterns_cache->find_addr(base, "F3 0F 10 47 24 0F 2F C8 48 8D 85 98 00 00 00"); //TU8: DevilMayCry5.exe+FEE04B
         if (!cerberusThunderWaveAddr)
         {
             spdlog::warn("[EnemyFixes] cerberusThunderWave hook not available on this game version; skipping that sub-fix");
@@ -1324,7 +1331,7 @@ public:
             return "Failed to initialize EnemyFixes.cerberus";
         }
 
-        if (cerberusThunderWaveAddr && !install_hook_absolute(cerberusThunderWaveAddr.value(), m_cerberus_thunderwave_hook, &cerberus_thunderwave_detour, &cerberusThunderWaveRet, 0x5))
+        if (cerberusThunderWaveAddr && !install_hook_absolute(cerberusThunderWaveAddr.value(), m_cerberus_thunderwave_hook, &cerberus_thunderwave_detour, &cerberusThunderWaveRet, 0x8))
         {
             spdlog::error("[{}] failed to initialize", get_name());
             return "Failed to initialize EnemyFixes.cerberusThunderWave";
