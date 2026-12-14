@@ -342,24 +342,54 @@ public:
 
 	static inline std::unique_ptr<InitPatternsManager> m_patterns_cache = nullptr;
 
-	// TU8 port: resolve a managed method's native function by name through the TDB instead of a byte
-	// pattern. method may be a plain name or a full prototype, e.g. "setDevilTrigger(app.player.PlayerBase.DevilTrigger, System.Boolean)".
-	static std::optional<uintptr_t> find_method_addr(std::string_view type_name, std::string_view method) {
-		auto def = sdk::find_method_definition(type_name, method);
-		if (def == nullptr) {
-			spdlog::error("[TU8] method {}::{} not found in TDB", type_name, method);
-			return std::nullopt;
-		}
-		auto fn = (uintptr_t)def->get_function();
-		if (fn == 0) {
-			spdlog::error("[TU8] method {}::{} has no native function", type_name, method);
-			return std::nullopt;
-		}
-		spdlog::info("[TU8] {}::{} -> DevilMayCry5.exe+{:X}", type_name, method, fn - g_framework->get_module().as<uintptr_t>());
-		return fn;
+	// TU8 port: managed methods whose old byte patterns no longer hit the right function on TU8.
+	// on_initialize runs on the trainer's own thread, possibly before the game's VM is up, so the TDB/VM
+	// (sdk::find_method_definition) must NOT be used here: it invokes managed code (get_FullName) and crashed
+	// in the VM's stack scan. Instead: fixed RVAs taken from the TU8 il2cpp dump, used only when the exe's PE
+	// timestamp is the TU8 build they came from; otherwise the fallback byte pattern.
+	static constexpr uint32_t TU8_EXE_TIMESTAMP = 0x6A8B9C06;
+
+	static bool is_known_tu8_exe() {
+		static const bool known = [] {
+			auto base = (uintptr_t)GetModuleHandle(nullptr);
+			auto dos = (IMAGE_DOS_HEADER*)base;
+			auto nt = (IMAGE_NT_HEADERS64*)(base + dos->e_lfanew);
+			const bool ok = nt->FileHeader.TimeDateStamp == TU8_EXE_TIMESTAMP;
+			spdlog::info("[TU8] exe timestamp {:X} ({})", nt->FileHeader.TimeDateStamp, ok ? "known TU8 build" : "unknown build, using patterns only");
+			return ok;
+		}();
+		return known;
 	}
 
-	// Same, but falls back to a TU8 byte pattern if the TDB lookup fails (e.g. generic instance names).
+	static std::optional<uintptr_t> find_method_addr(std::string_view type_name, std::string_view method) {
+		struct Entry { std::string_view type, method; uint32_t rva; };
+		static constexpr Entry table[] = {
+			{ "System.Collections.Generic.List`1<app.EnemyManager.EnemyPrefabManager.EnemyPrefabInfo>", "Add", 0x2051030 },
+			{ "app.ui3500GUI", "doOnClosed", 0x1269440 },
+			{ "app.PlayerVergilPL", "updateCommandType", 0x46DD00 },
+			{ "app.fsm2.player.pl0800.StartJudgementCutEnd", "update", 0x328720 },
+			{ "app.EnemyManager", "requestAddObject", 0x18C4630 },
+			{ "app.PlayerCameraController", "RequestBossCamera", 0xC0F7F0 },
+			{ "app.player.pl0300.PlayerVergil", "checkDevilTriggerCancel", 0xA0ED70 },
+			{ "app.player.pl0300.PlayerVergil", "updateLockOnTargetOnEnemy", 0xA00AC0 },
+			{ "app.fsm2.player.PositionControllerAction", "updatePosition", 0x67CB00 },
+			{ "app.PlayerVergilPL", "checkAirTrick", 0x5CBED0 },
+			{ "app.fsm2.player.pl0800.TrickAction", "getRange", 0x1C1FBB0 },
+		};
+		if (!is_known_tu8_exe()) {
+			return std::nullopt;
+		}
+		for (const auto& e : table) {
+			if (e.type == type_name && e.method == method) {
+				spdlog::info("[TU8] {}::{} -> DevilMayCry5.exe+{:X}", type_name, method, e.rva);
+				return (uintptr_t)GetModuleHandle(nullptr) + e.rva;
+			}
+		}
+		spdlog::error("[TU8] method {}::{} not in the TU8 table", type_name, method);
+		return std::nullopt;
+	}
+
+	// Same, but falls back to a TU8 byte pattern on an unknown exe build.
 	static std::optional<uintptr_t> find_method_addr(std::string_view type_name, std::string_view method, const std::string& fallback_pattern) {
 		if (auto fn = find_method_addr(type_name, method)) {
 			return fn;

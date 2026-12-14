@@ -471,6 +471,22 @@ void DoppelWeaponSwitcher::init_check_box_info() {
   m_hot_key_name   = m_prefix_hot_key_name + std::string(get_name());
 }
 
+void DoppelWeaponSwitcher::on_sdk_init() {
+  auto vt_of = [](const char* type_name) -> uintptr_t {
+      auto t = sdk::find_type_definition(type_name);
+      if (t == nullptr) {
+          spdlog::error("[DoppelWeaponSwitcher] type {} not found", type_name);
+          return 0;
+      }
+      auto vt = (uintptr_t)t->managed_vt;
+      spdlog::info("[DoppelWeaponSwitcher] {} managed_vt = {:x}", type_name, vt);
+      return vt;
+  };
+  s_yamato_vt    = vt_of("app.WeaponYamatoPL");
+  s_beowulf_vt   = vt_of("app.WeaponBeowulf");
+  s_forceedge_vt = vt_of("app.WeaponForceEdge");
+}
+
 std::optional<std::string> DoppelWeaponSwitcher::on_initialize() {
   init_check_box_info();
 
@@ -491,27 +507,10 @@ std::optional<std::string> DoppelWeaponSwitcher::on_initialize() {
   // TU8 port: these were hard-coded TU6 .data slots holding each Vergil weapon class' object info
   // (the pointer stored in a managed object's first qword). 1.24 kept the TU6 values on TU7, which is
   // why doppel weapon switching broke there. Take the managed vtable from the TDB by type name instead.
-  {
-      auto vt_of = [](const char* type_name) -> uintptr_t {
-          auto t = sdk::find_type_definition(type_name);
-          if (t == nullptr) {
-              spdlog::error("[DoppelWeaponSwitcher] type {} not found", type_name);
-              return 0;
-          }
-          auto vt = (uintptr_t)t->managed_vt;
-          spdlog::info("[DoppelWeaponSwitcher] {} managed_vt = {:x}", type_name, vt);
-          return vt;
-      };
-      s_yamato_vt    = vt_of("app.WeaponYamatoPL");
-      s_beowulf_vt   = vt_of("app.WeaponBeowulf");
-      s_forceedge_vt = vt_of("app.WeaponForceEdge");
-      if (!s_yamato_vt || !s_beowulf_vt || !s_forceedge_vt) {
-          return "DoppelWeaponSwitcher: could not resolve Vergil weapon types from the TDB.";
-      }
-      DoppelWeaponSwitcher::yamatotype    = (uintptr_t)&s_yamato_vt;
-      DoppelWeaponSwitcher::beowulftype   = (uintptr_t)&s_beowulf_vt;
-      DoppelWeaponSwitcher::forceedgetype = (uintptr_t)&s_forceedge_vt;
-  }
+  // The values are filled in on_sdk_init (game thread, VM ready); TDB lookups are unsafe here.
+  DoppelWeaponSwitcher::yamatotype    = (uintptr_t)&s_yamato_vt;
+  DoppelWeaponSwitcher::beowulftype   = (uintptr_t)&s_beowulf_vt;
+  DoppelWeaponSwitcher::forceedgetype = (uintptr_t)&s_forceedge_vt;
 
   DoppelWeaponSwitcher::weaponresetparameter = staticbase+0x7D17F78; // TU8 (TU6 0x7DEEDF8)
   /// <summary>
