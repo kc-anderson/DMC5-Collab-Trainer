@@ -30,8 +30,15 @@ public:
         return m_original_proc;
     }
 
+    // TU8 port: l_param = 1 marks the message as a mod's own ("internal") cursor request, the same convention
+    // REFramework uses. With l_param = 0, REFramework (which uses the same WM_APP+1 message) took the trainer's request
+    // for the *game's* cursor state and later restored the wrong state.
     inline void window_toggle_cursor(bool toggle) {
-      ::PostMessage(m_wnd, RE_TOGGLE_CURSOR, toggle, 0);
+      ::PostMessage(m_wnd, RE_TOGGLE_CURSOR, toggle, 1);
+    }
+
+    auto get_window() const {
+        return m_wnd;
     }
 
     WindowsMessageHook& operator=(const WindowsMessageHook& other) = delete;

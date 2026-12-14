@@ -327,7 +327,8 @@ bool ModFramework::on_message(HWND& wnd, UINT& message, WPARAM& w_param, LPARAM&
     } break;
 
     case RE_TOGGLE_CURSOR: {
-        if (!m_is_internal_message) {
+        // l_param != 0: a mod's own request (ours or REFramework's), not the game's cursor state
+        if (!m_is_internal_message && l_param == 0) {
             m_main_game_cursor_state_buffer = w_param;
 
             if (m_draw_ui && !w_param)
@@ -1117,12 +1118,17 @@ bool ModFramework::initialize() {
     }
     else { return false; }
 
-    // Explicitly call destructor first
-    m_windows_message_hook.reset();
-    m_windows_message_hook = std::make_unique<WindowsMessageHook>(m_wnd);
-    m_windows_message_hook->on_message = [this](auto& wnd, auto& msg, auto& wParam, auto& lParam) {
-        return on_message(wnd, msg, wParam, lParam);
-    };
+    // TU8 port: initialize() runs again after every swapchain reset. Re-creating the window hook each time used to
+    // unhook whatever hooked the window after us (REFramework then had to re-hook, and its menu could stop getting
+    // input). Keep the existing hook unless the window itself changed.
+    if (m_windows_message_hook == nullptr || m_windows_message_hook->get_window() != m_wnd) {
+        // Explicitly call destructor first
+        m_windows_message_hook.reset();
+        m_windows_message_hook = std::make_unique<WindowsMessageHook>(m_wnd);
+        m_windows_message_hook->on_message = [this](auto& wnd, auto& msg, auto& wParam, auto& lParam) {
+            return on_message(wnd, msg, wParam, lParam);
+        };
+    }
 
     // just do this instead of rehooking because there's no point.
     if (m_first_frame) {
