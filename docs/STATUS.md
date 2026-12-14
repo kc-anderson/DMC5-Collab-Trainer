@@ -8,16 +8,15 @@ _Last updated: 2026-12-14 (session 1, evening)._ Update this file at the end of 
 - No gameplay feature has been verified in game yet. Input is still being fixed (see open issues).
 
 ## Open issues (in priority order)
-1. **Controller: resolved on the current build.** Mode 0 (original 1.23ca behaviour) on build `6b2411c`: pad works.
-   The pad-dead runs were all on early builds (before the boot-race/SDK fixes). The bisect table is kept in git
-   history (`d1ae698`). `ControllerHookMode` stays as a switch.
-2. **DEL still does nothing (polling build `6b2411c`).** Facts from the log: keyboard polling works (W/A/S/D, digits,
-   Esc...). Esc fires the "Close Menu Key" bind, so the KeyBinder path works. Keyboard and mouse still reach the game,
-   and the game's own DInput buffer now has keys (the SetCooperativeLevel re-set succeeded on the right window). But
-   **no 0xD3 (DIK_DELETE) was ever produced**. Insert/End came out as 0x52/0x4F (numpad codes), i.e.
-   `MapVirtualKey(MAPVK_VK_TO_VSC_EX)` dropped the E0 prefix. Fix (next build): explicit VK→DIK table for all extended
-   keys, plus a `[TU8] poll: VK 0x.. down -> DIK 0x..` log. If VK 0x2E never appears when DEL is pressed, Windows
-   never reports DEL as down to the process (check the keyboard/Fn layer).
+1. **Controller: inconclusive run on `c618f02`.** The pad didn't work, but the log has no pad device at all (the HID
+   slot `idx 0x10` never appeared, only the empty slots 0x17/0x2f), and REFramework logged a device-arrival event
+   (`Event 8000`) 8 s before the game closed. The pad was most likely not connected or awake when the game started.
+   On `6b2411c` with the same mode 0 the pad worked. Asked Kris to confirm that the pad was on before launch.
+2. **DEL: Windows never reports VK_DELETE as down to the game process.** In run `c618f02` the polling logged Esc
+   (fired Close Menu Key) and Down (→ DIK 0xD0, the table works), but no VK 0x2E. Run `6b2411c` didn't either. So the
+   key is swallowed before the process sees it (a remapper / low-level keyboard hook / Fn layer), or it wasn't pressed.
+   No-rebuild test in place: `Collab Trainer\Configs\Keys.ini` with `KB: Menu Key=F8` (format: `KB: <bind name>=<key
+   names, ", "-separated>`, names from `KeyBinder::SToDIK`). Asked Kris to try F8, and DEL in Notepad.
 3. Co-op Trainer 1.3.19 coexistence untested.
 4. CI: `.github/workflows/build.yml` (from upstream) failed on every push (deprecated upload-artifact v2). Fixed to
    checkout/upload-artifact v4, Release, main only, artifact = sssiyan.dll. Deps are vendored, so `.gitmodules` is gone.
