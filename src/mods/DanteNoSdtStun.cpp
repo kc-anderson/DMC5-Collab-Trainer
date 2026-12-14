@@ -35,7 +35,7 @@ std::optional<std::string> DanteNoSdtStun::on_initialize()
 	m_author_string = "V.P.Zadov";
 	m_description_string = "Remove Recovery animation on SDT Exit.";
 
-	auto sdtCancellableAddr = m_patterns_cache->find_addr(base, "77 FE FF 0F B6 C8 48 8B 43 50"); //DevilMayCry5.exe+1973ABE (-0x3)
+	auto sdtCancellableAddr = m_patterns_cache->find_addr(base, "CF FE FF 0F B6 C8 48 8B 43 50"); //DevilMayCry5.exe+1973ABE (-0x3) // TU8: DevilMayCry5.exe+19D0E9B
 	if (!sdtCancellableAddr)
 	{
 		return "Unanable to find DanteNoSdtStun.sdtCancellableAddr pattern.";

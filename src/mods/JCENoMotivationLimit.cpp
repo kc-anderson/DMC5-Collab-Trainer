@@ -101,7 +101,7 @@ std::optional<std::string> JCENoMotivationLimit::on_initialize()
 	m_author_string = "akasha51";
 	m_description_string = "Allow JCE at any concentration level.";
 
-	auto humanConcetrationAddr = m_patterns_cache->find_addr(base, "83 BA 58 1B 00 00 02 0F 85 F9 00 00 00 48 85 D2 74 7A F3 0F 10 8A 20 1B 00 00 F3 0F 10 05 0E A5 24 06 0F 5A C9 0F 5A C0");//"DevilMayCry5.exe"+1C0A520
+	auto humanConcetrationAddr = m_patterns_cache->find_addr(base, "83 BA 58 1B 00 00 02 0F 85 F9 00 00 00 48 85 D2 74 7A F3 0F 10 8A 20 1B 00 00 F3 0F 10 05 EE 48 17 06 0F 5A C9 0F 5A C0");//"DevilMayCry5.exe"+1C0A520 // TU8: DevilMayCry5.exe+1C092F0
 	if (!humanConcetrationAddr)
 	{
 		return "Unable to find JCENoMotivationLimit.humanConcetrationAddr pattern.";

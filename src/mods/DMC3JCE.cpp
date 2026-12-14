@@ -250,7 +250,7 @@ std::optional<std::string> DMC3JCE::on_initialize()
 		return "Unable to find DMC3JCE.canExeJceAddr pattern.";
 	}
 
-	auto canExeJceAddr1 = m_patterns_cache->find_addr(base, "0F 96 C0 84 C0 0F 84 CF 00 00 00 48 8B CB 48 85 D2 0F 84 9D 00 00 00 E8 D8");//DevilMayCry5.exe+1C0A54C
+	auto canExeJceAddr1 = m_patterns_cache->find_addr(base, "0F 96 C0 84 C0 0F 84 CF 00 00 00 48 8B CB 48 85 D2 0F 84 9D 00 00 00 E8 48");//DevilMayCry5.exe+1C0A54C // TU8: DevilMayCry5.exe+1C0931C
 	if (!canExeJceAddr1)
 	{
 		return "Unable to find DMC3JCE.canExeJceAddr1 pattern.";

@@ -218,7 +218,7 @@ std::optional<std::string> DanteSDTRework::on_initialize() {
     }
     DanteSDTRework::jmp_jae2 = addr2.value() + 43; // DevilMayCry5.exe+19703D7 copyright update
     
-    auto addr3 = m_patterns_cache->find_addr(base, "D9 F3 0F 10 8F 14 1A 00 00");
+    auto addr3 = m_patterns_cache->find_addr(base, "FF F3 0F 10 8F 14 1A 00 00"); // TU8: DevilMayCry5.exe+19BDC84
     if (!addr3) {
         return "Unable to find DanteSDTRework pattern3.";
     }

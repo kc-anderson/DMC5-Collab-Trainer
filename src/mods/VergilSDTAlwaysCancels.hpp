@@ -64,7 +64,7 @@ public:
 
 		set_up_hotkey();
 
-		auto shortSdtTransAddr = m_patterns_cache->find_addr(base, "E6 FE FF 0F B6 C8 48 8B 43 50"); //DevilMayCry5.exe+52BF79 (-0x3)
+		auto shortSdtTransAddr = m_patterns_cache->find_addr(base, "99 FE FF 0F B6 C8 48 8B 43 50 48 83 78 18 00 75 36 85"); //DevilMayCry5.exe+52BF79 (-0x3) // TU8: DevilMayCry5.exe+5AA586
 		if (!shortSdtTransAddr)
 		{
 			return "Unable to find VergilSDTAlwaysCancels.shortSdtTransAddr pattern.";

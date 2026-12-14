@@ -149,19 +149,19 @@ std::optional<std::string> VergilTrickTrailsEfx::on_initialize()
 
 	set_up_hotkey();
 
-	auto endAirTrickAddr = m_patterns_cache->find_addr(base, "E8 47 3B 50 FF");//DevilMayCry5.exe+1DDF054
+	auto endAirTrickAddr = m_patterns_cache->find_addr(base, "E8 B7 D3 56 FF");//DevilMayCry5.exe+1DDF054 // TU8: DevilMayCry5.exe+1C20744
 	if (!endAirTrickAddr)
 	{
 		return "Unable to find VergilTrickTrailsEfx.endAirTrickAddr pattern.";
 	}
 
-	auto actionEndSetDrawSeflAddr = m_patterns_cache->find_addr(base, "E8 75 BD 68 00");//DevilMayCry5.exe+C56E26
+	auto actionEndSetDrawSeflAddr = m_patterns_cache->find_addr(base, "E8 ? ? ? ? 48 8B 43 50 48 39 68 18 0F 85 ? ? ? ? 48 8B 56 28 48 8B CB 48 85 D2 74 9F 48 8B");//DevilMayCry5.exe+C56E26 // TU8: DevilMayCry5.exe+CEB696
 	if (!actionEndSetDrawSeflAddr)
 	{
 		return "Unable to find VergilTrickTrailsEfx.actionEndSetDrawSeflAddr pattern.";
 	}
 
-	auto trickDodgeEnableDrawSelfAddr = m_patterns_cache->find_addr(base, "E8 A2 39 30 FF");//DevilMayCry5.exe+1FDF1F9
+	auto trickDodgeEnableDrawSelfAddr = m_patterns_cache->find_addr(base, "E8 C2 34 1C FF");//DevilMayCry5.exe+1FDF1F9 // TU8: DevilMayCry5.exe+1FCA639
 	if (!trickDodgeEnableDrawSelfAddr)
 	{
 		return "Unable to find VergilTrickTrailsEfx.trickDodgeEnableDrawSelfAddr pattern.";

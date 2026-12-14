@@ -1115,7 +1115,7 @@ public:
             return "Unanable to find EnemyFixes.shadowKillAddr pattern.";
         }
 
-        auto nightmireStartingAddr = m_patterns_cache->find_addr(base, "48 8B D7 F3 0F 11 45 97 F3 0F 11"); //DevilMayCry5.exe+20DEFFD
+        auto nightmireStartingAddr = m_patterns_cache->find_addr(base, "48 8B D7 F3 0F 11 45 97 F3 0F 11 4D 9B F3 0F 11 55 9F E8 ? ? ? ? 48 8B 77 50"); //DevilMayCry5.exe+20DEFFD // TU8: DevilMayCry5.exe+37D72D
         if (!nightmireStartingAddr) {
             return "Unanable to find EnemyFixes.nightmareStartingMeteorPosAddr pattern.";
         }
@@ -1203,7 +1203,7 @@ public:
         //    return "Unanable to find EnemyFixes.shadowWarpAddr pattern.";
         //}
 
-        auto shadowFsmToCenterAddr = m_patterns_cache->find_addr(base, "4A F1 FE 48 8B 43 50 48 83 78 18 00"); // DevilMayCry5.exe+21B0114 (-0x3)
+        auto shadowFsmToCenterAddr = m_patterns_cache->find_addr(base, "60 0A FF 48 8B 43 50 48 83 78 18 00"); // DevilMayCry5.exe+21B0114 (-0x3) // TU8: DevilMayCry5.exe+20776C1
         if (!shadowFsmToCenterAddr)
         {
             return "Unanable to find EnemyFixes.shadowFsmToCenterAddr pattern.";

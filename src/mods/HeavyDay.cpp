@@ -722,10 +722,10 @@ std::optional<std::string> HeavyDay::on_initialize() {
   auto rgenable_addr = m_patterns_cache->find_addr(base, "41 80 B8 CA 0E 00 00 00 74 58");
   auto rgmod_addr = m_patterns_cache->find_addr(base, "4D F3 0F 10 4A 28");
   auto combatmode_addr = m_patterns_cache->find_addr(base, "41 88 86 93 00 00 00");
-  auto dantefix_addr = m_patterns_cache->find_addr(base, "41 8D 50 38 E8 23 F4 76 01");
+  auto dantefix_addr = m_patterns_cache->find_addr(base, "41 8D 50 38 E8 B3 2F 23 01"); // TU8: DevilMayCry5.exe+1296704
 
   auto styleenable1_addr = m_patterns_cache->find_addr(base, "83 F8 39 0F 84 95 08 00 00");
-  auto styleenable2_addr = m_patterns_cache->find_addr(base, "0F 87 4C 0D 00 00");
+  auto styleenable2_addr = m_patterns_cache->find_addr(base, "0F 87 ? ? ? ? A9 00 00 00 10 0F 87 ?"); // TU8: DevilMayCry5.exe+EC1A7C
   auto styleenableend_addr = m_patterns_cache->find_addr(base,"23 00 00 44 0F 28 4C 24 70");
   
   if (!enemystep_addr) {

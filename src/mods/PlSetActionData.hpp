@@ -220,7 +220,7 @@ public:
 
 		_mod = this;
 
-		auto plSetActionAddr = m_patterns_cache->find_addr(base, "CC CC CC CC 48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 41 56 48 83 EC 60 80 BC");//DevilMayCry5.app_Player__setAction171195 (-0x4)
+		auto plSetActionAddr = m_patterns_cache->find_addr(base, "C3 CC CC CC 48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 41 56 48 83 EC 60 80 BC");//DevilMayCry5.app_Player__setAction171195 (-0x4) // TU8: DevilMayCry5.exe+16A16CC
 		if (!plSetActionAddr)
 		{
 			return "Unable to find PlSetActionData.plSetActionAddr pattern.";
