@@ -476,6 +476,10 @@ std::optional<std::string> Mods::on_initialize(const bool& load_configs) {
         load_mods();
     }
 
+    // TU8 port: on_sdk_init (game-thread coroutine) may only run once every on_initialize is done and the
+    // SDK pointers are set up; before this it raced the render-thread init and saw a null type DB.
+    m_all_initialized.store(true);
+
     if (Mod::m_patterns_cache->is_changed())
         Mod::m_patterns_cache->save();
     Mod::m_patterns_cache->free();

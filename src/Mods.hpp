@@ -1,6 +1,7 @@
 #pragma once
 #include "Mod.hpp"
 #include <filesystem>
+#include <atomic>
 #include "fw-imgui/ui.hpp"
 #include "InitPatternsManager.hpp"
 #include "events/Events.hpp"
@@ -46,13 +47,24 @@ private:
 
     std::unique_ptr<Coroutines::Coroutine<void(Mods::*)(), Mods*>> m_init_sdk_coroutine = std::make_unique<Coroutines::Coroutine<void(Mods::*)(), Mods*>>(&Mods::init_sdk, true, true);
 
+    std::atomic<bool> m_all_initialized{ false };
+    std::atomic<bool> m_sdk_init_started{ false };
+
     void init_sdk()
     {
+        if (!m_all_initialized.load()) {
+            return;
+        }
         // TU8 port: with current REFramework the trainer initializes earlier in the boot, and this
         // coroutine's first tick can run before the game's managers exist (InputSystem then called
         // get_object_method on a null app.PadInput and crashed). Keep retrying until the pad input exists.
         auto pad_manager = reframework::get_globals()->get("app.PadManager");
         if (pad_manager == nullptr || *(uintptr_t*)((uintptr_t)pad_manager + 0x60) == 0) {
+            return;
+        }
+        // the hooked game function can run on several job threads at once: only one may do the init
+        bool expected = false;
+        if (!m_sdk_init_started.compare_exchange_strong(expected, true)) {
             return;
         }
         spdlog::info("[TU8] game managers ready, running on_sdk_init");
