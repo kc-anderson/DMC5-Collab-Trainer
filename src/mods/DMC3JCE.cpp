@@ -262,7 +262,7 @@ std::optional<std::string> DMC3JCE::on_initialize()
 		return "Unable to find DMC3JCE.subHumanJceAddr pattern.";
 	}
 
-	auto jcePrefab2Addr = m_patterns_cache->find_addr(base, "48 39 78 18 0F 85 C8 18 00 00");//DevilMayCry5.exe+1C0739D
+	auto jcePrefab2Addr = m_patterns_cache->find_addr(base, "48 39 78 18 0F 85 ? ? ? ? 4D 8B 47 10");//DevilMayCry5.exe+1C0739D // TU8: DevilMayCry5.exe+1C06F46
 	if (!jcePrefab2Addr)
 	{
 		return "Unable to find DMC3JCE.jcePrefab2Addr pattern.";
@@ -280,7 +280,7 @@ std::optional<std::string> DMC3JCE::on_initialize()
 		return "Unable to find DMC3JCE.cancelJceAddr pattern.";
 	}
 
-	auto jceStartUpdateAddr = m_patterns_cache->find_addr(base, "30 5F C3 CC CC CC CC CC 48 89 5C 24 18 48 89 74 24 20 57 48 83 EC 20");
+	auto jceStartUpdateAddr = find_method_addr("app.fsm2.player.pl0800.StartJudgementCutEnd", "update", "48 89 5C 24 18 48 89 74 24 20 57 48 83 EC 20 49 8B F0 48 8B FA 48 8B D9 4D 85 C0 75 0C BA 3C 00 00 00 E8 79") /* TU8: by name, fallback +328720 */;
 	//DevilMayCry5.app_fsm2_player_pl0800_StartJudgementCutEnd__update312745 (-0x8)
 	if (!jceStartUpdateAddr)
 	{
@@ -296,7 +296,7 @@ std::optional<std::string> DMC3JCE::on_initialize()
 		spdlog::error("[{}] failed to initialize JCEController", get_name());
 		return "DMC3JCE; can't init 3JCEController: " + std::string(e.what());
 	}
-	jcePfbJneJmp = jcePrefab2Addr.value() + 0x18D2;
+	jcePfbJneJmp = jcePrefab2Addr.value() + 4 + 6 + *(int32_t*)(jcePrefab2Addr.value() + 6); // TU8: jne target from rel32 (was +0x18D2)
 
 	_mod = this;
 
@@ -332,7 +332,7 @@ std::optional<std::string> DMC3JCE::on_initialize()
 
 	m_jce_cancel_hook = std::make_unique<FunctionHook>(cancelJceAddr.value(), &DMC3JCE::jce_cancel_hook);
 	m_jce_cancel_hook->create();
-	m_update_jce_hook = std::make_unique<FunctionHook>(jceStartUpdateAddr.value() + 0x8, &DMC3JCE::pl0800_start_jce_update);
+	m_update_jce_hook = std::make_unique<FunctionHook>(jceStartUpdateAddr.value(), &DMC3JCE::pl0800_start_jce_update);
 	m_update_jce_hook->create();
 
 	return Mod::on_initialize();
