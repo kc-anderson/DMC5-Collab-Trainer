@@ -441,7 +441,12 @@ std::optional<std::string> Mods::on_initialize(const bool& load_configs) {
         spdlog::info("{:s}::on_initialize()", mod->get_name().data());
 
         FunctionHook::set_current_owner(mod.get());
-        auto e = mod->on_initialize();
+        std::optional<std::string> e{};
+        try {
+            e = mod->on_initialize();
+        } catch (const std::exception& ex) {
+            e = std::string{ "exception during initialization: " } + ex.what();
+        }
         FunctionHook::set_current_owner(nullptr);
 
         if (e != std::nullopt) {
