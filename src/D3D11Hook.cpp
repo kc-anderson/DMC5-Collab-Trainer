@@ -1,3 +1,4 @@
+#include <string>
 #include <spdlog/spdlog.h>
 
 #include "D3D11Hook.hpp"
@@ -47,6 +48,35 @@ bool D3D11Hook::hook() {
 
     auto present_fn = (*(uintptr_t**)swap_chain)[8];
     auto resize_buffers_fn = (*(uintptr_t**)swap_chain)[13];
+
+    // TU8 port: newer REFramework builds hook DXGI by replacing the swap chain vtable entries, so the
+    // "Present" read from a dummy swap chain can be REFramework's own detour. Inline-hooking that breaks
+    // REFramework's re-hooking and ends in "present failed / parameter is incorrect". Refuse instead.
+    auto owner_of = [](uintptr_t addr) -> std::string {
+        HMODULE mod{};
+        char path[MAX_PATH]{};
+        if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)addr, &mod) &&
+            GetModuleFileNameA(mod, path, MAX_PATH)) {
+            std::string s{ path };
+            auto slash = s.find_last_of("\\/");
+            s = slash == std::string::npos ? s : s.substr(slash + 1);
+            for (auto& c : s) c = (char)tolower((unsigned char)c);
+            return s;
+        }
+        return "?";
+    };
+    const auto present_owner = owner_of(present_fn);
+    const auto resize_owner = owner_of(resize_buffers_fn);
+    spdlog::info("[D3D11] Present {:x} ({}), ResizeBuffers {:x} ({})", present_fn, present_owner, resize_buffers_fn, resize_owner);
+    if (present_owner != "dxgi.dll" || resize_owner != "dxgi.dll") {
+        spdlog::error("[D3D11] DXGI is already hooked by another module; not hooking D3D11 (switch the game to DirectX 12 to use the trainer with this REFramework).");
+        device->Release();
+        context->Release();
+        swap_chain->Release();
+        m_hooked = false;
+        return false;
+    }
+
     m_present_hook = std::make_unique<FunctionHook>(present_fn, (uintptr_t)&D3D11Hook::present);
     m_resize_buffers_hook = std::make_unique<FunctionHook>(resize_buffers_fn, (uintptr_t)&D3D11Hook::resize_buffers);
 
