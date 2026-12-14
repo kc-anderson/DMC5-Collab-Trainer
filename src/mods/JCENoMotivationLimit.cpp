@@ -107,7 +107,7 @@ std::optional<std::string> JCENoMotivationLimit::on_initialize()
 		return "Unable to find JCENoMotivationLimit.humanConcetrationAddr pattern.";
 	}
 
-	auto devilConcetrationAddr = g_framework->get_module().as<uintptr_t>() + 0x1C0A5CD;//patterns->find_addr(base, "5F C3 83 BA 58 1B 00 00 02 75 50 45 33 C0 48 8B CB 48 85 D2 74 22");//DevilMayCry5.exe+1C0A5CD
+	auto devilConcetrationAddr = g_framework->get_module().as<uintptr_t>() + 0x1C0939D; // TU8 (TU6 0x1C0A5CD) //patterns->find_addr(base, "5F C3 83 BA 58 1B 00 00 02 75 50 45 33 C0 48 8B CB 48 85 D2 74 22");//DevilMayCry5.exe+1C0A5CD
 	/*if (!devilConcetrationAddr)
 	{
 		return "Unable to find JCENoMotivationLimit.devilConcetrationAddr pattern.";

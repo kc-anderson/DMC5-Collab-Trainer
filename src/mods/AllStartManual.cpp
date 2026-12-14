@@ -130,7 +130,7 @@ std::optional<std::string> AllStartManual::on_initialize() {
   set_up_hotkey();
 
   // auto base = g_framework->get_module().as<HMODULE>(); // note HMODULE
-  constexpr ptrdiff_t addr = 0x2C723DF;
+  constexpr ptrdiff_t addr = 0x2BA9B6F; // TU8 (TU6 0x2C723DF)
   //auto addr = base + 0x2C723DF;
   // auto addr      = patterns->find_addr(base, "66 C7 47 5E 00 00");
   // if (!addr) {

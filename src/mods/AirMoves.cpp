@@ -608,12 +608,12 @@ std::optional<std::string> AirMoves::on_initialize()
 		return "Unable to find AirMoves.blitzAddr pattern.";
 	}
 
-	uintptr_t voidSlashAirAddr = p64Base + 0x1C0A3D5;
-	uintptr_t spStingerAirAddr = p64Base + 0x16E3058;
-	uintptr_t dsStingerAirAddr = p64Base + 0x1CCE4E7;
+	uintptr_t voidSlashAirAddr = p64Base + 0x1C091A5; // TU8 WeaponYamatoPL.doCommandBFS (TU6 0x1C0A3D5)
+	uintptr_t spStingerAirAddr = p64Base + 0x1733138; // TU8 WeaponSpada.doCommandFS (TU6 0x16E3058)
+	uintptr_t dsStingerAirAddr = p64Base + 0x1CDB057; // TU8 WeaponDevilSword.doCommandFS (TU6 0x1CCE4E7)
 	airTrickDodgeCrashJne = airDodgeCrashAddr.value() + 0x7 + 0xBF;
-	uintptr_t spRtAirAddr = p64Base + 0x16E3988;
-	uintptr_t rbRtAirAddr = p64Base + 0x12617F8;
+	uintptr_t spRtAirAddr = p64Base + 0x1733CD8; // TU8 WeaponSpada.doCommandBP (TU6 0x16E3988)
+	uintptr_t rbRtAirAddr = p64Base + 0x12ABF88; // TU8 WeaponRebellion.doCommandBP (TU6 0x12617F8)
 	//uintptr_t jceAirAddr = p64Base + 0x1C0A4E0;
 
 	if (!install_hook_absolute(rapidSlashIsAirAddr.value(), m_rapidslash_air_hook, &rapidslash_aircheck_detour, &rapidSlashIsAirRet, 0x7))
