@@ -48,6 +48,14 @@ private:
 
     void init_sdk()
     {
+        // TU8 port: with current REFramework the trainer initializes earlier in the boot, and this
+        // coroutine's first tick can run before the game's managers exist (InputSystem then called
+        // get_object_method on a null app.PadInput and crashed). Keep retrying until the pad input exists.
+        auto pad_manager = reframework::get_globals()->get("app.PadManager");
+        if (pad_manager == nullptr || *(uintptr_t*)((uintptr_t)pad_manager + 0x60) == 0) {
+            return;
+        }
+        spdlog::info("[TU8] game managers ready, running on_sdk_init");
         for (const auto& i : m_mods)
             if (!i->init_failed())
                 i->on_sdk_init();

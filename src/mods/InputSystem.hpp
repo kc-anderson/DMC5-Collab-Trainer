@@ -147,7 +147,7 @@ private:
 	{
 		HIDManager = reframework::get_globals()->get("app.HIDManager");
 		PadManager = reframework::get_globals()->get("app.PadManager");
-		if (HIDManager != nullptr && PadManager != nullptr)
+		if (HIDManager != nullptr && PadManager != nullptr && *(uintptr_t*)((uintptr_t)PadManager + 0x60) != 0) // TU8 port: null check
 		{
 			_padInput = (REManagedObject*)(*(uintptr_t*)((uintptr_t)PadManager + 0x60));
 			_padButton = (GamePadButton*)((uintptr_t)_padInput + 0x98);
