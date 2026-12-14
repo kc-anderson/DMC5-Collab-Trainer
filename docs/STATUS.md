@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-14 (session 1)._ Update this file at the end of every working session.
+_Last updated: 2026-12-14 (session 1, evening)._ Update this file at the end of every working session.
 
 ## Where things stand
 - The trainer **builds** (VS 2022 Build Tools + ClangCL, `build_tu8.bat`) and **loads** on TU8 with REFramework
@@ -8,27 +8,27 @@ _Last updated: 2026-12-14 (session 1)._ Update this file at the end of every wor
 - No gameplay feature has been verified in game yet. Input is still being fixed (see open issues).
 
 ## Open issues (in priority order)
-1. **Controller stops working when the trainer's ControllerHook is active.**
+1. **Controller stops working when the trainer's ControllerHook processes input.**
    - Bisect so far (via `TU8Debug.ini`, see WORKFLOW.md):
      | ControllerHook | DInputHook | Result |
      |---|---|---|
-     | on | on | pad dead |
+     | on (mode 0) | on | pad dead |
      | off | off | pad works |
      | off | on | pad works, DEL does nothing |
-   - So the ControllerHook (hook on TU8 `DevilMayCry5.exe+0x27F8A30`, TU6 `+0x288CD10`, TU7 `+0x2891060`;
-     same function, byte-identical body) is the cause. Diagnostics showed the detour receives real button data
-     (`idx 0x10`, `ignoring=false`) and writes nothing back unless ignoring. Root cause not found yet.
-   - Build pending test (commit `872ba33`): `ControllerHookMode` switch. `1` = call original only, `2` = feed trainer
-     hotkeys but never modify pad data, `0` = normal. Also logs each trainer hotkey the controller fires
-     (`[KeyBinder] controller fired '...'`). Next run: Mode 1. Pad dead in Mode 1 → the hook itself is the problem
-     (then hook the caller thunk at `+0x27F92A0` instead, or move to a different input source). Pad OK in Mode 1
-     → bisect Mode 2 vs 0, check the KeyBinder log for a hotkey firing that disables input.
-2. **DEL (menu key) does nothing.** The trainer receives keyboard keys only from its DInput `GetDeviceState` hook.
-   The same build logs every buffer size the game reads (`[DInputHook] game reads GetDeviceState size N`) and a
-   10 s heartbeat (`[TU8] frame heartbeat ... last DInput keyboard read ...`). If the game never reads the keyboard
-   through DInput on TU8, a `GetAsyncKeyState` polling fallback feeds the hotkeys (`[TU8] no DInput keyboard reads
-   seen; polling...`). If the heartbeat itself is missing, the trainer's present hook isn't running each frame,
-   which also means no UI.
+     | on, **mode 1** (call original only) | on | pad works, DEL does nothing |
+   - So installing the hook on TU8 `DevilMayCry5.exe+0x27F8A30` (TU6 `+0x288CD10`, TU7 `+0x2891060`; same
+     function, byte-identical body) is fine. What kills the pad is the detour's processing after the original
+     call: `on_gamepad_keys` → `KeyBinder::OnGamePadUpdate` (trainer hotkeys), or zeroing the pad when
+     `m_is_ignoring_input` (diagnostics said that flag was false).
+   - Next run: **mode 2** (hotkeys on, never modify pad data). The log names every hotkey the controller fires
+     (`[KeyBinder] controller fired '...'`). Pad dead in mode 2 → a hotkey's action kills input, and the log names it.
+     Pad alive in mode 2 → the zeroing path runs after all; instrument `ignore_input()` callers.
+2. **DEL (menu key) does nothing.** Facts from the logs: the game reads the keyboard through DInput every frame
+   (size 256, OK; the heartbeat shows the last read <20 ms ago), and the trainer's present hook runs every frame
+   (~60 fps heartbeat). So keys reach `on_direct_input_keys`. Unknown: whether 0xD3 shows up in the buffer, whether
+   the "Menu Key" bind fires, and whether the UI renders when `draw_ui` is true. Build after `872ba33` logs all three
+   (`[TU8] key down DIK 0x..`, `[KeyBinder] keyboard fired '...'` / `pressed while binds are ignored`,
+   `[TU8] Menu Key fired, draw_ui = ...`, `[TU8] UI draw_ui=... lists= vtx= display ...`).
 3. Co-op Trainer 1.3.19 coexistence untested.
 4. DX11 is not supported together with current REFramework (trainer's D3D11 hook refuses to stack on REF's vtable
    hook, so no crash but no UI). Kris runs DX12.

@@ -369,6 +369,16 @@ bool ModFramework::on_message(HWND& wnd, UINT& message, WPARAM& w_param, LPARAM&
 
 // this is unfortunate.
 void ModFramework::on_direct_input_keys(const std::array<uint8_t, 256>& keys) {
+    // TU8 port diagnostics: which DIK codes arrive as newly pressed (DIK_DELETE = 0xD3)
+    {
+        static int s_logged = 0;
+        for (size_t i = 0; i < keys.size() && s_logged < 300; i++) {
+            if ((keys[i] & 0x80) && !(m_last_keys[i] & 0x80)) {
+                ++s_logged;
+                spdlog::info("[TU8] key down DIK {:#04x}", (uint32_t)i);
+            }
+        }
+    }
     KeyBinder::OnKeyboardUpdate(keys);
 
     if (m_kcw_buffers.drawWindow) {
@@ -562,6 +572,22 @@ void ModFramework::on_frame_d3d12() {
 
     ImGui::EndFrame();
     ImGui::Render();
+
+    // TU8 port diagnostics: what ImGui produced when the UI state changes, and every ~10 s while it's open
+    {
+        static bool s_last_draw_ui = false;
+        static uint64_t s_frames_open = 0;
+        s_frames_open = m_draw_ui ? s_frames_open + 1 : 0;
+        if (m_draw_ui != s_last_draw_ui || (m_draw_ui && s_frames_open % 600 == 1)) {
+            s_last_draw_ui = m_draw_ui;
+            const auto* dd = ImGui::GetDrawData();
+            spdlog::info("[TU8] UI draw_ui={} lists={} vtx={} display {}x{} bb_idx={} orig_bb_count={} swap {}x{}",
+                m_draw_ui, dd ? dd->CmdListsCount : -1, dd ? dd->TotalVtxCount : -1,
+                dd ? dd->DisplaySize.x : 0.0f, dd ? dd->DisplaySize.y : 0.0f,
+                m_d3d12_hook->get_swap_chain()->GetCurrentBackBufferIndex(), (uint32_t)m_d3d12.original_buffer_count,
+                m_swap_desc.BufferDesc.Width, m_swap_desc.BufferDesc.Height);
+        }
+    }
 
     //Rendering
     const UINT back_buffer_idx = m_d3d12_hook->get_swap_chain()->GetCurrentBackBufferIndex();
@@ -1114,6 +1140,7 @@ void ModFramework::initialize_key_bindings()
     KeyBinder::AddBind("Menu Key",
         [this]() {
             m_draw_ui = !m_draw_ui;
+            spdlog::info("[TU8] Menu Key fired, draw_ui = {}", m_draw_ui);
         }, OnState_Press, m_default_menu_key);
 
     KeyBinder::AddBind("Close Menu Key",

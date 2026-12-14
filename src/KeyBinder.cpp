@@ -1326,6 +1326,17 @@ void KeyBinder::AddBind(const std::string& name, const OptFunc& func, const OnSt
 
 void KeyBinder::OnKeyboardUpdate(const DIKeyList& kbState)
 {
+	// TU8 port diagnostics
+	if (m_isIgnoring)
+	{
+		static int s_ign = 0;
+		for (size_t i = 0; i < kbState.size() && s_ign < 20; i++) {
+			if ((kbState[i] & 0x80) && !(m_lastKBState[i] & 0x80)) {
+				++s_ign;
+				spdlog::info("[KeyBinder] key {:#04x} pressed while binds are ignored", (uint32_t)i);
+			}
+		}
+	}
 	if (!m_isIgnoring)
 	{
 		for (auto& binding : m_bindingsVec)
@@ -1347,6 +1358,12 @@ void KeyBinder::OnKeyboardUpdate(const DIKeyList& kbState)
 			case OnState_Press:
 			{
 				std::lock_guard _{ m_inputMutex };
+
+				static int s_kb_logged = 0;
+				if (s_kb_logged < 200) {
+					++s_kb_logged;
+					spdlog::info("[KeyBinder] keyboard fired '{}' (modifier ok {})", binding->m_name, modifierCheck);
+				}
 
 				if (modifierCheck && binding->m_pressFunc) (*binding->m_pressFunc)();
 			}
