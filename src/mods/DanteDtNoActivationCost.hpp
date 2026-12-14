@@ -43,14 +43,14 @@ public:
 
 		set_up_hotkey();
 
-		auto activationCostAddr = m_patterns_cache->find_addr(base, "84 C0 0F 84 14 01 00 00 4D"); //DevilMayCry5.exe+19725E8
+		auto activationCostAddr = m_patterns_cache->find_addr(base, "84 C0 0F 84 ? ? ? ? 4D 85 F6 0F 84 ? ? ? ? F3 41 0F 10 46 30 0F 57 FF 48 8B 87"); //DevilMayCry5.exe+19725E8 // TU8: DevilMayCry5.exe+19CF9B8
 		if (!activationCostAddr.has_value())
 		{
 			spdlog::error("[{}] failed to initialize", get_name());
 			return "Failed to initialize DanteDtNoActivationCost.activationCostAddr";
 		}
 
-		jmpJe = activationCostAddr.value() + 0x11C;
+		jmpJe = activationCostAddr.value() + 2 + 6 + *(int32_t*)(activationCostAddr.value() + 4); // TU8: je target from rel32 (was +0x11C)
 
 		if (!install_hook_absolute(activationCostAddr.value(), m_activation_cost_hook, &detour, &ret, 0x8))
 		{

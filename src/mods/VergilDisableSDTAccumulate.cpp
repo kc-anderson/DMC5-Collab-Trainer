@@ -46,11 +46,12 @@ std::optional<std::string> VergilDisableSDTAccumulate::on_initialize() {
     return "Unanable to find VergilDisableSDTAccumulate::init_addr pattern.";
   }
 
-  auto func_addr_temp = m_patterns_cache->find_addr(base, "C3 CC CC CC 48 89 6C 24 18 57 41");
+  // TU8: app.GameModel.isTag - old epilogue+prologue pattern now lands on a different function
+  auto func_addr_temp = m_patterns_cache->find_addr(base, "48 89 6C 24 18 57 41 56 41 57 48 83 EC 30 45 8B F1 45 8B F8"); // TU8 +11975D0
   if (!func_addr_temp) {
     return "Unanable to find VergilDisableSDTAccumulate::func_addr pattern.";
   }
-  VergilDisableSDTAccumulate::func_addr = func_addr_temp.value() + 0x4;
+  VergilDisableSDTAccumulate::func_addr = func_addr_temp.value();
 
   if (!install_hook_absolute(init_addr.value(), m_accumulatefunc_hook, &accumfunc_detour, &jmp_ret, 5)) {
     spdlog::error("[{}] failed to initialize", get_name());

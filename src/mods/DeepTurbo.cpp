@@ -15,9 +15,10 @@ bool disableTurbo{NULL};
 
 static naked void detour1() {
 	__asm {
-        mov [rsi+68h], eax
-        mov [state], eax
-        mov [rsi+6Ch], r13d
+        // TU8: the compiler now stores r13d/r12d here (TU6: eax/r13d)
+        mov [rsi+68h], r13d
+        mov [state], r13d
+        mov [rsi+6Ch], r12d
 		jmp qword ptr [DeepTurbo::jmp_ret1]
 	}
 }
@@ -88,7 +89,7 @@ std::optional<std::string> DeepTurbo::on_initialize() {
   set_up_hotkey();
 
   auto base  = g_framework->get_module().as<HMODULE>(); // note HMODULE
-  auto addr1 = m_patterns_cache->find_addr(base, "89 46 68 44 89 6E 6C");
+  auto addr1 = m_patterns_cache->find_addr(base, "44 89 6E 68 44 89 66"); // TU8: DevilMayCry5.exe+11736DD
   if (!addr1) {
     return "Unable to find DeepTurbo1 pattern.";
   }
@@ -99,7 +100,7 @@ std::optional<std::string> DeepTurbo::on_initialize() {
 
   pauseBase = g_framework->get_module().as<uintptr_t>() + 0x7D7EAB0; // TU8 (TU6 0x7E55910)
 
-  if (!install_hook_absolute(addr1.value(), m_function_hook1, &detour1, &jmp_ret1, 7)) {
+  if (!install_hook_absolute(addr1.value(), m_function_hook1, &detour1, &jmp_ret1, 8) /* TU8: 2x 4-byte movs */) {
     //  return a error string in case something goes wrong
     spdlog::error("[{}] failed to initialize", get_name());
     return "Failed to initialize DeepTurbo1";
