@@ -1185,10 +1185,12 @@ public:
             return "Unanable to find EnemyFixes.cerberusAddr pattern.";
         }
 
+        // TU8 port: the instruction this hooked (maxss xmm0,[rdi+24]) was compiled into a comiss/cmovbe sequence on
+        // TU8, so this one sub-fix (Cerberus thunder wave height) is skipped instead of disabling all of EnemyFixes.
         auto cerberusThunderWaveAddr = m_patterns_cache->find_addr(base, "F3 0F 5F 47 24"); //DevilMayCry5.exe+1121E1B
         if (!cerberusThunderWaveAddr)
         {
-            return "Unanable to find EnemyFixes.cerberusThunderWaveAddr pattern.";
+            spdlog::warn("[EnemyFixes] cerberusThunderWave hook not available on this game version; skipping that sub-fix");
         }
 
         auto cerberusThunderBallAddr = m_patterns_cache->find_addr(base, "44 38 B0 A9 0F 00 00"); //DevilMayCry5.exe+1F39983
@@ -1322,7 +1324,7 @@ public:
             return "Failed to initialize EnemyFixes.cerberus";
         }
 
-        if (!install_hook_absolute(cerberusThunderWaveAddr.value(), m_cerberus_thunderwave_hook, &cerberus_thunderwave_detour, &cerberusThunderWaveRet, 0x5))
+        if (cerberusThunderWaveAddr && !install_hook_absolute(cerberusThunderWaveAddr.value(), m_cerberus_thunderwave_hook, &cerberus_thunderwave_detour, &cerberusThunderWaveRet, 0x5))
         {
             spdlog::error("[{}] failed to initialize", get_name());
             return "Failed to initialize EnemyFixes.cerberusThunderWave";
