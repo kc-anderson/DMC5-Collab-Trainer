@@ -38,8 +38,10 @@ static naked void detour2() { // disables anything turning ignition off by forci
         jmp qword ptr [DanteInfIgnition::jmp_ret2]
 
     code:
-        test rax,rax
-        sete al
+        // TU8: the call's bool result is in edx and the "keep burning" exit is taken when al != 0
+        // (TU6: test rax,rax / sete al). Hook sits on "test edx,edx / setne al".
+        test edx,edx
+        setne al
         jmp qword ptr [DanteInfIgnition::jmp_ret2]
     }
 }
@@ -75,11 +77,11 @@ std::optional<std::string> DanteInfIgnition::on_initialize() {
     return "Failed to initialize DanteInfIgnition";
   }
 
-  auto addr2 = m_patterns_cache->find_addr(base, "48 85 C0 0F 94 C0 84 C0 0F 85 60");
+  auto addr2 = m_patterns_cache->find_addr(base, "85 D2 0F 95 C0 48 85 C9 0F 85 ? ? ? ? 84 C0 0F 85 ? ? ? ? 48 8B 8F 10 03"); // TU8: DevilMayCry5.exe+CB19A6
   if (!addr2) {
     return "Unable to find DanteInfIgnition2 pattern.";
   }
-  if (!install_hook_absolute(addr2.value(), m_function_hook2, &detour2, &jmp_ret2, 6)) {
+  if (!install_hook_absolute(addr2.value(), m_function_hook2, &detour2, &jmp_ret2, 5) /* TU8: test edx,edx + setne al */) {
     //  return a error string in case something goes wrong
     spdlog::error("[{}] failed to initialize", get_name());
     return "Failed to initialize DanteInfIgnition2";
