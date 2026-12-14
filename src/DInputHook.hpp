@@ -1,4 +1,6 @@
 #pragma once
+#include <atomic>
+#include <cstdint>
 #include <memory>
 #include <vector>
 
@@ -34,6 +36,10 @@ public:
 	void set_window(HWND wnd) {
 		m_wnd = wnd;
 	}
+
+	// TU8 port: GetTickCount64() of the last successful 256-byte (keyboard) GetDeviceState, 0 = never.
+	// ModFramework falls back to polling the keyboard itself when the game never reads it through DInput.
+	static inline std::atomic<uint64_t> s_last_keyboard_read_ms{ 0 };
 
 	DInputHook& operator=(const DInputHook& other) = delete;
 	DInputHook& operator=(DInputHook&& other) = delete;

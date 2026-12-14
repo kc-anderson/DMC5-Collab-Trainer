@@ -105,8 +105,25 @@ HRESULT DInputHook::get_device_state_internal(IDirectInputDevice* device, DWORD 
 
     auto res = original_get_device_state(device, size, data);
 
+    // TU8 port diagnostics: log each distinct buffer size the game reads once (256 = keyboard).
+    {
+        static std::atomic<int> logged_sizes{ 0 };
+        static DWORD seen[8]{};
+        bool known = false;
+        const int n = logged_sizes.load();
+        for (int i = 0; i < n && i < 8; ++i) known = known || seen[i] == size;
+        if (!known && n < 8) {
+            seen[n] = size;
+            logged_sizes.store(n + 1);
+            spdlog::info("[DInputHook] game reads GetDeviceState size {} (result {:x})", size, (uint32_t)res);
+        }
+    }
+
     // Check if the input is keyboard
     bool is_input_valid = res == DI_OK && data != nullptr && size == 256;
+    if (is_input_valid) {
+        s_last_keyboard_read_ms.store(GetTickCount64());
+    }
 
     // Feed keys back to the framework
     if (is_input_valid) {
@@ -117,7 +134,7 @@ HRESULT DInputHook::get_device_state_internal(IDirectInputDevice* device, DWORD 
 
     auto menu_keys = g_framework->get_menu_key();
 
-    if (!menu_keys.empty()) {
+    if (is_input_valid && !menu_keys.empty()) { // TU8 port: only index a keyboard-sized buffer
         are_menu_keys_down = true;
         for (auto key : menu_keys) {
             are_menu_keys_down = are_menu_keys_down && (*(std::array<uint8_t, 256>*)data)[key];

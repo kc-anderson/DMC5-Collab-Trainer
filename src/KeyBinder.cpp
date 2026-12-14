@@ -1,4 +1,5 @@
 #include "KeyBinder.hpp"
+#include <spdlog/spdlog.h>
 
 std::shared_ptr<KeyBinder> KeyBinder::m_instance{};
 
@@ -1524,6 +1525,13 @@ void KeyBinder::OnGamePadUpdate(const dmc5::HIDGamePadDevice& controllerState)
 			case OnState_Press:
 			{
 				std::lock_guard _{ m_inputMutex };
+
+				// TU8 port diagnostics: which trainer hotkeys the controller fires
+				static int s_logged = 0;
+				if (s_logged < 200) {
+					++s_logged;
+					spdlog::info("[KeyBinder] controller fired '{}' (buttons {:x})", binding->m_name, controllerState.buttons);
+				}
 
 				if (binding->m_pressFunc) (*binding->m_pressFunc)();
 			}

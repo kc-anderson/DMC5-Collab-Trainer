@@ -417,6 +417,50 @@ void ModFramework::queue_notification(const ImGuiToast& notif) {
     }
 }
 
+// TU8 port: if the game never reads the keyboard through DirectInput (or DInputHook is off), build the
+// DIK key array from GetAsyncKeyState so trainer hotkeys (menu key etc.) still work. Also logs a heartbeat
+// so a log shows whether the trainer's present hook runs at all.
+static void tu8_frame_input_fallback(ModFramework* fw, HWND wnd) {
+    static uint64_t frames = 0;
+    static uint64_t last_heartbeat = 0;
+    static bool fallback_logged = false;
+    ++frames;
+    const uint64_t now = GetTickCount64();
+    if (now - last_heartbeat > 10000) {
+        last_heartbeat = now;
+        const uint64_t kb = DInputHook::s_last_keyboard_read_ms.load();
+        spdlog::info("[TU8] frame heartbeat: {} frames, last DInput keyboard read {}", frames,
+            kb == 0 ? std::string{ "never" } : std::to_string(now - kb) + " ms ago");
+    }
+
+    const uint64_t kb = DInputHook::s_last_keyboard_read_ms.load();
+    if (kb != 0 && now - kb < 1000) {
+        return; // DInput path is alive, it feeds the keys itself
+    }
+    if (wnd == nullptr || GetForegroundWindow() != wnd) {
+        return;
+    }
+
+    std::array<uint8_t, 256> keys{};
+    for (int vk = 0x08; vk < 0xFF; ++vk) {
+        if ((GetAsyncKeyState(vk) & 0x8000) == 0) {
+            continue;
+        }
+        const UINT sc = MapVirtualKeyA((UINT)vk, MAPVK_VK_TO_VSC_EX);
+        if (sc == 0) {
+            continue;
+        }
+        const bool extended = ((sc >> 8) & 0xFF) == 0xE0 || ((sc >> 8) & 0xFF) == 0xE1;
+        const UINT dik = (sc & 0x7F) | (extended ? 0x80 : 0);
+        keys[dik & 0xFF] = 0x80;
+    }
+    if (!fallback_logged) {
+        fallback_logged = true;
+        spdlog::warn("[TU8] no DInput keyboard reads seen; polling the keyboard with GetAsyncKeyState for trainer hotkeys");
+    }
+    fw->on_direct_input_keys(keys);
+}
+
 void ModFramework::on_frame_d3d11() {
     std::scoped_lock _{ m_ui_mutex };
 
@@ -432,6 +476,8 @@ void ModFramework::on_frame_d3d11() {
         m_initialized = true;
         return;
     }
+
+    tu8_frame_input_fallback(this, m_wnd);
 
     consume_input();
 
@@ -490,6 +536,8 @@ void ModFramework::on_frame_d3d12() {
         m_initialized = true;
         return;
     }
+
+    tu8_frame_input_fallback(this, m_wnd);
 
     auto command_queue = m_d3d12_hook->get_command_queue();
 

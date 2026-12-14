@@ -5,6 +5,9 @@
 #include "TU8Debug.hpp"
 
 static ControllerHook* g_controllerHook{ nullptr };
+// TU8 port bisect switch (TU8Debug.ini ControllerHookMode): 0 = normal, 1 = call the game function only
+// (no trainer processing at all), 2 = also feed trainer hotkeys but never modify the game's device data.
+static int g_controllerHookMode{ 0 };
 
 bool ControllerHook::m_hooked{ false };
 bool ControllerHook::m_is_ignoring_input{ false };
@@ -16,6 +19,8 @@ ControllerHook::ControllerHook()
 		return;
 	}
 	if (g_controllerHook == nullptr) {
+		g_controllerHookMode = GetPrivateProfileIntA("Debug", "ControllerHookMode", 0, tu8debug::ini_path());
+		spdlog::info("ControllerHook mode {}", g_controllerHookMode);
 		if (hook()) {
 			spdlog::info("ControllerHook hooked successfully.");
 			g_controllerHook = this;
@@ -53,6 +58,10 @@ void ControllerHook::Sub14288CD10(uintptr_t uknPtr, dmc5::HIDGamePadDevice*& gam
 	const auto Sub14288CD10Fn = g_controllerHook->m_controllerUpdateHook->get_original<decltype(Sub14288CD10)>();
 	Sub14288CD10Fn(uknPtr, gamePadDeviceP, uknArg, uknIndex);
 
+	if (g_controllerHookMode == 1) {
+		return;
+	}
+
 	// TU8 port diagnostics: show what this hook sees (the target address was derived, not matched 1:1)
 	{
 		static uint64_t calls = 0;
@@ -69,7 +78,7 @@ void ControllerHook::Sub14288CD10(uintptr_t uknPtr, dmc5::HIDGamePadDevice*& gam
 	if (gamePadDeviceP) {
 		g_framework->on_gamepad_keys(*gamePadDeviceP);
 
-		if(m_is_ignoring_input)
+		if(m_is_ignoring_input && g_controllerHookMode != 2)
 		{
 			gamePadDeviceP->buttons = 0;
 			gamePadDeviceP->buttonsDown = 0;
