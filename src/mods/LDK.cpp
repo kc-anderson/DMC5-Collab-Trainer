@@ -526,7 +526,7 @@ std::optional<std::string> LDK::on_initialize() {
 
   auto base = g_framework->get_module().as<HMODULE>(); // note HMODULE
   uintptr_t staticbase = g_framework->get_module().as<uintptr_t>();
-  LDK::containernum_addr = staticbase + 0x07E836F8;
+  LDK::containernum_addr = staticbase + 0x07DACC58; // TU8 (TU6 0x07E836F8)
 
 
   auto enemynumber_addr = m_patterns_cache->find_addr(base, "8B 40 70 89 87 50 07 00 00");
@@ -588,8 +588,8 @@ std::optional<std::string> LDK::on_initialize() {
   LDK::cavforcevalid_jmp_ret2 = cavforcevalid_addr.value()+0x6;
   LDK::cavforcevalid_jmp_je = cavforcevalid_addr.value()+0x8;
 
-  LDK::missionmanager = staticbase+0x7E836F8;
-  LDK::enemygentype = staticbase+0x58E15A0;
+  LDK::missionmanager = staticbase+0x7DACC58; // TU8 (TU6 0x7E836F8)
+  LDK::enemygentype = 0; // TU8 port: unused (TU6 0x58E15A0); 1.24 also dropped it
  
   LDK::hitvfxskip_jmp              = hitvfxskip_addr.value() - 0xB;
   LDK::nopfunction1_jmp_ret2       = nopfunction_addr1.value() + 0x83;

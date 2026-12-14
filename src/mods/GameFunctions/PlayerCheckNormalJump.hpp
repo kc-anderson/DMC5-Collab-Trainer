@@ -12,7 +12,7 @@ namespace GameFunctions
 	public:
 		PlayerCheckNormalJump(uintptr_t player) : pl(player)
 		{
-			fAddr += 0x4C11A0;
+			fAddr += 0x53B7F0; // TU8 app.Player.checkNormalJump (TU6 0x4C11A0)
 			func = (f_pl_check_normal_jump)fAddr;
 		}
 

@@ -32,7 +32,7 @@ ControllerHook::~ControllerHook()
 bool ControllerHook::hook()
 {
 	const uintptr_t base = reinterpret_cast<uintptr_t>(GetModuleHandle(0));
-	const uintptr_t sub14288CD10Fn = base + 0x288CD10;
+	const uintptr_t sub14288CD10Fn = base + 0x27F8A30; // TU8 (TU6 0x288CD10, constant -0x942E0 shift of the surrounding HID code)
 
 	m_controllerUpdateHook = std::make_unique<FunctionHook>(sub14288CD10Fn, &Sub14288CD10);
 

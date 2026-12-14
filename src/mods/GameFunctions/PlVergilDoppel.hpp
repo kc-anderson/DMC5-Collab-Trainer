@@ -15,7 +15,7 @@ namespace GameFunctions
 		GenerateDoppel(uintptr_t plVergil)
 		{
 			pl = plVergil;
-			fAddr += 0x54CCC0;
+			fAddr += 0x5C61F0; // TU8 app.PlayerVergilPL.generateDoppelGanger (TU6 0x54CCC0)
 			gen_doppel = (f_gen_doppel)fAddr;
 		}
 
@@ -43,7 +43,7 @@ namespace GameFunctions
 		SetDoppelMode(uintptr_t plVergil)
 		{
 			pl = plVergil;
-			fAddr += 0x534500;
+			fAddr += 0x5B2940; // TU8 app.PlayerVergilPL.setDoppelMode (TU6 0x534500)
 			gen_doppel = (f_gen_doppel)fAddr;
 		}
 

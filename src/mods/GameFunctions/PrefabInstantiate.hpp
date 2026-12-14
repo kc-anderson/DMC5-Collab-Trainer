@@ -15,7 +15,7 @@ namespace GameFunctions
 		Vec3 pos;
 		PrefabInstantiate()
 		{
-			fAddr += 0x252100;
+			fAddr += 0x2482F0; // TU8 via.Prefab.instantiate (TU6 0x252100)
 			prefab_instantiate = (prefabInstantiate)fAddr;
 		}
 		PrefabInstantiate(uintptr_t prefab, Vec3 pos) : PrefabInstantiate()
@@ -66,7 +66,7 @@ namespace GameFunctions
 		Vec3 scale;
 		PrefabInstantiateScale()
 		{
-			fAddr += 0xA6E740;
+			fAddr += 0x972850; // TU8 via.Prefab.instantiate (TU6 0xA6E740)
 			prefab_instantiate_scale = (prefabInstantiateScale)fAddr;
 		}
 

@@ -19,7 +19,7 @@ namespace GameFunctions
 	public:
 		Transform_SetPosition()
 		{
-			fAddr += 0x258BC0;
+			fAddr += 0x24EC40; // TU8 via.Transform.set_Position wrapper (TU6 0x258BC0)
 			set_pos = (f_set_pos)fAddr;
 		}
 
@@ -87,15 +87,15 @@ namespace GameFunctions
 	private:
 		typedef void(__cdecl* f_set_pos)(void* rcx, void* corrector, Vec3 newPos);
 		f_set_pos set_pos;
-		uintptr_t setPosAddr = 0x11D3FD0;
+		uintptr_t setPosAddr = 0x121B420; // TU8 app.PositionErrorCorrector.setPosition (TU6 0x11D3FD0)
 		
 		typedef void(__cdecl* f_stop_internal)(void* rcx, void* corrector);
 		f_stop_internal def_stop_internal;
-		uintptr_t stopInternalAddr = 0x11D3CA0;
+		uintptr_t stopInternalAddr = 0x121A820; // TU8 PositionErrorCorrector.stopInternal (TU6 0x11D3CA0)
 
 		typedef void(__cdecl* f_restatrt)(void* rcx, void* corrector);
 		f_restatrt def_restart;
-		uintptr_t restartAddr = 0x11CF640;
+		uintptr_t restartAddr = 0x12189A0; // TU8 PositionErrorCorrector.restart (TU6 0x11CF640)
 
 		void* corrector = nullptr;
 
@@ -196,7 +196,7 @@ namespace GameFunctions
 		typedef void(__cdecl* f_set_pos)(void* rcx, void* player, Vec3 pos);
 		f_set_pos set_safe_pos;
 
-		const ptrdiff_t setSafePosOffs = 0x162DE10;
+		const ptrdiff_t setSafePosOffs = 0x16828B0; // TU8 app.Player.set_safePosition (TU6 0x162DE10)
 
 		void invoke() override { }
 

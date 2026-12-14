@@ -18,7 +18,7 @@ namespace GameFunctions
 	public:
 		RequestPlCameraShake()
 		{
-			fAddr += 0xCBE390;
+			fAddr += 0xBD41D0; // TU8 app.PlayerCameraController.RequestCameraShake (TU6 0xCBE390)
 			func = (f_request_camera_shake)fAddr;
 		}
 

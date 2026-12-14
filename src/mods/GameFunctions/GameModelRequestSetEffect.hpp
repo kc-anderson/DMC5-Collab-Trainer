@@ -27,7 +27,7 @@ namespace GameFunctions
 		public:
 			EffectID()
 			{
-				auto id = g_framework->get_module().as<uintptr_t>() + 0x7E60C88;
+				auto id = g_framework->get_module().as<uintptr_t>() + 0x7DAA240; // TU8 (TU6 0x7E60C88)
 				memcpy(mng, (const void*)(*(uintptr_t*)id), 0x10);
 			}
 
@@ -47,7 +47,7 @@ namespace GameFunctions
 
 	private:
 		uintptr_t model;
-		uintptr_t killEfxAddr = 0x12F5CE0;
+		uintptr_t killEfxAddr = 0x11A01A0; // TU8 app.GameModel.killEffect (TU6 0x12F5CE0)
 
 		typedef volatile void* (__cdecl* f_request_set_effect)(uintptr_t threadVM, uintptr_t gameModel, EffectID* effectID, Vec3 pos, Quaternion rot);
 		typedef void(__cdecl* f_kill_effect)(uintptr_t threadVM, uintptr_t gameModel, EffectID* effectID);
@@ -66,7 +66,7 @@ namespace GameFunctions
 			if (staticEffectID == nullptr)
 				throw std::runtime_error("staticEffectID can't be NULL");
 			killEfxAddr += fAddr;
-			fAddr += 0x12F3E00;
+			fAddr += 0x119E1B0; // TU8 app.GameModel.requestEffect (TU6 0x12F3E00)
 			request_set_effect = (f_request_set_effect)fAddr;
 			kill_effect = (f_kill_effect)killEfxAddr;
 		}

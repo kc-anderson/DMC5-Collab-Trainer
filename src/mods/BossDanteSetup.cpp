@@ -312,7 +312,7 @@ std::optional<std::string> BossDanteSetup::on_initialize()
 	else
 		return "Unable to find BossDanteSetup.setWorkRateCall (app.WorkRateSystem.setWorkRate).";
 	sdtRegenJmp = sdtRegenAddr.value() + 0xD;
-	setGuardReactionEmDante = m_patterns_cache->find_addr(base, "40 53 56 57 48 83 EC 70 48 8B D9").value_or((uintptr_t)base + 0x19C97C0);
+	setGuardReactionEmDante = m_patterns_cache->find_addr(base, "40 53 56 57 48 83 EC 70 48 8B D9").value_or((uintptr_t)base + 0x18AEE10); // TU8 fallback
 
 	if (!install_hook_absolute(dtAddr.value(), m_dtregen_hook, &dtregen_detour, &dtRegenRet, 0xA))
 	{

@@ -150,7 +150,7 @@ namespace EndLvlHooks
                 return "Unanable to find exitBpMissionAddr pattern.";
             }
 
-            auto exitSecretMissionAddr = g_framework->get_module().as<uintptr_t>() + 0x249FD20; //Bad AOB shit
+            auto exitSecretMissionAddr = g_framework->get_module().as<uintptr_t>() + 0x233B6F0; // TU8 app.MissionSettingManager.exitSecretMission (TU6 0x249FD20) //Bad AOB shit
 
             auto requestResultAddr = m_patterns_cache->find_addr(base, "FF FF CC CC 48 89 5C 24 18 48 89 6C 24 20 56 41 56 41 57 48 83 EC 50 45");// DevilMayCry5.exe+88E940 (-0x4) // TU8: DevilMayCry5.exe+8E4BDC
             if (!exitBpMissionAddr)

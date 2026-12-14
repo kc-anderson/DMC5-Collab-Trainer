@@ -29,6 +29,10 @@ uintptr_t DoppelWeaponSwitcher::soundchargelevel2_jmp_ret{NULL};
 uintptr_t DoppelWeaponSwitcher::yamatotype{NULL};
 uintptr_t DoppelWeaponSwitcher::beowulftype{NULL};
 uintptr_t DoppelWeaponSwitcher::forceedgetype{NULL};
+// TU8 port: storage for the managed vtables the *type pointers above point to
+static uintptr_t s_yamato_vt{ 0 };
+static uintptr_t s_beowulf_vt{ 0 };
+static uintptr_t s_forceedge_vt{ 0 };
 uintptr_t DoppelWeaponSwitcher::weaponresetparameter{NULL};
 
 uint32_t DoppelWeaponSwitcher::doppelweaponid{0};
@@ -484,13 +488,32 @@ std::optional<std::string> DoppelWeaponSwitcher::on_initialize() {
   
   set_up_hotkey();
 
-  DoppelWeaponSwitcher::yamatotype = staticbase+0x59DF358;
+  // TU8 port: these were hard-coded TU6 .data slots holding each Vergil weapon class' object info
+  // (the pointer stored in a managed object's first qword). 1.24 kept the TU6 values on TU7, which is
+  // why doppel weapon switching broke there. Take the managed vtable from the TDB by type name instead.
+  {
+      auto vt_of = [](const char* type_name) -> uintptr_t {
+          auto t = sdk::find_type_definition(type_name);
+          if (t == nullptr) {
+              spdlog::error("[DoppelWeaponSwitcher] type {} not found", type_name);
+              return 0;
+          }
+          auto vt = (uintptr_t)t->managed_vt;
+          spdlog::info("[DoppelWeaponSwitcher] {} managed_vt = {:x}", type_name, vt);
+          return vt;
+      };
+      s_yamato_vt    = vt_of("app.WeaponYamatoPL");
+      s_beowulf_vt   = vt_of("app.WeaponBeowulf");
+      s_forceedge_vt = vt_of("app.WeaponForceEdge");
+      if (!s_yamato_vt || !s_beowulf_vt || !s_forceedge_vt) {
+          return "DoppelWeaponSwitcher: could not resolve Vergil weapon types from the TDB.";
+      }
+      DoppelWeaponSwitcher::yamatotype    = (uintptr_t)&s_yamato_vt;
+      DoppelWeaponSwitcher::beowulftype   = (uintptr_t)&s_beowulf_vt;
+      DoppelWeaponSwitcher::forceedgetype = (uintptr_t)&s_forceedge_vt;
+  }
 
-  DoppelWeaponSwitcher::beowulftype = staticbase+0x56A7F78;
- 
-  DoppelWeaponSwitcher::forceedgetype = staticbase+0x5B2C058;
-
-  DoppelWeaponSwitcher::weaponresetparameter = staticbase+0x7DEEDF8;
+  DoppelWeaponSwitcher::weaponresetparameter = staticbase+0x7D17F78; // TU8 (TU6 0x7DEEDF8)
   /// <summary>
   /// Main function
   /// </summary>
@@ -678,7 +701,37 @@ std::optional<std::string> DoppelWeaponSwitcher::on_initialize() {
 // during save
 // void DoppelWeaponSwitcher::on_config_save(utility::Config &cfg) {}
 // do something every frame
-// void DoppelWeaponSwitcher::on_frame() {}
+// TU8 port: one-shot check that the resolved weapon vtables match Vergil's real weapon objects.
+static int read_equipped_weapon_info(uintptr_t vergil, uintptr_t* out) {
+    __try {
+        uintptr_t models = *(uintptr_t*)(vergil + 0x1980);
+        if (models == 0) return 0;
+        uintptr_t weapon = *(uintptr_t*)(models + 0x10);
+        if (weapon == 0) return 0;
+        *out = *(uintptr_t*)weapon;
+        return 1;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return -1;
+    }
+}
+
+void DoppelWeaponSwitcher::on_frame() {
+    static bool logged = false;
+    if (logged || PlayerTracker::vergilentity == 0) {
+        return;
+    }
+    uintptr_t info = 0;
+    const int r = read_equipped_weapon_info(PlayerTracker::vergilentity, &info);
+    if (r == 0) {
+        return;
+    }
+    logged = true;
+    if (r > 0) {
+        spdlog::info("[DoppelWeaponSwitcher] check: equipped weapon object info {:x}; yamato {:x} beowulf {:x} forceedge {:x} -> {}",
+            info, s_yamato_vt, s_beowulf_vt, s_forceedge_vt,
+            (info == s_yamato_vt || info == s_beowulf_vt || info == s_forceedge_vt) ? "MATCH" : "NO MATCH (weapon switching will misbehave)");
+    }
+}
 // will show up in debug window, dump ImGui widgets you want here
 void DoppelWeaponSwitcher::on_draw_debug_ui() {
 ImGui::Text("Weapon id: %X",DoppelWeaponSwitcher::doppelweaponid);

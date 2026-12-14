@@ -634,7 +634,7 @@ std::optional<std::string> PlayerTracker::on_initialize() {
 
 	auto base = g_framework->get_module().as<HMODULE>(); // note HMODULE
 	uintptr_t staticbase = g_framework->get_module().as<uintptr_t>();
-	PlayerTracker::playermanager = staticbase + 0x7E571A0;
+	PlayerTracker::playermanager = staticbase + 0x7D80390; // TU8 (TU6 0x7E571A0)
 
 	//player tracker
 	auto player_addr = m_patterns_cache->find_addr(base, "4C 8B C9 41 83 F8 FF 74");

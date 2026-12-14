@@ -659,7 +659,7 @@ private:
 				_stabStr = std::make_unique<gf::SysString>(L"Stab");
 				_airRaidStr = std::make_unique<gf::SysString>(L"Concentrate");
 
-				_plCamCntrlSetPlAddr = g_framework->get_module().as<uintptr_t>() + 0xCD1920;
+				_plCamCntrlSetPlAddr = g_framework->get_module().as<uintptr_t>() + 0xBDEAC0; // TU8 app.PlayerCameraController.set_player (TU6 0xCD1920)
 
 				_isStaticInitRequested = false;
 			}

@@ -30,7 +30,7 @@ namespace GameFunctions
 		PlayerSetDT(uintptr_t player)
 		{ 
 			pl = player;
-			fAddr += 0x16A3040; //0x532B30;
+			fAddr += 0x16EBAB0; // TU8 app.Player.setDevilTrigger (TU6 0x16A3040)
 			setDT = (f_set_devil_trigger)fAddr;
 		}
 
@@ -50,7 +50,7 @@ namespace GameFunctions
 		PlVergilSetDT(uintptr_t player)
 		{
 			pl = player;
-			fAddr += 0x532B30;
+			fAddr += 0x5B12C0; // TU8 app.PlayerVergilPL.setDevilTrigger (TU6 0x532B30)
 			setDT = (f_set_devil_trigger)fAddr;
 		}
 	};

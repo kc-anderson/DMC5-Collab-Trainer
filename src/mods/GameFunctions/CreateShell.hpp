@@ -15,7 +15,7 @@ namespace GameFunctions
 				static inline f_set_Capacity set_capacity{};
 				static inline const int listOffs = 0x60;
 				static inline std::mutex mt{};
-				static inline uintptr_t fAddr = 0x1A0DC10;
+				static inline uintptr_t fAddr = 0x1C678B0; // TU8 List<app.Shell>.set_Capacity (TU6 0x1A0DC10)
 				//CreateShell *baseRef;
 
 				bool invoke() override
@@ -37,7 +37,7 @@ namespace GameFunctions
 					set_capacity = (f_set_Capacity)(g_framework->get_module().as<uintptr_t>() + fAddr);
 					if (threadContext != 0)
 					{
-						uintptr_t shellMng = *(uintptr_t*)(g_framework->get_module().as<uintptr_t>() + 0x7E60450);
+						uintptr_t shellMng = *(uintptr_t*)(g_framework->get_module().as<uintptr_t>() + 0x7D88F78 /* TU8, TU6 0x7E60450 */);
 						if (shellMng != 0)
 						{
 							uintptr_t lst = *(uintptr_t*)(shellMng + 0x60);
@@ -57,7 +57,7 @@ namespace GameFunctions
 				static int get_capacity()
 				{
 					int capacity = -1;
-					uintptr_t shellMng = *(uintptr_t*)(g_framework->get_module().as<uintptr_t>() + 0x7E60450);
+					uintptr_t shellMng = *(uintptr_t*)(g_framework->get_module().as<uintptr_t>() + 0x7D88F78 /* TU8, TU6 0x7E60450 */);
 					if (shellMng != 0)
 					{
 						uintptr_t lst = *(uintptr_t*)(shellMng + listOffs);
@@ -118,7 +118,7 @@ namespace GameFunctions
 
 		CreateShell(bool ignoreThreadContext = false, uintptr_t threadContext = 0)
 		{
-			fAddr +=  0x1B0A400;
+			fAddr +=  0x1A23EC0; // TU8 app.ShellManager.createShell (TU6 0x1B0A400)
 			create_shell = (f_CreateShell)fAddr;
 			delay = nullptr;
 			threadContext = get_thread_context();
@@ -153,7 +153,7 @@ namespace GameFunctions
 
 		int get_id() const {return id; }
 
-		bool is_shell_mng_valid() const { return *(uintptr_t*)(g_framework->get_module().as<uintptr_t>() + 0x7E60450) != 0; }
+		bool is_shell_mng_valid() const { return *(uintptr_t*)(g_framework->get_module().as<uintptr_t>() + 0x7D88F78 /* TU8, TU6 0x7E60450 */) != 0; }
 
 		/// <summary></summary>
 		/// <returns>Return app.Shell object</returns>
@@ -162,7 +162,7 @@ namespace GameFunctions
 			volatile void* res = 0;
 			if (pfb != 0 && fAddr != NULL)
 			{
-				uintptr_t shellMng = *(uintptr_t*)(g_framework->get_module().as<uintptr_t>() + 0x7E60450);
+				uintptr_t shellMng = *(uintptr_t*)(g_framework->get_module().as<uintptr_t>() + 0x7D88F78 /* TU8, TU6 0x7E60450 */);
 				if(shellMng == 0)
 					return 0;
 				if(!isIgnoringThreadContext)
@@ -219,7 +219,7 @@ namespace GameFunctions
 
 		int get_list_shell_count() const
 		{
-			uintptr_t shellMng = *(uintptr_t*)(g_framework->get_module().as<uintptr_t>() + 0x7E60450);
+			uintptr_t shellMng = *(uintptr_t*)(g_framework->get_module().as<uintptr_t>() + 0x7D88F78 /* TU8, TU6 0x7E60450 */);
 			if (shellMng == 0 || IsBadReadPtr((void*)shellMng, 8))
 				return -1;
 			uintptr_t lst = *(uintptr_t*)(shellMng + 0x60);

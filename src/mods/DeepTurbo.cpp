@@ -97,7 +97,7 @@ std::optional<std::string> DeepTurbo::on_initialize() {
     return "Unable to find DeepTurbo2 pattern.";
   }
 
-  pauseBase = g_framework->get_module().as<uintptr_t>() + 0x7E55910;
+  pauseBase = g_framework->get_module().as<uintptr_t>() + 0x7D7EAB0; // TU8 (TU6 0x7E55910)
 
   if (!install_hook_absolute(addr1.value(), m_function_hook1, &detour1, &jmp_ret1, 7)) {
     //  return a error string in case something goes wrong

@@ -45,7 +45,7 @@ namespace GameFunctions
 		GameModelSetAction(uintptr_t gameModel)
 		{
 			this->gameModel = gameModel;
-			fAddr += 0x12EC360;
+			fAddr += 0x1193F30; // TU8 app.GameModel.setAction (TU6 0x12EC360)
 			set_action = (f_set_action)fAddr;
 		}
 
@@ -78,7 +78,7 @@ namespace GameFunctions
 		PlVergilSetAction(uintptr_t playerVergil)
 		{
 			pl = playerVergil;
-			fAddr += 0x5456A0;
+			fAddr += 0x5BD9E0; // TU8 app.PlayerVergilPL.setAction (TU6 0x5456A0)
 			vergil_set_action = (f_vergil_set_action)fAddr;
 		}
 
