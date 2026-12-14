@@ -541,7 +541,7 @@ std::optional<std::string> DoppelWeaponSwitcher::on_initialize() {
       return "Failed to initialize resetweapon";
   }
 
-  auto fixparameter_addr = m_patterns_cache->find_addr(base, "48 8B 4B 50 4C 8B F0 48 83 79 18 00 0F 85 5E 1B	");
+  auto fixparameter_addr = m_patterns_cache->find_addr(base, "48 8B 4B 50 4C 8B F0 48 83 79 18 00 0F 85 ? ? ? ? 48 85 C0 74 16 48 8B 08 48 8B 15 ? ? ? ? 48 8B 09 E8 ? ? ? ? 84 C0 75 03 45 33 F6 8B 4F 68 85"); // TU8: DevilMayCry5.exe+3287DE (located by the same parameter-type check after the +0x308 vcall)
   if (!fixparameter_addr) {
       return "Unable to find fixparameter pattern.";
   }
@@ -654,7 +654,7 @@ std::optional<std::string> DoppelWeaponSwitcher::on_initialize() {
       return "Failed to initialize doppelbeowulfcharge";
   }
 
-  auto soundchargestart_addr = m_patterns_cache->find_addr(base, "48 8B 88 80 19 00 00 48 85 C9 74 DB	");
+  auto soundchargestart_addr = m_patterns_cache->find_addr(base, "48 8B 88 80 19 00 00 48 85 C9 74 DB"); // TU8: unchanged (+952678), stray tab removed
   if (!soundchargestart_addr) {
       return "Unable to find soundchargestart pattern.";
   }
