@@ -36,7 +36,7 @@ std::optional<std::string> VergilSDTNoConcentrationLose::on_initialize()
 
   set_up_hotkey();
 
-	auto initAddr1 = m_patterns_cache->find_addr(base, "2B FF FF FF F3 0F 10 90 8C 00 00 00");// DevilMayCry5.exe+572C5D
+	auto initAddr1 = m_patterns_cache->find_addr(base, "2A FF FF FF F3 0F 10 90 8C 00 00 00");// DevilMayCry5.exe+572C5D // TU8: DevilMayCry5.exe+46008A
 	if (!initAddr1) {
 		return "Unanable to find VergilSDTNoConcentrationLose pattern.";
 	}

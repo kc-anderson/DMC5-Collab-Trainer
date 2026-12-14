@@ -83,7 +83,7 @@ std::optional<std::string> BypassBPCav::on_initialize() {
 
   set_up_hotkey();
 
-  auto cavrfix1_addr = m_patterns_cache->find_addr(base, "1F 61 00 0F B6 D0 48 8B 43 50 48 8B 48 18");
+  auto cavrfix1_addr = m_patterns_cache->find_addr(base, "43 7C 00 0F B6 D0 48 8B 43 50 48 8B 48 18"); // TU8: DevilMayCry5.exe+1156F68
 
   if (!cavrfix1_addr) {
     return "Unable to find cavrfix1 pattern.";
@@ -95,7 +95,7 @@ std::optional<std::string> BypassBPCav::on_initialize() {
   }
   
   
-  auto cavrfix2_addr = m_patterns_cache->find_addr(base, "96 60 00 0F B6 D0 48 8B 43 50 48 8B 48 18");
+  auto cavrfix2_addr = m_patterns_cache->find_addr(base, "DB 7B 00 0F B6 D0 48 8B 43 50 48 8B 48 18 48 85 C9 74 04 32 C0 EB 05 85 D2 0F 95 C0 48 85 C9 0F 85 ? ? ? ? 84 C0 74 5A C7"); // TU8: DevilMayCry5.exe+115D83F
 
   if (!cavrfix2_addr) {
     return "Unable to find cavrfix2 pattern.";
@@ -105,7 +105,7 @@ std::optional<std::string> BypassBPCav::on_initialize() {
     spdlog::error("[{}] failed to initialize", get_name());
     return "Failed to initialize cavrfix2";
   }
-  auto cavrfix3_addr = m_patterns_cache->find_addr(base, "97 60 00 0F B6 D0 48 8B 43 50 48 8B 48 18");
+  auto cavrfix3_addr = m_patterns_cache->find_addr(base, "DB 7B 00 0F B6 D0 48 8B 43 50 48 8B 48 18 48 85 C9 74 04 32 C0 EB 05 85 D2 0F 95 C0 48 85 C9 0F 85 ? ? ? ? 84 C0 75 75 48"); // TU8: DevilMayCry5.exe+115D7CA
 
   if (!cavrfix3_addr) {
       return "Unable to find cavrfix3 pattern.";

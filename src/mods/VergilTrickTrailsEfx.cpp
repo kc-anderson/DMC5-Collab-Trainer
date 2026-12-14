@@ -155,7 +155,7 @@ std::optional<std::string> VergilTrickTrailsEfx::on_initialize()
 		return "Unable to find VergilTrickTrailsEfx.endAirTrickAddr pattern.";
 	}
 
-	auto actionEndSetDrawSeflAddr = m_patterns_cache->find_addr(base, "E8 75 BD 68 00");//DevilMayCry5.exe+C56E26
+	auto actionEndSetDrawSeflAddr = m_patterns_cache->find_addr(base, "E8 ? ? ? ? 48 8B 43 50 48 39 68 18 0F 85 ? ? ? ? 48 8B 56 28 48 8B CB 48 85 D2 74 9F 48 8B");//DevilMayCry5.exe+C56E26 // TU8: DevilMayCry5.exe+CEB696
 	if (!actionEndSetDrawSeflAddr)
 	{
 		return "Unable to find VergilTrickTrailsEfx.actionEndSetDrawSeflAddr pattern.";

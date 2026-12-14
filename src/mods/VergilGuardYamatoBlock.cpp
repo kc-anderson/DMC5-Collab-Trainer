@@ -37,7 +37,7 @@ std::optional<std::string> VergilGuardYamatoBlock::on_initialize()
 	m_author_string = "V.P.Zadov";
 	m_description_string = "Change block to the gunshot block.";
 
-	auto setActionAddr = m_patterns_cache->find_addr(base, "F3 0F 11 44 24 20 E8 F4 F3"); //DevilMayCry5.exe+5762A1
+	auto setActionAddr = m_patterns_cache->find_addr(base, "F3 0F 11 44 24 20 E8 ? ? ? ? 48 8B B4 24 B0 00"); //DevilMayCry5.exe+5762A1 // TU8: DevilMayCry5.exe+460D31
 	if (!setActionAddr)
 	{
 		return "Unanable to find VergilGuardYamatoBlock.setActionAddr pattern.";

@@ -508,7 +508,7 @@ std::optional<std::string> DoppelWeaponSwitcher::on_initialize() {
   /// Crash Prevention
   /// </summary>
   /// <returns></returns>
-  auto resetweapon_addr = m_patterns_cache->find_addr(base, "48 8B 03 48 8B 15 69 CF A5 07");
+  auto resetweapon_addr = m_patterns_cache->find_addr(base, "48 8B 03 48 8B 15 ? ? ? ? 48 8B 08 E8 ? ? ? ? 84 C0 74 3C"); // TU8: DevilMayCry5.exe+3EB485
   if (!resetweapon_addr) {
       return "Unable to find resetweapon pattern.";
   }
@@ -544,7 +544,7 @@ std::optional<std::string> DoppelWeaponSwitcher::on_initialize() {
   /// Ensures the doppelganger only just judgement cuts when using a non-yamato weapon
   /// </summary>
   /// <returns></returns>
-  auto jjdcaltcheck_addr = m_patterns_cache->find_addr(base, "78 B9 01 0F B6 C8 48 8B 43 50");
+  auto jjdcaltcheck_addr = m_patterns_cache->find_addr(base, "E9 ? ? ? ? C8 48 8B 43 50 48 83 78 18 00 0F 85 ? ? ? ? 85 C9 48 8B CB"); // TU8: DevilMayCry5.exe+5A66ED
   if (!jjdcaltcheck_addr) {
       return "Unable to find jjdcaltcheck pattern.";
   }

@@ -277,7 +277,7 @@ std::optional<std::string> BossDanteSetup::on_initialize()
 		return "Unanable to find BossDanteSetup.charUpdateDelayAddr pattern.";
 	}
 
-	auto royalRevengeDelayAddr = m_patterns_cache->find_addr(base, "E8 92 4F DB FE"); // DevilMayCry5.exe+19C9BF9
+	auto royalRevengeDelayAddr = m_patterns_cache->find_addr(base, "E8 ? ? ? ? 48 8B 43 50 48 83 78 18 00 75 BB F3 0F 10 05 ?"); // DevilMayCry5.exe+19C9BF9 // TU8: DevilMayCry5.exe+18AF249
 	if (!charUpdateDelayAddr)
 	{
 		return "Unanable to find BossDanteSetup.royalRevengeDelayAddr pattern.";
@@ -295,7 +295,7 @@ std::optional<std::string> BossDanteSetup::on_initialize()
 		return "Unanable to find BossDanteSetup.setReleaseTypeAddr pattern.";
 	}
 
-	auto setGuardReactAddr = m_patterns_cache->find_addr(base, "E8 2A 7C 03 00"); // DevilMayCry5.exe+1991B91
+	auto setGuardReactAddr = m_patterns_cache->find_addr(base, "E8 ? ? ? ? E9 ? ? ? ? CC CC CC CC CC 48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 49 8B F8"); // DevilMayCry5.exe+1991B91 // TU8: DevilMayCry5.exe+1874F81
 	if (!setGuardReactAddr)
 	{
 		return "Unanable to find BossDanteSetup.setGuardReactAddr pattern.";
@@ -304,7 +304,7 @@ std::optional<std::string> BossDanteSetup::on_initialize()
 	dtRegenJe = dtAddr.value() + 0x20B;
 	emDanteDelayJmpRet = charUpdateDelayAddr.value() + 0x37 + 0x1;
 	emDanteDelayJneRet = charUpdateDelayAddr.value() + 0x15 + 0x1;
-	//setWorkRateCall = m_patterns_cache->find_addr(base, "B0 01 48 83 C4 20 5B C3 CC CC 40 53 48 83 EC 30").value_or((uintptr_t)base + 0x77EB90); // DevilMayCry5.exe+77EB90 (-0xA) // DevilMayCry5.app_WorkRateSystem__setWorkRate96343
+	//setWorkRateCall = m_patterns_cache->find_addr(base, "B0 01 48 83 C4 20 5B C3 CC CC 40 53 48 83 EC 20 48 8B 05 ?").value_or((uintptr_t)base + 0x77EB90); // DevilMayCry5.exe+77EB90 (-0xA) // DevilMayCry5.app_WorkRateSystem__setWorkRate96343 // TU8: DevilMayCry5.exe+7D7506
 	if(auto addr = m_patterns_cache->find_addr(base, "B0 01 48 83 C4 20 5B C3 CC CC 40 53 48 83 EC 30"); addr)
 		setWorkRateCall = addr.value() + 0xA;
 	else

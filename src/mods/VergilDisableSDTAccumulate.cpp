@@ -41,7 +41,7 @@ std::optional<std::string> VergilDisableSDTAccumulate::on_initialize() {
 
   auto base = g_framework->get_module().as<HMODULE>(); // note HMODULE
 
-  auto init_addr = m_patterns_cache->find_addr(base, "E8 09 F0 DB 00");
+  auto init_addr = m_patterns_cache->find_addr(base, "E8 ? ? ? ? 0F B6 D0 48 8B 43 50 48 8B 48 18 48 85 C9 0F 85 ? ? ? ? 85 D2 0F 85 ? ? ? ? 4C 8B 05 ? ? ? ? 48"); // TU8: DevilMayCry5.exe+5AC8F2
   if (!init_addr) {
     return "Unanable to find VergilDisableSDTAccumulate::init_addr pattern.";
   }
