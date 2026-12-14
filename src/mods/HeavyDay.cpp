@@ -726,7 +726,8 @@ std::optional<std::string> HeavyDay::on_initialize() {
 
   auto styleenable1_addr = m_patterns_cache->find_addr(base, "83 F8 39 0F 84 95 08 00 00");
   auto styleenable2_addr = m_patterns_cache->find_addr(base, "0F 87 ? ? ? ? A9 00 00 00 10 0F 87 ?"); // TU8: DevilMayCry5.exe+EC1A7C
-  auto styleenableend_addr = m_patterns_cache->find_addr(base,"23 00 00 44 0F 28 4C 24 70");
+  // TU8 port: styleenableend pattern no longer exists; both jump targets are now read from the je/ja
+  // instructions at styleenable1/2 (on TU6 they pointed at styleenableend+3).
   
   if (!enemystep_addr) {
     return "Unable to find Enemy Step pattern.";
@@ -769,9 +770,6 @@ std::optional<std::string> HeavyDay::on_initialize() {
   }
   if (!styleenable2_addr) {
       return "Unable to find style enable 2 pattern";
-  }
-  if(!styleenableend_addr){
-      return "Unable to find style end pattern";
   }
     if (!install_hook_absolute(enemystep_addr.value(), m_enemystep_hook,
                                 &enemystep_detour, &enemystep_jmp_ret, 8)) {
@@ -863,8 +861,8 @@ std::optional<std::string> HeavyDay::on_initialize() {
     HeavyDay::enemystep_je_ret = enemystep_addr.value() + 0xB2;
     HeavyDay::dtenable_ja_ret  = dtenable_addr.value() + 0x166;
     
-    HeavyDay::styleenable1_jmp_je = styleenableend_addr.value()+0x3;
-    HeavyDay::styleenable2_jmp_ja = styleenableend_addr.value()+0x3;
+    HeavyDay::styleenable1_jmp_je = styleenable1_addr.value() + 3 + 6 + *(int32_t*)(styleenable1_addr.value() + 5); // je target
+    HeavyDay::styleenable2_jmp_ja = styleenable2_addr.value() + 6 + *(int32_t*)(styleenable2_addr.value() + 2);     // ja target
   return Mod::on_initialize();
 }
 
