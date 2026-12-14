@@ -4,6 +4,7 @@
 
 #include "ModFramework.hpp"
 #include "DInputHook.hpp"
+#include "TU8Debug.hpp"
 
 using namespace std;
 
@@ -14,6 +15,10 @@ DInputHook::DInputHook(HWND wnd)
     m_is_ignoring_input{ false },
     m_do_once{ true }
 {
+    if (g_dinput_hook == nullptr && tu8debug::flag("DisableDInputHook")) {
+        spdlog::warn("DInputHook disabled by TU8Debug.ini");
+        return;
+    }
     if (g_dinput_hook == nullptr) {
         if (hook()) {
             spdlog::info("DInputHook hooked successfully.");

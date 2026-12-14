@@ -2,6 +2,7 @@
 
 #include "ModFramework.hpp"
 #include "ControllerHook.hpp"
+#include "TU8Debug.hpp"
 
 static ControllerHook* g_controllerHook{ nullptr };
 
@@ -10,6 +11,10 @@ bool ControllerHook::m_is_ignoring_input{ false };
 
 ControllerHook::ControllerHook()
 {
+	if (g_controllerHook == nullptr && tu8debug::flag("DisableControllerHook")) {
+		spdlog::warn("ControllerHook disabled by TU8Debug.ini");
+		return;
+	}
 	if (g_controllerHook == nullptr) {
 		if (hook()) {
 			spdlog::info("ControllerHook hooked successfully.");
@@ -23,8 +28,10 @@ ControllerHook::ControllerHook()
 
 ControllerHook::~ControllerHook()
 {
-	m_controllerUpdateHook->remove();
-	m_controllerUpdateHook.reset();
+	if (m_controllerUpdateHook) {
+		m_controllerUpdateHook->remove();
+		m_controllerUpdateHook.reset();
+	}
 
 	g_controllerHook = nullptr;
 }

@@ -2,6 +2,7 @@
 #include "Mods.hpp"
 #include <algorithm>
 #include "utility/FunctionHook.hpp"
+#include "TU8Debug.hpp"
 #include "Config.hpp"
 #include "imgui_internal.h"
 #include "mods/Coroutine/Coroutines.hpp"
@@ -439,6 +440,16 @@ std::optional<std::string> Mods::on_initialize(const bool& load_configs) {
     m_failed_mods.clear();
     for (auto& mod : m_mods) {
         spdlog::info("{:s}::on_initialize()", mod->get_name().data());
+
+        if (tu8debug::skip_mod(mod->get_name())) {
+            spdlog::warn("{:s} skipped by TU8Debug.ini", mod->get_name().data());
+            mod->m_init_error = "skipped by TU8Debug.ini";
+            if (mod->m_is_enabled) {
+                *mod->m_is_enabled = false;
+            }
+            m_failed_mods.push_back(std::string{ mod->get_name() });
+            continue;
+        }
 
         FunctionHook::set_current_owner(mod.get());
         std::optional<std::string> e{};
