@@ -8,20 +8,26 @@ _Last updated: 2026-12-14 (session 1, evening)._ Update this file at the end of 
 - No gameplay feature has been verified in game yet. Input is still being fixed (see open issues).
 
 ## Open issues (in priority order)
-1. **REFramework menu doesn't expand when opened (Kris, build `bb8ac36`).** Not diagnosed yet. Log facts: the trainer
-   menu was open 22:10:44–22:15:45 and the REF menu was toggled after that (22:15:50+). At startup REF's message-hook
-   self-test failed once and REF re-hooked (`Sending reinitialization request for message hook`). The trainer re-creates
-   its WndProc hook on every swapchain reset, and its `remove()` restores the proc it saw at creation, which can unhook
-   anything hooked after it. Both use `RE_TOGGLE_CURSOR = WM_APP+1`. The trainer posts it with `l_param=0`, which REF
-   treats as the *game's* cursor state, and it rewrites REF's own (`l_param=1`) messages. Candidates: message-hook
-   chain clobbering, or cursor-state cross-talk. Asked Kris for an A/B (REF menu before ever opening the trainer menu;
-   after opening/closing it; without the trainer dll).
+1. **REFramework menu didn't expand (one run on `bb8ac36`); not reproducible on the next launch.** Latent
+   candidates if it comes back: the trainer re-creating its WndProc hook on swapchain reset can unhook REF; the trainer's
+   `RE_TOGGLE_CURSOR` (WM_APP+1, `l_param=0`) is read by REF as the game's cursor state.
 2. **Crash on Dante style switch: fixed (`bb8ac36`), confirmed by Kris.** Cause in PORTING-TU8.md rule 5.
 3. Co-op Trainer 1.3.19 coexistence untested.
 4. CI: `.github/workflows/build.yml` (from upstream) failed on every push (deprecated upload-artifact v2). Fixed to
    checkout/upload-artifact v4, Release, main only, artifact = sssiyan.dll. Deps are vendored, so `.gitmodules` is gone.
 5. DX11 is not supported together with current REFramework (trainer's D3D11 hook refuses to stack on REF's vtable
    hook, so no crash but no UI). Kris runs DX12.
+
+## Remaining work (as of end of session 1)
+Can do without test feedback:
+- Port AssetSwapper (FileEditor): TU8 restructured `setupCostumeList`.
+- Find out what replaced the Cerberus thunder-wave instruction (EnemyFixes sub-fix); maybe TU8 fixed it in the game.
+- Second look at moderate-confidence sites: DoppelWeaponSwitcher `fixparameter` (`0x3287DE`).
+- Harden input plumbing: don't let WndProc hook re-creation unhook REFramework; stop cursor-message cross-talk.
+- Release cleanup: put the diagnostics logging (ControllerHook every 3000 calls, DInput buffer, key-downs, UI
+  heartbeat) behind a `TU8Debug.ini` `Verbose=1`. Bump the version string. Package for Fluffy Mod Manager with a short
+  readme (menu key F8 if DEL is swallowed; DX12 required).
+Needs testers: everything gameplay-side (below), co-op coexistence with `coop_trainer.dll`.
 
 ## Test priorities once input works
 Vergil air trick (`VergilAirTrick`, `VergilAirTrickNoSS`), Doppelganger weapon switching (`DoppelWeaponSwitcher`;
