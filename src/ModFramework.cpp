@@ -8,6 +8,7 @@
 #include <shellapi.h>
 
 // ours
+#include "TU8Debug.hpp"
 #include "fw-imgui/imgui_impl_win32.h"
 #include "fw-imgui/imgui_impl_dx11.h"
 #include "fw-imgui/imgui_impl_dx12.h"
@@ -376,7 +377,7 @@ void ModFramework::on_direct_input_keys(const std::array<uint8_t, 256>& keys) {
         for (size_t i = 0; i < keys.size() && s_logged < 300; i++) {
             if ((keys[i] & 0x80) && !(m_last_keys[i] & 0x80)) {
                 ++s_logged;
-                spdlog::info("[TU8] key down DIK {:#04x}", (uint32_t)i);
+                TU8_VLOG("[TU8] key down DIK {:#04x}", (uint32_t)i);
             }
         }
     }
@@ -483,7 +484,7 @@ static void tu8_poll_keyboard(ModFramework* fw, HWND wnd) {
     if (now - last_heartbeat > 10000) {
         last_heartbeat = now;
         const uint64_t kb = DInputHook::s_last_keyboard_read_ms.load();
-        spdlog::info("[TU8] frame heartbeat: {} frames, last DInput keyboard read {}, trainer wnd {:x}, foreground {:x} (ours: {})",
+        TU8_VLOG("[TU8] frame heartbeat: {} frames, last DInput keyboard read {}, trainer wnd {:x}, foreground {:x} (ours: {})",
             frames, kb == 0 ? std::string{ "never" } : std::to_string(now - kb) + " ms ago",
             (uintptr_t)wnd, (uintptr_t)fg, focused);
     }
@@ -508,7 +509,7 @@ static void tu8_poll_keyboard(ModFramework* fw, HWND wnd) {
             static int s_vk_logged = 0;
             if (!s_vk_down[vk] && s_vk_logged < 200) {
                 ++s_vk_logged;
-                spdlog::info("[TU8] poll: VK {:#04x} down -> DIK {:#04x}", vk, (uint32_t)dik);
+                TU8_VLOG("[TU8] poll: VK {:#04x} down -> DIK {:#04x}", vk, (uint32_t)dik);
             }
             vk_down_now[vk] = true;
         }
@@ -627,7 +628,7 @@ void ModFramework::on_frame_d3d12() {
         if (m_draw_ui != s_last_draw_ui || (m_draw_ui && s_frames_open % 600 == 1)) {
             s_last_draw_ui = m_draw_ui;
             const auto* dd = ImGui::GetDrawData();
-            spdlog::info("[TU8] UI draw_ui={} lists={} vtx={} display {}x{} bb_idx={} orig_bb_count={} swap {}x{}",
+            TU8_VLOG("[TU8] UI draw_ui={} lists={} vtx={} display {}x{} bb_idx={} orig_bb_count={} swap {}x{}",
                 m_draw_ui, dd ? dd->CmdListsCount : -1, dd ? dd->TotalVtxCount : -1,
                 dd ? dd->DisplaySize.x : 0.0f, dd ? dd->DisplaySize.y : 0.0f,
                 m_d3d12_hook->get_swap_chain()->GetCurrentBackBufferIndex(), (uint32_t)m_d3d12.original_buffer_count,
@@ -1191,7 +1192,7 @@ void ModFramework::initialize_key_bindings()
     KeyBinder::AddBind("Menu Key",
         [this]() {
             m_draw_ui = !m_draw_ui;
-            spdlog::info("[TU8] Menu Key fired, draw_ui = {}", m_draw_ui);
+            TU8_VLOG("[TU8] Menu Key fired, draw_ui = {}", m_draw_ui);
         }, OnState_Press, m_default_menu_key);
 
     KeyBinder::AddBind("Close Menu Key",

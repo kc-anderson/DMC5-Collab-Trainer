@@ -53,10 +53,11 @@ set "TESTPKG=%~dp0..\DMC5 Trainer TU8 test"
 if exist "!SRCPKG!\modinfo.ini" (
   robocopy "!SRCPKG!" "!TESTPKG!" /E /NFL /NDL /NJH /NJS /XF AOBList.ini sssiyan.dll modinfo.ini
   copy /y "build64\fluffymod\reframework\plugins\sssiyan.dll" "!TESTPKG!\reframework\plugins\sssiyan.dll" >nul
+  if exist "package\README-TU8.txt" copy /y "package\README-TU8.txt" "!TESTPKG!\README-TU8.txt" >nul
   > "!TESTPKG!\modinfo.ini" (
     echo name=SSSiyan Collaborative Cheat Trainer TU8 test
     echo description=1.23ca ported to TU8 - test build
-    echo version=v1.23ca-tu8-test
+    echo version=v1.23ca-TU8.1
     echo author=The Hitchhiker, SSSiyan, Dr. Penguin, Lidemi, DeepDarkKapustka, VPZadov, The Darkness.
   )
   set "RESULT=!RESULT! - test package: DMC5 Trainer TU8 test"

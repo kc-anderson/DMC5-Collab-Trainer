@@ -1,3 +1,4 @@
+#include "TU8Debug.hpp"
 #include "KeyBinder.hpp"
 #include <spdlog/spdlog.h>
 
@@ -1333,7 +1334,7 @@ void KeyBinder::OnKeyboardUpdate(const DIKeyList& kbState)
 		for (size_t i = 0; i < kbState.size() && s_ign < 20; i++) {
 			if ((kbState[i] & 0x80) && !(m_lastKBState[i] & 0x80)) {
 				++s_ign;
-				spdlog::info("[KeyBinder] key {:#04x} pressed while binds are ignored", (uint32_t)i);
+				TU8_VLOG("[KeyBinder] key {:#04x} pressed while binds are ignored", (uint32_t)i);
 			}
 		}
 	}
@@ -1362,7 +1363,7 @@ void KeyBinder::OnKeyboardUpdate(const DIKeyList& kbState)
 				static int s_kb_logged = 0;
 				if (s_kb_logged < 200) {
 					++s_kb_logged;
-					spdlog::info("[KeyBinder] keyboard fired '{}' (modifier ok {})", binding->m_name, modifierCheck);
+					TU8_VLOG("[KeyBinder] keyboard fired '{}' (modifier ok {})", binding->m_name, modifierCheck);
 				}
 
 				if (modifierCheck && binding->m_pressFunc) (*binding->m_pressFunc)();
@@ -1547,7 +1548,7 @@ void KeyBinder::OnGamePadUpdate(const dmc5::HIDGamePadDevice& controllerState)
 				static int s_logged = 0;
 				if (s_logged < 200) {
 					++s_logged;
-					spdlog::info("[KeyBinder] controller fired '{}' (buttons {:x})", binding->m_name, controllerState.buttons);
+					TU8_VLOG("[KeyBinder] controller fired '{}' (buttons {:x})", binding->m_name, controllerState.buttons);
 				}
 
 				if (binding->m_pressFunc) (*binding->m_pressFunc)();

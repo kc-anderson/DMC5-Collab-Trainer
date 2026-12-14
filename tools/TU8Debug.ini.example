@@ -6,3 +6,5 @@ ControllerHookMode=0
 DisableDInputHook=0
 ; comma-separated mod names as they appear in the trainer log
 SkipMods=
+; 1 = input/UI diagnostics in the trainer log (adds megabytes per session)
+Verbose=0

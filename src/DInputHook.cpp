@@ -99,7 +99,7 @@ HRESULT DInputHook::get_device_state_internal(IDirectInputDevice* device, DWORD 
         const auto hr_un = device->Unacquire();
         const auto hr_coop = device->SetCooperativeLevel(m_wnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
         const auto hr_acq = device->Acquire();
-        spdlog::info("[DInputHook] keyboard device {:p}: Unacquire {:x}, SetCooperativeLevel(wnd {:x}) {:x}, Acquire {:x}",
+        TU8_VLOG("[DInputHook] keyboard device {:p}: Unacquire {:x}, SetCooperativeLevel(wnd {:x}) {:x}, Acquire {:x}",
             (void*)device, (uint32_t)hr_un, (uintptr_t)m_wnd, (uint32_t)hr_coop, (uint32_t)hr_acq);
 
         m_do_once = false;
@@ -117,7 +117,7 @@ HRESULT DInputHook::get_device_state_internal(IDirectInputDevice* device, DWORD 
         if (!known && n < 8) {
             seen[n] = size;
             logged_sizes.store(n + 1);
-            spdlog::info("[DInputHook] game reads GetDeviceState size {} (result {:x})", size, (uint32_t)res);
+            TU8_VLOG("[DInputHook] game reads GetDeviceState size {} (result {:x})", size, (uint32_t)res);
         }
     }
 
@@ -138,7 +138,7 @@ HRESULT DInputHook::get_device_state_internal(IDirectInputDevice* device, DWORD 
             for (int i = 0; i < 256; ++i) {
                 if (k[i] & 0x80) {
                     ++s_seen;
-                    spdlog::info("[DInputHook] game keyboard buffer has DIK {:#04x} down", i);
+                    TU8_VLOG("[DInputHook] game keyboard buffer has DIK {:#04x} down", i);
                     break;
                 }
             }

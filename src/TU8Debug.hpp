@@ -5,10 +5,12 @@
 //   DisableControllerHook=1
 //   DisableDInputHook=1
 //   SkipMods=ModNameA,ModNameB      (names as in the trainer log, e.g. InputSystem,DoppelWeaponSwitcher)
+//   Verbose=1                       input/UI diagnostics in the trainer log (off by default: they add MBs per session)
 #include <windows.h>
 #include <string>
 #include <string_view>
 #include <sstream>
+#include <spdlog/spdlog.h>
 
 namespace tu8debug {
     // Absolute path next to the game exe: GetPrivateProfile* falls back to the Windows dir for relative paths.
@@ -36,4 +38,12 @@ namespace tu8debug {
         }
         return false;
     }
+    // read once; diagnostics are on hot paths
+    inline bool verbose() {
+        static const bool v = flag("Verbose");
+        return v;
+    }
 }
+
+// Diagnostic log line, only written with Verbose=1 in TU8Debug.ini.
+#define TU8_VLOG(...) do { if (tu8debug::verbose()) { spdlog::info(__VA_ARGS__); } } while (0)

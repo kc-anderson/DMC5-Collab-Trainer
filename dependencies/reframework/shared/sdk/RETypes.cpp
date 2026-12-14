@@ -141,7 +141,7 @@ RETypes::RETypes() {
             continue;
         }
 
-        spdlog::info("{:s}", name);
+        spdlog::debug("{:s}", name); // TU8 port: was info; ~36k lines (3.5 MB) per launch
 
         m_type_map[name] = t;
         m_types.insert(t);
@@ -214,7 +214,7 @@ void RETypes::refresh_map() {
             continue;
         }
 
-        spdlog::info("{:s}", name);
+        spdlog::debug("{:s}", name); // TU8 port: was info
 
         m_type_map[name] = t;
 

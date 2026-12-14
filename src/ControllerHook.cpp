@@ -69,7 +69,7 @@ void ControllerHook::Sub14288CD10(uintptr_t uknPtr, dmc5::HIDGamePadDevice*& gam
 		++calls;
 		const uint32_t btn = gamePadDeviceP ? (uint32_t)gamePadDeviceP->buttons : 0xDEADu;
 		if (calls == 1 || calls % 3000 == 0 || (btn != last_buttons && btn != 0 && btn != 0xDEADu)) {
-			spdlog::info("[ControllerHook] call {} dev {:x} arg {:x} idx {:x} buttons {:x} ignoring {}",
+			TU8_VLOG("[ControllerHook] call {} dev {:x} arg {:x} idx {:x} buttons {:x} ignoring {}",
 				calls, (uintptr_t)gamePadDeviceP, uknArg, uknIndex, btn, m_is_ignoring_input);
 		}
 		last_buttons = btn;

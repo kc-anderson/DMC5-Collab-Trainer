@@ -73,6 +73,7 @@ bridge between Kris's test runs, so bisect steps need no rebuild.
 | `DisableControllerHook=1` | don't install the HID pad hook (trainer gamepad hotkeys stop) |
 | `ControllerHookMode=0/1/2` | 0 normal, 1 call the game function only, 2 hotkeys but never modify pad data |
 | `DisableDInputHook=1` | don't install the DInput `GetDeviceState` hook (keyboard hotkeys come from the polling fallback) |
+| `Verbose=1` | input/UI diagnostics (`[ControllerHook]`, `[DInputHook]`, `[KeyBinder]`, `[TU8] poll/key down/UI/heartbeat`). Off by default since `TU8.1`. |
 | `SkipMods=A,B` | don't initialise these mods (names as in the log). Skipping core mods (InputSystem, PlayerTracker, GameplayStateTracker) may crash the game. |
 
 ## Test protocol with Kris
