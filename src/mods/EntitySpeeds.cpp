@@ -24,7 +24,7 @@ static naked void detour() {
 
     playercheck:
         push r14
-        mov r14, [rsi + 0x58]//gameModel nullptr check
+        mov r14, [rdi + 0x58]//gameModel nullptr check // TU8: object is in rdi (was rsi)
         test r14, r14
         je regpop
         cmp dword ptr [r14 + 0x108], 1 //player or enemy
@@ -106,7 +106,7 @@ static naked void detour() {
     pop r14
 
     code:
-        movss [rsi+0x000000B4], xmm2
+        movss [rdi+0x000000B4], xmm2 // TU8: rdi (was rsi)
 		jmp qword ptr [EntitySpeeds::jmp_ret]
 	}
 }
@@ -130,7 +130,7 @@ std::optional<std::string> EntitySpeeds::on_initialize() {
   set_up_hotkey();
 
   auto base = g_framework->get_module().as<HMODULE>(); // note HMODULE
-  auto addr = m_patterns_cache->find_addr(base, "F3 0F 11 96 B4 00 00 00 48");
+  auto addr = m_patterns_cache->find_addr(base, "F3 0F 11 97 B4 00 00 00 48 8B 43 50 48 39 48 18 0F"); // TU8: DevilMayCry5.exe+BDB3A4
   if (!addr) {
     return "Unable to find EntitySpeeds pattern.";
   }

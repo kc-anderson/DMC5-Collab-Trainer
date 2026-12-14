@@ -305,10 +305,12 @@ std::optional<std::string> BossDanteSetup::on_initialize()
 	emDanteDelayJmpRet = charUpdateDelayAddr.value() + 0x37 + 0x1;
 	emDanteDelayJneRet = charUpdateDelayAddr.value() + 0x15 + 0x1;
 	//setWorkRateCall = m_patterns_cache->find_addr(base, "B0 01 48 83 C4 20 5B C3 CC CC 40 53 48 83 EC 30").value_or((uintptr_t)base + 0x77EB90); // DevilMayCry5.exe+77EB90 (-0xA) // DevilMayCry5.app_WorkRateSystem__setWorkRate96343
-	if(auto addr = m_patterns_cache->find_addr(base, "B0 01 48 83 C4 20 5B C3 CC CC 40 53 48 83 EC 30"); addr)
-		setWorkRateCall = addr.value() + 0xA;
+	// TU8: the old epilogue+prologue pattern now hits the wrong function; app.WorkRateSystem.setWorkRate has
+	// several overloads, so match the TU8 body directly.
+	if(auto addr = m_patterns_cache->find_addr(base, "40 53 48 83 EC 30 48 8B D9 4D 85 C0 75 12 BA 38 00 00 00 E8 ? ? ? ? 32 C0 48 83 C4 30 5B C3 F3 41 0F 10 40 1C F3 41"); addr)
+		setWorkRateCall = addr.value();
 	else
-		setWorkRateCall = (uintptr_t)base + 0x77EB90;
+		return "Unable to find BossDanteSetup.setWorkRateCall (app.WorkRateSystem.setWorkRate).";
 	sdtRegenJmp = sdtRegenAddr.value() + 0xD;
 	setGuardReactionEmDante = m_patterns_cache->find_addr(base, "40 53 56 57 48 83 EC 70 48 8B D9").value_or((uintptr_t)base + 0x19C97C0);
 
