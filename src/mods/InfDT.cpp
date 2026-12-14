@@ -43,18 +43,28 @@ std::optional<std::string> InfDT::on_initialize() {
 
   set_up_hotkey();
 
-  auto base = g_framework->get_module().as<HMODULE>(); // note HMODULE
-  auto addr      = m_patterns_cache->find_addr(base, "F3 0F 5D 87 10 11 00 00");
-  if (!addr) {
-    return "Unable to find InfDT pattern.";
-  }
-
-  if (!install_hook_absolute(addr.value(), m_function_hook, &detour, &jmp_ret, 8)) {
-    //  return a error string in case something goes wrong
-    spdlog::error("[{}] failed to initialize", get_name());
-    return "Failed to initialize InfDT";
-  }
+  // TU8 port: the clamp this hooked (minss xmm0,[rdi+1110h] in app.Player DT update) is now a
+  // comiss/cmovbe sequence, so instead of a code hook the gauge is held at max every frame.
+  // app.Player: +0x1110 devilTriggerGauge, +0x1114 maxDevilTriggerGauge (TU8 il2cpp dump).
   return Mod::on_initialize();
+}
+
+static void hold_dt_at_max(uintptr_t player) {
+    __try {
+        float* gauge = (float*)(player + 0x1110);
+        const float max_gauge = *(float*)(player + 0x1114);
+        if (max_gauge > 0.0f && *gauge < max_gauge) {
+            *gauge = max_gauge;
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+    }
+}
+
+void InfDT::on_frame() {
+    if (!cheaton || PlayerTracker::playerentity == 0) {
+        return;
+    }
+    hold_dt_at_max(PlayerTracker::playerentity);
 }
 
 // void InfDT::on_draw_ui() {}
