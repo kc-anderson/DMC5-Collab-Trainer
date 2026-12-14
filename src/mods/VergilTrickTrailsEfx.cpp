@@ -167,7 +167,7 @@ std::optional<std::string> VergilTrickTrailsEfx::on_initialize()
 		return "Unable to find VergilTrickTrailsEfx.trickDodgeEnableDrawSelfAddr pattern.";
 	}
 
-	airTrickEndDrawSelfCall = m_patterns_cache->find_addr(base, "48 89 5C 24 10 48 89 6C 24 18 56 48 83 EC 20 48 8B 41 50 41 0F").value_or(pBase + 0x12E2BA0);
+	airTrickEndDrawSelfCall = m_patterns_cache->find_addr(base, "48 89 5C 24 10 48 89 6C 24 18 56 48 83 EC 20 48 8B 41 50 41 0F").value_or(pBase + 0x118DB00); // TU8 fallback app.GameModel.set_drawSelf (TU6 0x12E2BA0)
 
 	if (!install_hook_absolute(endAirTrickAddr.value(), m_air_trick_end_hook, &trick_end_draw_self_detour, &airTrickEndRet, 0x5))
 	{
