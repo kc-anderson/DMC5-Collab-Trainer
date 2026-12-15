@@ -8,6 +8,14 @@ _Last updated: 2026-12-14 (session 1, late)._ Update this file at the end of eve
 - No gameplay feature has been verified in game yet. Input is still being fixed (see open issues).
 
 ## Open issues (in priority order)
+0. **Crash: Just Judgement Cut with Doppelganger** (friend's report, Dec 15). Every option except Turbo was disabled.
+   Unknown which build the friend had, and no logs yet. Checked statically: all 16 DoppelWeaponSwitcher hook sites
+   match TU6 instruction for instruction, including the registers/fields the detours read around them (`r13+0x17F0`,
+   `rdi+0x1C3D`, `rdi+0x18B0`). If the friend's build is older than `bb8ac36`, the naked-asm `call [abs32]` bug is the
+   prime suspect. Next: Kris reproduces on the current build (Vergil, doppel out, JJC), then read
+   `re2_framework_log.txt` + the trainer log + `Collab Trainer\Log\collabtrainer_crash.dmp`.
+   Same report: the doppel spawns with the weapon held at summon time; resummoning (d-pad) doesn't swap it. The friend
+   isn't sure that ever worked, so low priority.
 1. **REFramework menu didn't expand (one run on `bb8ac36`); not reproducible on the next launch.** Latent
    candidates if it comes back: the trainer re-creating its WndProc hook on swapchain reset can unhook REF; the trainer's
    `RE_TOGGLE_CURSOR` (WM_APP+1, `l_param=0`) is read by REF as the game's cursor state.
@@ -30,7 +38,21 @@ Done at the end of session 1 (build `7059128`, version `v1.23ca-TU8.1`, CI green
 After that: 1.24h fixes triaged (`docs/UPSTREAM-1.24-TRIAGE.md`; 3 applied). The Bayonetta Dante skin shipped in
 the 1.23ca package (pl0100/pl0130/pl0131 Dante body + ui2100 player-select portrait) is excluded from the test package
 by `build_tu8.bat`.
-Next: Kris/friend test reports. Specifically verify AssetSwapper (costume swap list in the costume select screen),
+Next: Kris/friend test reports.
+
+## Feature port from 1.24h (Kris: "we want to be the ultimate trainer"), planned for the next session
+1.24 added (upstream `3aa32ee`): Breaker Switcher V5 (`LuaDevilBreakerSwitcher` + `Scripts/BreakerSwitcher.lua`),
+Hold to Mash (`HoldToMash` + `Scripts/HoldToMash.lua`), Doppelganger weapons via Lua (`LuaDoppelWeaponSwitcher` +
+`Scripts/doppelweaponswitcher.lua`, `vergilloadweaponoverride.lua`), NeoBalrog (`BalrogScript.lua`), No One Takes
+Damage, Dante Long Barrel charge multiplier (`ChargeChecker`), menu Turbo, Taunt Selector updates, Enemy HP in Orbs
+changes (file exists in 1.23ca; diff it).
+The Lua-based ones need 1.24's embedded Lua runtime: `dependencies/lua`, `src/LuaMod.hpp`, `src/fw-imgui/ImGuiLua.*`,
+`Scripts/PlayerManipulator.lua`, `enumerator.lua`. That's a separate trainer Lua state, not REFramework's. Order:
+(1) native features (NoOneTakesDamage, ChargeChecker/Long Barrel, menu Turbo, Taunt Selector, HP in Orbs) adapted to
+1.23ca's hook API; (2) the Lua runtime + LuaMod base; (3) the Lua mods. Every new hook site must be verified on TU8
+(the 1.24 patterns are TU7). Caution: Kris said 1.24 *broke* doppel weapon switching. Keep 1.23ca's native
+DoppelWeaponSwitcher as default and add the Lua doppel weapons as a separate, optional mod.
+ Specifically verify AssetSwapper (costume swap list in the costume select screen),
 Cerberus fight with Enemy Fixes on, doppel JCE/weapon switching.
 
 ## Test priorities once input works
