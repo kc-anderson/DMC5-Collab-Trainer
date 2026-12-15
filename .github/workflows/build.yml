@@ -21,7 +21,7 @@ jobs:
 
       - name: Check for absolute-address calls (clang-cl naked-asm pitfall)
         run: |
-          python -m pip install --quiet pefile
+          python -m pip install --quiet pefile capstone
           python tools/ci/check_abs_calls.py build/fluffymod/reframework/plugins/sssiyan.dll
 
       - name: Upload sssiyan.dll
