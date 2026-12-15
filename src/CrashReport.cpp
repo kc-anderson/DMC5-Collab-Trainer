@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <psapi.h>
 #include <cstdio>
 #include <cstdarg>
 #include <cstring>
@@ -43,41 +44,73 @@ namespace {
         return p + n <= (uintptr_t)mbi.BaseAddress + mbi.RegionSize;
     }
 
-    HMODULE module_of(uintptr_t a) {
-        HMODULE m = nullptr;
+    // Module list snapshot, taken outside the handler (install + watchdog). TU8.4 used GetModuleHandleEx /
+    // GetModuleFileName in the handler; both can take the loader lock. The JJC repro on TU8.4 left no report, no
+    // REFramework dump and no WER record (consistent with the handler blocking). The handler now only reads this table.
+    struct ModInfo { uintptr_t base, end; char name[48]; };
+    ModInfo g_mods[2][256]{};
+    volatile LONG g_mod_count[2]{};
+    volatile LONG g_mod_cur = 0;
+
+    const ModInfo* find_mod(uintptr_t a) {
         if (a < 0x10000) return nullptr;
-        GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-            (LPCSTR)a, &m);
-        return m;
+        const LONG cur = g_mod_cur;
+        const LONG n = g_mod_count[cur];
+        for (LONG i = 0; i < n; ++i) {
+            if (a >= g_mods[cur][i].base && a < g_mods[cur][i].end) return &g_mods[cur][i];
+        }
+        return nullptr;
+    }
+
+    HMODULE module_of(uintptr_t a) {
+        const ModInfo* m = find_mod(a);
+        return m ? (HMODULE)m->base : nullptr;
     }
 
     // "DevilMayCry5.exe+1A4BC30", or "" when the address is not inside a module
     const char* sym(uintptr_t a, char* out, size_t n) {
         out[0] = 0;
-        const HMODULE m = module_of(a);
+        const ModInfo* m = find_mod(a);
         if (!m) return out;
-        char path[MAX_PATH]{};
-        GetModuleFileNameA(m, path, MAX_PATH);
-        const char* base = strrchr(path, '\\');
-        base = base ? base + 1 : path;
-        _snprintf_s(out, n, _TRUNCATE, "%s+%llX", base, (unsigned long long)(a - (uintptr_t)m));
+        _snprintf_s(out, n, _TRUNCATE, "%s+%llX", m->name, (unsigned long long)(a - m->base));
         return out;
     }
 
-    void flush_to_file() {
-        char path[MAX_PATH]{};
-        GetModuleFileNameA(nullptr, path, MAX_PATH);
-        char* slash = strrchr(path, '\\');
-        if (slash) slash[1] = 0;
-        strcat_s(path, "Collab Trainer\\Log\\crash_report.txt");
-        const HANDLE f = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_ALWAYS,
-            FILE_ATTRIBUTE_NORMAL, nullptr);
+    void refresh_modules() {
+        HMODULE hm[256]{};
+        DWORD needed = 0;
+        const HANDLE proc = GetCurrentProcess();
+        if (!K32EnumProcessModules(proc, hm, sizeof(hm), &needed)) return;
+        const LONG n = (LONG)((needed / sizeof(HMODULE)) < 256 ? needed / sizeof(HMODULE) : 256);
+        const LONG next = 1 - g_mod_cur;
+        for (LONG i = 0; i < n; ++i) {
+            MODULEINFO mi{};
+            K32GetModuleInformation(proc, hm[i], &mi, sizeof(mi));
+            auto& e = g_mods[next][i];
+            e.base = (uintptr_t)mi.lpBaseOfDll;
+            e.end = e.base + mi.SizeOfImage;
+            e.name[0] = 0;
+            K32GetModuleBaseNameA(proc, hm[i], e.name, sizeof(e.name));
+        }
+        g_mod_count[next] = n;
+        MemoryBarrier();
+        g_mod_cur = next;
+    }
+
+    char g_report_path[MAX_PATH]{}; // built at install (GetModuleFileName takes the loader lock)
+
+    void append_to_file(const char* data, size_t len) {
+        if (!g_report_path[0]) return;
+        const HANDLE f = CreateFileA(g_report_path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
+            OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
         if (f == INVALID_HANDLE_VALUE) return;
         DWORD written = 0;
-        WriteFile(f, g_buf, (DWORD)g_len, &written, nullptr);
+        WriteFile(f, data, (DWORD)len, &written, nullptr);
         FlushFileBuffers(f);
         CloseHandle(f);
     }
+
+    void flush_to_file() { append_to_file(g_buf, g_len); }
 
     // Where a hook's site really leads right now. Shared by the crash report and the periodic watchdog.
     struct HookState {
@@ -146,9 +179,18 @@ namespace {
     }
 
     void write_report(EXCEPTION_POINTERS* ep) {
-        g_len = 0;
         const auto* er = ep->ExceptionRecord;
         const auto* c = ep->ContextRecord;
+        {
+            // One line first, so something is on disk even if the full report below can't finish.
+            char line[256];
+            const int n = _snprintf_s(line, sizeof(line), _TRUNCATE,
+                "\n-- fault %08lX at %llX, rsp %llX, thread %lu (full report follows if it can be written)\n",
+                er->ExceptionCode, (unsigned long long)(uintptr_t)er->ExceptionAddress, (unsigned long long)c->Rsp,
+                GetCurrentThreadId());
+            if (n > 0) append_to_file(line, (size_t)n);
+        }
+        g_len = 0;
         char s[160];
         SYSTEMTIME st{};
         GetLocalTime(&st);
@@ -228,14 +270,22 @@ void crashreport::install(const char* version) {
     g_version = version;
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
         (LPCSTR)&crashreport::install, &g_self);
+    GetModuleFileNameA(nullptr, g_report_path, MAX_PATH);
+    if (char* slash = strrchr(g_report_path, '\\')) slash[1] = 0;
+    strcat_s(g_report_path, "Collab Trainer\\Log\\crash_report.txt");
+    refresh_modules();
     AddVectoredExceptionHandler(1, veh);
 }
 
 void crashreport::check_hooks_periodic() {
-    static ULONGLONG next = 0;
+    static ULONGLONG next = 0, next_modules = 0;
     const ULONGLONG now = GetTickCount64();
     if (now < next) return;
     next = now + 1000;
+    if (now >= next_modules) { // keep the handler's module table current (DLLs loaded after startup)
+        next_modules = now + 10000;
+        refresh_modules();
+    }
     static std::unordered_set<uintptr_t> reported;
     unsigned checked = 0;
     FunctionHook::try_for_each_hook([&](const FunctionHook& h) {
