@@ -127,7 +127,7 @@ public:
 		  ImGui::Columns(1);
 		  //ImGui::TextWrapped("Spawn chance (%%): Spawn chance affects the odds an enemy spawns from a spawn point.This is 100 % by default in - game, and can lead to softlocks if used.");
           //ImGui::SliderFloat("##enemyOddsShared", &odds, 0.0f, 100.0f, "%.1f");
-          validate_values(shareSettings);
+          validate_values(true); // we are inside if (shareSettings); a literal stops clang emitting a null-pointer else-branch (absolute [4]/[8] operands)
           set_all_data_settings(waitTimeMin, waitTimeMax, enemyNum, odds);
 		}
 		else {
