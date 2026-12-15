@@ -8,52 +8,20 @@ _Last updated: 2026-12-15 (session 2)._ Update this file at the end of every wor
 - No gameplay feature has been verified in game yet. Input is still being fixed (see open issues).
 
 ## Open issues (in priority order)
-0. **Crash: Just Judgement Cut with Doppelganger.** Kris reproduced it on TU8.2 (2026-12-15 06:17 UTC). His relaunch
-   overwrote both logs; only `reframework_crash.dmp` survived (REFramework replaces our unhandled-exception filter).
-   Dump facts: execute AV at **RIP = 0**, stack balanced inside `app.PadInput.checkButton` (TU8 `+1A4BBA0`, called
-   from `PadInput.update` `+1A4DE1B`; return address at rsp+0x28 = after `push rdi; sub rsp,20h`). Registers match
-   the point right after `mov rax,[rdi+50h]; mov rcx,[rax+18h]` (rcx = 0) before GameInput's **press** (`+1A4BC30`) or
-   **release** (`+1A4BCB0`) hook. So either the hook's jump into its MinHook relay, or the detour's final
-   `jmp [press_jmp_ret]`/`jmp [release_jmp_ret]`, went to 0. `[rsp]` = 0x3C888889 (1/60f), i.e. a jmp, not a call.
-   Ruled out statically: GameInput detours (balanced, flags preserved, correct RIP-relative operands in the built dll),
-   overflow of GameInput's arrays into the jmp_ret statics (layout at dll `+6AF7F0..+6AFA20`, all writes bounded),
-   DoppelWeaponSwitcher JJdC targets (`jne +38h` lands on the teleport hook `+455941`; call targets from rel32),
-   jjdcaltcheck site (`+5A66F0` identical to the real TU6 site `+528BA2`). Runtime hook churn exists only in
-   ControllerHook (startup) and a lazy BossVergilMoves hook. Options enabled in Kris's run: unknown
-   (`DMC5_fw_config.ini` is 0 bytes, so nothing persists between launches; check why).
-   **Second TU8.2 crash (06:40 UTC)**, same signature: RIP = 0, inside `app.PadInput.update` (`+1A4D480`, called from
-   `PadManager.doUpdate` `+1F6824D`), where GameInput's clearhold/clearpress/clearrelease hooks sit (`+1A4D57E/58C/59A`).
-   Both crashes are on GameInput's pad-input hooks. MinHook puts relays for exe hooks at `0x7FF628050xxx`, right below
-   the exe; REFramework logs "Preallocated buffer: 7ff628060f80" next to it. Not in the dumps.
-   **TU8.3 (debug)**: every launch crashed at startup. Cause 1: after a crash the game rewrites `dmc5config.ini` to
-   `TargetPlatform=DirectX11`, and on DX11 `D3D11Hook::unhook()` dereferenced the never-created hooks (fixed in TU8.4).
-   Cause 2 (first TU8.3 launch, still DX12): the new crash handler fired on REFramework's guarded startup probes of game
-   code and listed hooks without the lock while the trainer thread was adding hooks (fixed in TU8.4).
-   **TU8.4**: crash report (execute faults / faults outside modules / in sssiyan only), `[HookWatch]` once-a-second
-   hook-chain verification logging the first change of any hook, 3 generations of trainer logs.
-   **TU8.4 repro (07:34 UTC):** no crash report, no REFramework dump, no WER record (WER folder empty; read-only
-   access granted), trainer log just stops. `[HookWatch]` saw no hook change before it (only the Steam-overlay hook
-   that REFramework chains at startup). Consistent with the game hanging in our handler (GetModuleHandleEx /
-   GetModuleFileName take the loader lock) rather than crashing. **TU8.5**: handler uses a module snapshot, no
-   loader-lock calls, writes a one-line note first.
-   **TU8.5 repro (08:03 UTC):** Kris: "the game freezes and pops up a crash error I have to click okay on after a
-   few seconds". Again no report, no REFramework dump, no DevilMayCry5 WER entry; trainer log stops mid-frame.
-   **Key finding (re-reading dump 1):** right below rsp sit r15..r8 in exactly the order GameInput's
-   hold/press/release detours push them, values equal to the crash registers. So the detour ran, popped, and
-   `jmp [X_jmp_ret]` read **0**. Dump 2 fits a clear* detour in PadInput.update doing the same. The hook chain was
-   intact (HookWatch), no dll code writes those slots after install → something overwrites the trainer's
-   GameInput statics (dll .data `+6AF7F0..+6AF830` in TU8.2's layout) within a frame. If it writes garbage instead of 0,
-   the jump lands in game code, which TU8.4/8.5's handler ignored (explains the empty report).
-   **TU8.6:** hardware write-watchpoints (DR0-DR3, every thread, TU8Debug `WatchJmpRet=1`) on
-   hold/press/release/clearhold_jmp_ret; each write is logged with the writer's RIP and stack to `crash_report.txt`.
-   The handler also records up to 3 game-code faults after startup. Next: Kris's TU8.6 repro, read the WRITE entries.
-   Older note: the friend's report had every option off except Turbo.
-0b. **Doppel weapon swap on recall** (TU8.6, untested). r14 test was register luck (see git log 2026-12-15). TU8.5's
-   call-site hooks never installed (`generateDoppelGanger`/`comeBackDoppelGanger` missing from the Mod.hpp TU8 table;
-   lesson: anything using `find_method_addr` needs its table entry, and the syntax gate can't see that). TU8.5 trace:
-   the doppel's own setAction action ids are summon 47 `CreateDoppel`, recall 45 `ComeBackDoppel`, destroy 49
-   `DestroyDoppel` (enum `app.PlayerVergilPL.Actions`). TU8.6 swaps when the doppel's action (esi) is 45..48; JJdC
-   exclusion unchanged; no extra hooks.
+0. **Crash: Just Judgement Cut with Doppelganger: root cause found, fixed in TU8.7 (awaiting Kris's test).**
+   DoppelWeaponSwitcher's JJdC detours call `judgementCutCancel` (+5C7750) and `comeBackDoppelGanger` (+5C7370)
+   through targets that session 1 derived from the calls' rel32, but read *after* installing the hooks over those
+   bytes (MinHook's jmp). TU8.6's crash report showed `doppelonlyjjdc_jmp_call` = MinHook relay page and
+   `doppelonlyjjdcteleport_jmp_call` = +5C7448 (mid-function). The relay-page call ran other hooks' detours with a
+   wrong context, ending in jumps to 0 (TU8.2 dumps) or bad reads (TU8.6). Same bug in FileEditor (costume-list
+   jge) and HeavyDay (styleenable2 ja). All now read via `Mod::rel_target()` before hooking (guarded).
+   Separate startup race fixed too: `install_hook_*` set the return slot after enabling the hook (TU8.6 startup crash).
+   Diagnostics removed after use (Kris): doppel trace, write-watchpoints, HookWatch. Kept: `crash_report.txt` (only
+   written on a fault), last three trainer logs. History of the hunt: git log 2026-12-15 and PORTING rules 7-8.
+0b. **Doppel weapon swap on recall: working (Kris, TU8.6), by the doppel's action id** (45..48 ComeBackDoppel/
+   CreateDoppel; the 1.23ca r14 test was TU6 register luck). Not 100% consistent: the swap copies Vergil's
+   `currentWeaponS` at the doppel's setAction, which the game updates a few frames after the weapon switch input.
+   Possible improvement: read the pending/next weapon instead (not investigated).
 1. **REFramework menu didn't expand (one run on `bb8ac36`); not reproducible on the next launch.** Latent
    candidates if it comes back: the trainer re-creating its WndProc hook on swapchain reset can unhook REF; the trainer's
    `RE_TOGGLE_CURSOR` (WM_APP+1, `l_param=0`) is read by REF as the game's cursor state.

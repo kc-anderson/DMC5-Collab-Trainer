@@ -44,6 +44,11 @@
    clang) had none. 37 sites in 13 files fixed in session 1 (crash: Dante style switch → `PlayerTracker` style detour).
    CI rejects any `ff 14 25`/`ff 24 25` in `.text` (`tools/ci/check_abs_calls.py`).
 6. Hard-coded RVAs (statics) are a TU8-only build. Mark each with `// TU8 (TU6 0x...)`.
+7. **Read displacements before hooking.** A rel8/rel32 read after `install_hook_*` at an overlapping site reads
+   MinHook's jmp bytes (cause of the JJC+Doppelganger crash; also FileEditor and HeavyDay). Use `Mod::rel_target()`,
+   which refuses if a registered hook already overlaps the bytes.
+8. `install_hook_*` writes the return slot before enabling the hook (1.23ca did it after; startup race to 0).
+9. A function used through `find_method_addr` needs its entry in the Mod.hpp TU8 table; the syntax gate can't tell.
 
 ## Managed methods resolved by fixed TU8 RVA (`Mod.hpp` table)
 | Type::Method | TU8 RVA |
