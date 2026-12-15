@@ -558,7 +558,7 @@ void ModFramework::on_frame_d3d11() {
 
     if (m_error.empty() && m_game_data_initialized) {
         m_mods->on_frame();
-        crashreport::check_hooks_periodic(); // TU8 port: logs [HookWatch] when a hook's jump chain changes
+        crashreport::on_frame(); // TU8 port: crash report bookkeeping (no logging)
     }
 
     draw_ui();
@@ -626,7 +626,7 @@ void ModFramework::on_frame_d3d12() {
 
     if (m_error.empty() && m_game_data_initialized) {
         m_mods->on_frame();
-        crashreport::check_hooks_periodic(); // TU8 port: logs [HookWatch] when a hook's jump chain changes
+        crashreport::on_frame(); // TU8 port: crash report bookkeeping (no logging)
     }
 
     draw_ui();

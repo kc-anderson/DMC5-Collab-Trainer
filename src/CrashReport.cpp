@@ -1,16 +1,13 @@
 #include <windows.h>
 #include <psapi.h>
-#include <tlhelp32.h>
 #include <cstdio>
 #include <cstdarg>
 #include <cstring>
-#include <unordered_set>
 #include <spdlog/spdlog.h>
 
 #include "utility/FunctionHook.hpp"
 #include "Mod.hpp"
 #include "CrashReport.hpp"
-#include "TU8Debug.hpp"
 
 // See CrashReport.hpp. Everything here runs inside a vectored exception handler on the faulting thread, so it
 // avoids the heap, spdlog and locks it might already hold: fixed buffers, snprintf, WriteFile.
@@ -24,13 +21,6 @@ namespace {
     volatile LONG g_ready = 0; // set on the first watchdog call (mods initialised, REFramework's startup probes done)
     volatile LONG g_game_reports = 0;
     constexpr LONG MAX_GAME_REPORTS = 3;
-
-    // Hardware write-watchpoints (TU8Debug WatchJmpRet=1): up to 4 pointer-sized slots, DR0-DR3 on every thread.
-    struct WriteWatch { const char* name; uintptr_t* addr; };
-    WriteWatch g_ww[4]{};
-    volatile LONG g_ww_count = 0;
-    volatile LONG g_ww_hits = 0;
-    constexpr LONG MAX_WW_HITS = 24;
 
     struct Watched { const char* name; const uintptr_t* value; };
     Watched g_watched[64]{};
@@ -246,45 +236,9 @@ namespace {
         flush_to_file();
     }
 
-    void report_write_watch(EXCEPTION_POINTERS* ep, DWORD64 dr6) {
-        char buf[2048];
-        size_t len = 0;
-        auto add = [&](const char* fmt, auto... args) {
-            if (len < sizeof(buf)) {
-                const int n = _snprintf_s(buf + len, sizeof(buf) - len, _TRUNCATE, fmt, args...);
-                len = n > 0 ? len + (size_t)n : sizeof(buf) - 1;
-            }
-        };
-        char s1[160];
-        const auto* c = ep->ContextRecord;
-        add("\n-- WRITE to watched slot (thread %lu): ", GetCurrentThreadId());
-        for (int i = 0; i < 4; ++i) {
-            if ((dr6 & (1ull << i)) && i < g_ww_count) {
-                add("%s now %llX %s; ", g_ww[i].name, (unsigned long long)*g_ww[i].addr, sym(*g_ww[i].addr, s1, sizeof(s1)));
-            }
-        }
-        add("\n   writer: instruction before %llX %s\n", (unsigned long long)c->Rip, sym(c->Rip, s1, sizeof(s1)));
-        for (int i = 0; i < 48; ++i) {
-            const uintptr_t p = c->Rsp + i * 8;
-            if (!readable(p, 8)) break;
-            const uintptr_t v = *(const uintptr_t*)p;
-            if (sym(v, s1, sizeof(s1))[0]) add("   rsp+%03X %016llX %s\n", i * 8, (unsigned long long)v, s1);
-        }
-        append_to_file(buf, len);
-    }
-
     LONG CALLBACK veh(EXCEPTION_POINTERS* ep) {
         const auto* er = ep->ExceptionRecord;
         const DWORD code = er->ExceptionCode;
-        if (code == EXCEPTION_SINGLE_STEP && g_ww_count > 0) {
-            const DWORD64 dr6 = ep->ContextRecord->Dr6;
-            if (dr6 & 0xF) {
-                if (InterlockedIncrement(&g_ww_hits) <= MAX_WW_HITS) report_write_watch(ep, dr6);
-                ep->ContextRecord->Dr6 = 0;
-                return EXCEPTION_CONTINUE_EXECUTION;
-            }
-            return EXCEPTION_CONTINUE_SEARCH;
-        }
         if (code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_ILLEGAL_INSTRUCTION &&
             code != EXCEPTION_PRIV_INSTRUCTION) {
             return EXCEPTION_CONTINUE_SEARCH;
@@ -330,108 +284,13 @@ void crashreport::install(const char* version) {
     AddVectoredExceptionHandler(1, veh);
 }
 
-void crashreport::check_hooks_periodic() {
-    on_trainer_ready();
-    static ULONGLONG next = 0, next_modules = 0;
+void crashreport::on_frame() {
+    // First call = mods initialised and REFramework's startup probes done (see the game-fault rule in veh()).
+    InterlockedExchange(&g_ready, 1);
+    static ULONGLONG next_modules = 0;
     const ULONGLONG now = GetTickCount64();
-    if (now < next) return;
-    next = now + 1000;
     if (now >= next_modules) { // keep the handler's module table current (DLLs loaded after startup)
         next_modules = now + 10000;
         refresh_modules();
-    }
-    static std::unordered_set<uintptr_t> reported;
-    unsigned checked = 0;
-    FunctionHook::try_for_each_hook([&](const FunctionHook& h) {
-        ++checked;
-        if (h.target() == 0 || reported.count(h.target())) return;
-        const HookState st = inspect(h);
-        if (!st.bad()) return;
-        reported.insert(h.target());
-        char owner[96], s1[160], s2[160];
-        owner_name(h, owner, sizeof(owner));
-        spdlog::error("[HookWatch] {} hook at {} changed: {} (site {:02X} {:02X} {:02X} {:02X} {:02X}, relay {:x} -> {:x}, "
-            "detour {:x}){}{}", owner, sym(h.target(), s1, sizeof(s1)), st.status, st.site[0], st.site[1], st.site[2],
-            st.site[3], st.site[4], st.relay, st.final_dest, h.destination(),
-            st.ret_changed ? ", return slot changed to " : (st.ret_null ? ", return slot is 0" : ""),
-            st.ret_changed ? sym(st.ret_now, s2, sizeof(s2)) : "");
-    });
-    static bool announced = false;
-    if (!announced && checked > 0) {
-        announced = true;
-        spdlog::info("[HookWatch] watching {} hooks (checked once a second; only changes are logged)", checked);
-    }
-}
-
-namespace {
-    DWORD g_watch_tid = 0;
-    DWORD g_applied[2048]{};
-    int g_applied_n = 0;
-
-    bool applied(DWORD tid) {
-        for (int i = 0; i < g_applied_n; ++i) if (g_applied[i] == tid) return true;
-        return false;
-    }
-
-    // Sets DR0-DR3 (write, 8 bytes) on every thread not yet seen. A thread whose DR7 already has enabled breakpoints
-    // (someone else's) is left alone. Nothing allocates while a thread is suspended.
-    int apply_write_watch() {
-        const LONG n = g_ww_count;
-        DWORD64 dr7 = 0;
-        for (LONG i = 0; i < n; ++i) dr7 |= (1ull << (i * 2)) | (1ull << (16 + i * 4)) | (2ull << (18 + i * 4));
-        const HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
-        if (snap == INVALID_HANDLE_VALUE) return 0;
-        THREADENTRY32 te{ sizeof(te) };
-        int done = 0;
-        const DWORD pid = GetCurrentProcessId();
-        for (BOOL ok = Thread32First(snap, &te); ok; ok = Thread32Next(snap, &te)) {
-            if (te.th32OwnerProcessID != pid || te.th32ThreadID == g_watch_tid || applied(te.th32ThreadID)) continue;
-            if (g_applied_n >= 2048) break;
-            g_applied[g_applied_n++] = te.th32ThreadID;
-            const HANDLE t = OpenThread(THREAD_GET_CONTEXT | THREAD_SET_CONTEXT | THREAD_SUSPEND_RESUME, FALSE, te.th32ThreadID);
-            if (!t) continue;
-            if (SuspendThread(t) != (DWORD)-1) {
-                CONTEXT ctx{};
-                ctx.ContextFlags = CONTEXT_DEBUG_REGISTERS;
-                if (GetThreadContext(t, &ctx) && (ctx.Dr7 & 0xFF) == 0) {
-                    if (n > 0) ctx.Dr0 = (DWORD64)g_ww[0].addr;
-                    if (n > 1) ctx.Dr1 = (DWORD64)g_ww[1].addr;
-                    if (n > 2) ctx.Dr2 = (DWORD64)g_ww[2].addr;
-                    if (n > 3) ctx.Dr3 = (DWORD64)g_ww[3].addr;
-                    ctx.Dr7 = dr7;
-                    if (SetThreadContext(t, &ctx)) ++done;
-                }
-                ResumeThread(t);
-            }
-            CloseHandle(t);
-        }
-        CloseHandle(snap);
-        return done;
-    }
-
-    DWORD WINAPI watch_thread(LPVOID) {
-        int total = 0;
-        for (;;) {
-            const int now = apply_write_watch();
-            total += now;
-            if (now > 0) spdlog::info("[WriteWatch] watchpoints set on {} more thread(s) ({} total)", now, total);
-            Sleep(1000);
-        }
-    }
-}
-
-void crashreport::watch_writes(const char* name, uintptr_t* addr) {
-    const LONG i = g_ww_count;
-    if (i < 4 && ((uintptr_t)addr & 7) == 0) {
-        g_ww[i] = { name, addr };
-        g_ww_count = i + 1;
-    }
-}
-
-void crashreport::on_trainer_ready() {
-    if (InterlockedExchange(&g_ready, 1) != 0) return;
-    if (g_ww_count > 0 && tu8debug::flag("WatchJmpRet")) {
-        CreateThread(nullptr, 0, watch_thread, nullptr, 0, &g_watch_tid);
-        spdlog::info("[WriteWatch] watching {} slot(s) for writes (TU8Debug WatchJmpRet=1)", (int)g_ww_count);
     }
 }

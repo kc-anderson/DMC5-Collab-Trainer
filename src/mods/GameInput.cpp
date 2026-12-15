@@ -1,6 +1,5 @@
 
 #include "GameInput.hpp"
-#include "CrashReport.hpp"
 #include "mods/PlayerTracker.hpp"
 #include "mods/BreakerSwitcher.hpp"
 #include "mods/HoldToMash.hpp"
@@ -356,7 +355,6 @@ std::optional<std::string> GameInput::on_initialize() {
   auto release_addr         = m_patterns_cache->find_addr(base, "85 AB 94 00 00 00");
   auto releasewhenheld_addr = m_patterns_cache->find_addr(base, "85 73 3C 75 03");
   auto clearrelease_addr    = m_patterns_cache->find_addr(base, "45 89 66 44 48 8B 46 50");
-  crashreport::watch("GameInput::validcontrols", &GameInput::validcontrols); // TU8 port: crash report context
   if (!validcontrol_addr) 
     return "Unable to find ValidControl pattern.";
    if (!hold_addr)
@@ -429,12 +427,6 @@ std::optional<std::string> GameInput::on_initialize() {
     spdlog::error("[{}] failed to initialize", get_name());
     return "Failed to initialize clear release";
   }
-  // TU8 port: two JJC+Doppelganger crashes were these detours jumping through a return slot that held 0, with the hook
-  // chain intact (HookWatch). Hardware write-watchpoints catch whatever overwrites them (TU8Debug WatchJmpRet=1).
-  crashreport::watch_writes("GameInput::hold_jmp_ret", &GameInput::hold_jmp_ret);
-  crashreport::watch_writes("GameInput::press_jmp_ret", &GameInput::press_jmp_ret);
-  crashreport::watch_writes("GameInput::release_jmp_ret", &GameInput::release_jmp_ret);
-  crashreport::watch_writes("GameInput::clearhold_jmp_ret", &GameInput::clearhold_jmp_ret);
   return Mod::on_initialize();
 }
 
