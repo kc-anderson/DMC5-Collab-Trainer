@@ -15,7 +15,6 @@ public:
   // called by m_mods->init() you'd want to override this
   std::optional<std::string> on_initialize() override;
   static uintptr_t jmp_ret1;
-  static uintptr_t jmp_ret2;
   static inline uintptr_t pauseBase = 0;
 
   static bool cheaton;
@@ -42,6 +41,4 @@ private:
   void init_check_box_info() override;
 
   std::unique_ptr<FunctionHook> m_function_hook1;
-  std::unique_ptr<FunctionHook> m_function_hook2;
-  std::unique_ptr<Patch> m_patch01;
 };

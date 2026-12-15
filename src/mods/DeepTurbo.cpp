@@ -1,74 +1,49 @@
 #include "DeepTurbo.hpp"
 
 uintptr_t DeepTurbo::jmp_ret1{NULL};
-uintptr_t DeepTurbo::jmp_ret2{NULL};
 
-float defscale   = 1.0;
-//float menuspeed  = 2.0f;
-int state        = 0;
-//bool shouldMenuSpeedup{NULL};
 bool DeepTurbo::cheaton{NULL};
-bool disableTurbo{NULL};
 
 // clang-format off
 // only in clang/icl mode on x64, sorry
 
+// Upstream 1.24h turbo (0194446 "turbo unticks gooder", 010e6c0 "turbo cleanup", dfe1968 cutscene fix):
+// one hook on `mulss xmm1,[rbx+388h]`, where the game scales its frame delta by its own time scale. While Turbo is
+// active, turbospeed/menuSpeed is used in place of that scale; otherwise the original instruction runs. 1.23ca wrote
+// the time-scale field every frame (1.0 when off), which is why it needed the "disable turbo writing" camera-tool
+// option; nothing is written now, so that option is gone (as in 1.24h).
+// TU8: DevilMayCry5.exe+24B8465 (TU6 +252FD85); the surrounding 0x60 bytes are identical in both builds.
 static naked void detour1() {
-	__asm {
-        // TU8: the compiler now stores r13d/r12d here (TU6: eax/r13d)
-        mov [rsi+68h], r13d
-        mov [state], r13d
-        mov [rsi+6Ch], r12d
-		jmp qword ptr [DeepTurbo::jmp_ret1]
-	}
-}
-
-static naked void detour2() {
 	__asm {
 		cmp byte ptr [DeepTurbo::cheaton], 1
         je cheatcode
         jmp code
 
     cheatcode:
-        // from upstream 1.24 (dfe1968, "speedy cutscenes fix"): never apply turbo during cutscenes; 1.23ca only
-        // checked this on the menu-speed path
         cmp byte ptr [GameplayStateTracker::isCutscene], 1
         je code
         cmp byte ptr [DeepTurbo::isSpeedUpMenu], 1
         je menucheck
-        xor byte ptr [state], 0
-        jnz code
-        setturbospeed:
-        push rbx
-        mov ebx, [DeepTurbo::turbospeed]
-        deepturbo:
-        mov [rax+00000388h], ebx
-        movss xmm0, [rax+00000388h]
-        pop rbx
-        jmp qword ptr [DeepTurbo::jmp_ret2]
+    setturbospeed:
+        mulss xmm1, [DeepTurbo::turbospeed] // replaces the game's scale, as upstream does
+        jmp qword ptr [DeepTurbo::jmp_ret1]
 
-        menucheck:
-        cmp byte ptr [GameplayStateTracker::isCutscene], 1
-        je code
+    menucheck:
         cmp dword ptr [GameplayStateTracker::gameMode], 1 //secretMission
         je setturbospeed
-        cmp dword ptr [GameplayStateTracker::nowFlow], 0x16//Gameplay
+        cmp dword ptr [GameplayStateTracker::nowFlow], 0x16 //Gameplay
         jne menuturbo
-        cmp byte ptr [GameplayStateTracker::isExecutePause], 1
+        cmp byte ptr [GameplayStateTracker::isExecutePause], 1 //Paused
         jne setturbospeed
+        jmp code
 
-        menuturbo:
-        push rbx
-        mov ebx, [DeepTurbo::menuSpeed]
-        jmp deepturbo
+    menuturbo:
+        mulss xmm1, [DeepTurbo::menuSpeed]
+        jmp qword ptr [DeepTurbo::jmp_ret1]
 
     code:
-        push rbx
-        mov ebx, [defscale]
-        mov [rax+00000388h], ebx
-        movss xmm0, [rax+00000388h]
-        pop rbx
-        jmp qword ptr [DeepTurbo::jmp_ret2]
+        mulss xmm1, [rbx+00000388h]
+        jmp qword ptr [DeepTurbo::jmp_ret1]
 	}
 }
 
@@ -93,50 +68,29 @@ std::optional<std::string> DeepTurbo::on_initialize() {
   set_up_hotkey();
 
   auto base  = g_framework->get_module().as<HMODULE>(); // note HMODULE
-  auto addr1 = m_patterns_cache->find_addr(base, "44 89 6E 68 44 89 66"); // TU8: DevilMayCry5.exe+11736DD
+  auto addr1 = m_patterns_cache->find_addr(base, "F3 0F 59 8B 88 03 00 00"); // mulss xmm1,[rbx+388h]  TU8: DevilMayCry5.exe+24B8465
   if (!addr1) {
     return "Unable to find DeepTurbo1 pattern.";
-  }
-  auto addr2 = m_patterns_cache->find_addr(base, "F3 0F 10 80 88 03 00 00 48");
-  if (!addr2) {
-    return "Unable to find DeepTurbo2 pattern.";
   }
 
   pauseBase = g_framework->get_module().as<uintptr_t>() + 0x7D7EAB0; // TU8 (TU6 0x7E55910)
 
-  if (!install_hook_absolute(addr1.value(), m_function_hook1, &detour1, &jmp_ret1, 8) /* TU8: 2x 4-byte movs */) {
+  if (!install_hook_absolute(addr1.value(), m_function_hook1, &detour1, &jmp_ret1, 8)) {
     //  return a error string in case something goes wrong
     spdlog::error("[{}] failed to initialize", get_name());
     return "Failed to initialize DeepTurbo1";
   }
-  if (!install_hook_absolute(addr2.value(), m_function_hook2, &detour2, &jmp_ret2, 8)) {
-    //  return a error string in case something goes wrong
-    spdlog::error("[{}] failed to initialize", get_name());
-    return "Failed to initialize DeepTurbo2";
-  }
-
-  // save bytes, remember false = detour enabled
-  m_patch01 = Patch::create(addr2.value(), {0xF3, 0x0F, 0x10, 0x80, 0x88, 0x03, 0x00, 0x00}, false);
 
   return Mod::on_initialize();
 }
 void DeepTurbo::on_config_load(const utility::Config& cfg) {
-  //ischecked = cfg.get<bool>("deep_turbo_custom").value_or(false);
   turbospeed = cfg.get<float>("deep_turbo_value").value_or(1.2f);
   menuSpeed = cfg.get<float>("DeepTurbo.menuSpeed").value_or(1.6f);
-  //shouldMenuSpeedup = cfg.get<bool>("menu_speed_enable").value_or(false);
-  //menuspeed         = cfg.get<float>("menu_speed_value").value_or(1.0f);
-  disableTurbo      = cfg.get<bool>("disable_turbo").value_or(false);
   isSpeedUpMenu = cfg.get<bool>("DeepTurbo.isSpeedUpMenu").value_or(false);
-  m_patch01->toggle(disableTurbo);
 
 }
 void DeepTurbo::on_config_save(utility::Config& cfg) {
-  //cfg.set<bool>("deep_turbo_custom", ischecked);
   cfg.set<float>("deep_turbo_value", turbospeed);
-  //(*cfg.set<bool>("menu_speed_enable", shouldMenuSpeedup);
-  //cfg.set<float>("menu_speed_value", menuspeed);
-  cfg.set<bool>("disable_turbo", disableTurbo);
   cfg.set<bool>("DeepTurbo.isSpeedUpMenu", isSpeedUpMenu);
   cfg.set<float>("DeepTurbo.menuSpeed", menuSpeed);
 }
@@ -144,14 +98,6 @@ void DeepTurbo::on_config_save(utility::Config& cfg) {
 void DeepTurbo::on_draw_ui() {
   ImGui::Text("Game Speed");
   UI::SliderFloat("##Speed slider", &turbospeed, 0.0f, 2.5f, "%.1f");
-  ImGui::Spacing();
-  /*ImGui::Text("Menu And Cutscene Speed"); // this works but only actually sped up pause screen, cutscenes and load screens
-  ImGui::Checkbox("Variable menu/cutscene speed", &shouldMenuSpeedup);
-  UI::SliderFloat("##Menu Speed slider", &menuspeed, 0.0f, 2.5f, "%.1f");*/
-  if (ImGui::Checkbox("Disable turbo writing to allow camera tool to freeze the game", &disableTurbo)) {
-    m_patch01->toggle(disableTurbo);
-  }
-  ImGui::ShowHelpMarker("Enable this before using the camera tool if you want to use its built in freeze function.", 450.0f);
   ImGui::Spacing();
   ImGui::Checkbox("Separate speed for menus", &isSpeedUpMenu);
   if (isSpeedUpMenu)
