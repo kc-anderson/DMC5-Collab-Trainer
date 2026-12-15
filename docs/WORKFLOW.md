@@ -30,7 +30,7 @@
    name and `cat` them into place.
 5. Verify with `sha1sum` on both sides. Only then tell Kris to build.
 
-Last synced rev: **`3ae1ff7`** (2026-12-15, `tu8_18.patch`, v1.23ca-TU8.3 debug). Sync now uses `git apply` of `git diff --binary`
+Last synced rev: **`567c501`** (2026-12-15, `tu8_19.patch`, v1.23ca-TU8.4). Sync now uses `git apply` of `git diff --binary`
 (handles new files) in a scratch git dir on the PC, then `cat` back. The build folder holds only build inputs (no `docs/`,
 `tools/`; its `.github/` copy is stale and unused), so diff with `-- src build_tu8.bat package CMakeLists.txt dependencies`.
 
@@ -51,7 +51,8 @@ which you can read through the bridge. Needs VS 2022 Build Tools with "Desktop d
 ## Game folder state (Kris's PC)
 - Steam DMC5 TU8 (`DevilMayCry5.exe` PE timestamp `0x6A8B9C06`).
 - REFramework nightly `c79beac` (`dinput8.dll`). `openvr_api.dll`/`openxr_loader.dll` were moved out (stops SteamVR launching).
-- `dmc5config.ini`: `TargetPlatform=DirectX12` (required, see STATUS.md).
+- `dmc5config.ini`: `TargetPlatform=DirectX12` (required, see STATUS.md). The game resets it to DirectX11 after a crash;
+  it's outside the folders Claude may edit, so Kris switches it back.
 - `reframework\plugins\sssiyan.dll`: this trainer. `coop_trainer.dll` (Co-op Trainer 1.3.19): Kris moves it in/out for tests.
 - `reframework\autorun\dante_power_chord.lua` + `reframework\data\dante_power_chord.json`: Kris's own mod. **Don't touch.**
 - `Collab Trainer\Configs\`: `AOBList.ini` (pattern address cache; verified at load, stale entries are rescanned),
@@ -61,10 +62,12 @@ which you can read through the bridge. Needs VS 2022 Build Tools with "Desktop d
 ## Logs (read them yourself through the bridge)
 - `Collab Trainer\Log\DMC5_collab_trainer_log.txt`: trainer log, overwritten each launch, flushed per line.
   Large (it lists every type at startup). Grep for `[TU8]`, `TU8Debug`, `Hook`, `error`, `failed`.
-- `Collab Trainer\Log\DMC5_collab_trainer_log.prev.txt` (since TU8.3): the previous launch's trainer log. Kris often
+- `Collab Trainer\Log\DMC5_collab_trainer_log.prev.txt`, `.prev2.txt`, `.prev3.txt` (since TU8.4): the last three
+  launches' trainer logs. `[HookWatch]` lines report hooks whose jump chain changed. Kris often
   relaunches right after a crash, which used to wipe the crash run's log.
 - `Collab Trainer\Log\crash_report.txt` (since TU8.3, append-only): written by the trainer's vectored handler on
-  faults outside normal flow (jump into non-module/NX memory, fault in sssiyan.dll, null-object access from game code).
+  faults outside normal flow (jump into non-module/NX memory, fault in sssiyan.dll). First-chance: an entry doesn't
+  prove the process died (check the logs for what happened next).
   Registers, annotated stack, watched values, and every hook's site bytes / relay destination / return slot.
 - `re2_framework_log.txt` (+ `.prev`): REFramework log. On a crash it has the exception, registers and a symbolised
   stack (frames in `sssiyan.dll` show as `DirectInput8Create + off`: the module has no exports, so the offset is the

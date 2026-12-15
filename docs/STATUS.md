@@ -21,8 +21,17 @@ _Last updated: 2026-12-15 (session 2)._ Update this file at the end of every wor
    jjdcaltcheck site (`+5A66F0` identical to the real TU6 site `+528BA2`). Runtime hook churn exists only in
    ControllerHook (startup) and a lazy BossVergilMoves hook. Options enabled in Kris's run: unknown
    (`DMC5_fw_config.ini` is 0 bytes, so nothing persists between launches; check why).
-   **TU8.3 (debug)** adds `crash_report.txt` (CrashReport.cpp): every hook's site bytes, real relay destination and
-   return slot at the moment of the fault, plus the previous trainer log as `.prev.txt`. Next: Kris's TU8.3 repro.
+   **Second TU8.2 crash (06:40 UTC)**, same signature: RIP = 0, inside `app.PadInput.update` (`+1A4D480`, called from
+   `PadManager.doUpdate` `+1F6824D`), where GameInput's clearhold/clearpress/clearrelease hooks sit (`+1A4D57E/58C/59A`).
+   Both crashes are on GameInput's pad-input hooks. MinHook puts relays for exe hooks at `0x7FF628050xxx`, right below
+   the exe; REFramework logs "Preallocated buffer: 7ff628060f80" next to it. Not in the dumps.
+   **TU8.3 (debug)**: every launch crashed at startup. Cause 1: after a crash the game rewrites `dmc5config.ini` to
+   `TargetPlatform=DirectX11`, and on DX11 `D3D11Hook::unhook()` dereferenced the never-created hooks (fixed in TU8.4).
+   Cause 2 (first TU8.3 launch, still DX12): the new crash handler fired on REFramework's guarded startup probes of game
+   code and listed hooks without the lock while the trainer thread was adding hooks (fixed in TU8.4).
+   **TU8.4**: crash report (execute faults / faults outside modules / in sssiyan only), `[HookWatch]` once-a-second
+   hook-chain verification logging the first change of any hook, 3 generations of trainer logs. Next: Kris's TU8.4
+   repro on DX12.
    Older note: the friend's report had every option off except Turbo.
 0b. **Doppel weapon swap on recall** (Kris wants it; it's in the mod description). Swap code and all fields it uses
    are unchanged on TU8 (PlayerVergilPL.setAction chunk identical to TU6; `weaponS_00` +0x1980 → `WeaponData.Obj`
@@ -39,7 +48,8 @@ _Last updated: 2026-12-15 (session 2)._ Update this file at the end of every wor
 4. CI: `.github/workflows/build.yml` (from upstream) failed on every push (deprecated upload-artifact v2). Fixed to
    checkout/upload-artifact v4, Release, main only, artifact = sssiyan.dll. Deps are vendored, so `.gitmodules` is gone.
 5. DX11 is not supported together with current REFramework (trainer's D3D11 hook refuses to stack on REF's vtable
-   hook, so no crash but no UI). Kris runs DX12.
+   hook, so no crash but no UI; TU8.3 crashed there, fixed in TU8.4). Kris runs DX12. **The game switches itself to
+   DX11 after a crash** (`dmc5config.ini` `TargetPlatform`); after every crash, check it before testing again.
 
 ## Ideas (not started)
 - **Cavaliere – Pedal to the Metal** (Kris, 2026-12-15): a held, steerable Full Throttle ride that chains into
