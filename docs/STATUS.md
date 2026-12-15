@@ -27,6 +27,11 @@ _Last updated: 2026-12-15 (session 2)._ Update this file at the end of every wor
 5. DX11 is not supported together with current REFramework (trainer's D3D11 hook refuses to stack on REF's vtable
    hook, so no crash but no UI). Kris runs DX12.
 
+## Ideas (not started)
+- **Cavaliere – Pedal to the Metal** (Kris, 2026-12-15): a held, steerable Full Throttle ride that chains into
+  Combo B on contact, plus Combo B chaining whenever it connects. Design and initial leads:
+  `docs/ideas/PEDAL-TO-THE-METAL.md`. Optional mod, off by default; start after the port is stable.
+
 ## Remaining work
 Done at the end of session 1 (build `7059128`, version `v1.23ca-TU8.1`, CI green; **not yet tested in game**):
 - Input plumbing: one WndProc hook per window (no more unhooking REFramework on resets); trainer cursor requests
