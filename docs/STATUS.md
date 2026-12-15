@@ -69,7 +69,14 @@ Key facts to verify before writing code:
   (`API::get()->param()->functions->create_script_state()`, plugin API minor 5), then runs a statically linked
   Lua 5.4.3 + sol2 on REFramework's `lua_State`. That only works if REF's Lua build is ABI-compatible, and it needs
   the trainer to export `reframework_plugin_initialize` (ours doesn't use the plugin API at all; REF logs "sssiyan has
-  no reframework_plugin_required_version"). Must check against REF nightly `c79beac`'s Lua version/struct layout.
+  no reframework_plugin_required_version"). **Checked: REF `c79beac`'s dinput8.dll contains Lua 5.4.3**, the same
+  version 1.24h bundles, so the approach is viable (remaining risk: compiler/luaconf differences; scripts only use
+  plain imgui calls, no shared sol usertypes).
+- Plan: L1 = runtime (LuaMod, ImGuiLua, plugin entry with null-safe callbacks, Lua 5.4.3 + sol2 in CMake) + Hold to
+  Mash (no native detours) to prove it; L2 = Breaker Switcher V5 (strip the closure-type lines) + NeoBalrog (verify
+  its detour on TU8, add a cheaton gate); L3 = Lua Doppelganger Weapons as a separate optional mod (gate its two
+  detours), native DoppelWeaponSwitcher stays default. Every type/method name in the scripts checked against the TU8
+  dump before shipping.
 - New hooks needing TU8 verification: NeoBalrog `8B 91 CC 18 00 00 48 85 C0 0F 84 81` (`mov edx,[rcx+18CCh]`),
   LuaDoppel `44 38 BF F0 17 00 00 75 5A` and `80 BA F0 17 00 00 00 48 8B BF` (pl0800 IsDoppel +0x17F0). 1.24 enables
   detours per mod; our FunctionHooks are always live, so those unconditional detours need a cheaton gate.
