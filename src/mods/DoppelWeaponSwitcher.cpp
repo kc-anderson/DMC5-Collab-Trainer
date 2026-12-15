@@ -2,6 +2,10 @@
 #include "DoppelWeaponSwitcher.hpp"
 #include "mods/PlayerTracker.hpp"
 #include "mods/DoppelNoComeBack.hpp"
+#include "CrashReport.hpp"
+#include "TU8Debug.hpp"
+#include <algorithm>
+#include <iterator>
 
 uintptr_t DoppelWeaponSwitcher::updateweapon_jmp_ret{NULL};
 uintptr_t DoppelWeaponSwitcher::resetweapon_jmp_ret{NULL};
@@ -38,6 +42,18 @@ uintptr_t DoppelWeaponSwitcher::weaponresetparameter{NULL};
 uint32_t DoppelWeaponSwitcher::doppelweaponid{0};
 uintptr_t DoppelWeaponSwitcher::doppelweaponparameter{NULL};
 bool justjdcflag = false;
+
+// TU8 port: decision trace for the doppel weapon swap (Kris: recall doesn't update the doppel's weapon).
+// Written by the detours, logged from on_frame when TU8Debug Verbose=1. Counters only; no behaviour change.
+uint32_t dws_tr_doppel_setaction{ 0 }; // updateweapon cheat path reached for the doppel
+uint32_t dws_tr_swap{ 0 };             // ...and swapped
+uint32_t dws_tr_skip_jjdc{ 0 };        // ...skipped: justjdcflag was 1
+uint32_t dws_tr_skip_r14{ 0 };         // ...skipped: r14d was neither -1 nor 0
+uint32_t dws_tr_last_r14{ 0 };
+uint32_t dws_tr_last_vergil_weapon{ 0 };
+uint32_t dws_tr_alt_set{ 0 };          // jjdcaltcheck wrote 1 (BeowulfCharge.isJust)
+uint32_t dws_tr_jjdc_set{ 0 };         // doppeljjdc set the flag (isJudgeMentCutJR)
+uint32_t dws_tr_fix_clear{ 0 };        // fixjdc cleared it (doppel JJdC)
 bool      DoppelWeaponSwitcher::cheaton{NULL};
 // clang-format off
 // only in clang/icl mode on x64, sorry
@@ -64,21 +80,29 @@ static naked void updateweapon_detour() {
             //exit if not doppelganger
             cmp byte ptr [rdi+0x17F0], 0
             je originalcode
+            inc dword ptr [dws_tr_doppel_setaction]
+            mov dword ptr [dws_tr_last_r14], r14d
             //normal vergil
             mov r11, [PlayerTracker::vergilentity]
 
             //don't swap on just judgement cuts
             cmp byte ptr [justjdcflag], 1
             //this confirms doppel is either being summoned or recalled, and prevents it changing on trick
-            je originalcode
+            je skip_jjdc
             cmp r14d, 0xFFFFFFFF
             je swapcondition
             cmp r14d, 0x0
             je swapcondition
+            inc dword ptr [dws_tr_skip_r14]
+            jmp originalcode
+        skip_jjdc:
+            inc dword ptr [dws_tr_skip_jjdc]
             jmp originalcode
         swapcondition:
+            inc dword ptr [dws_tr_swap]
             //weaponid
             mov r12d, [r11+0x1978]
+            mov dword ptr [dws_tr_last_vergil_weapon], r12d
             //doppeljdccharge
             mov r13, [r11+0x1908]
             //weaponmodel
@@ -213,6 +237,9 @@ static naked void fixjdc_detour() {
         mov rax, [DoppelWeaponSwitcher::yamatotype]
         mov rax, [rax]
         mov byte ptr [justjdcflag], 0
+        pushfq // keep the flags exactly as the original detour left them
+        inc dword ptr [dws_tr_fix_clear]
+        popfq
         jmp originalcode2
     originalcode:
         mov rax, [rdx]
@@ -226,6 +253,10 @@ static naked void jjdcaltcheck_detour() {
     __asm {
     validation:
         mov [justjdcflag], al
+        test al, al
+        jz alt_notset
+        inc dword ptr [dws_tr_alt_set]
+    alt_notset:
         movzx ecx, al
         mov rax, [rbx+0x50]
         jmp qword ptr [DoppelWeaponSwitcher::jjdcaltcheck_jmp_ret]
@@ -249,6 +280,9 @@ static naked void doppeljjdc_detour() {
         cmp byte ptr [rdi+0x00001C3D], 00
         je forcejump
         mov [justjdcflag], 1
+        pushfq // the jne at originalcode uses the flags of the cmp above
+        inc dword ptr [dws_tr_jjdc_set]
+        popfq
         jmp originalcode
 
     forcejump:
@@ -610,6 +644,13 @@ std::optional<std::string> DoppelWeaponSwitcher::on_initialize() {
   }
 
   DoppelWeaponSwitcher::doppeljjdc_jmp_jne = doppelonlyjjdcteleport_addr.value();
+  crashreport::watch("DoppelWeaponSwitcher::doppeljjdc_jmp_jne", &DoppelWeaponSwitcher::doppeljjdc_jmp_jne);
+  crashreport::watch("DoppelWeaponSwitcher::doppelonlyjjdc_jmp_call", &DoppelWeaponSwitcher::doppelonlyjjdc_jmp_call);
+  crashreport::watch("DoppelWeaponSwitcher::doppelonlyjjdcteleport_jmp_call", &DoppelWeaponSwitcher::doppelonlyjjdcteleport_jmp_call);
+  crashreport::watch("DoppelWeaponSwitcher s_yamato_vt", &s_yamato_vt);
+  crashreport::watch("DoppelWeaponSwitcher s_beowulf_vt", &s_beowulf_vt);
+  crashreport::watch("DoppelWeaponSwitcher s_forceedge_vt", &s_forceedge_vt);
+  crashreport::watch("DoppelWeaponSwitcher::doppelweaponparameter", &DoppelWeaponSwitcher::doppelweaponparameter);
   // TU8 port: derive the call targets from the call instructions' rel32 instead of fixed distances
   DoppelWeaponSwitcher::doppelonlyjjdc_jmp_call = doppelonlyjjdc_addr.value() + 5 + *(int32_t*)(doppelonlyjjdc_addr.value() + 1);
   DoppelWeaponSwitcher::doppelonlyjjdcteleport_jmp_call = doppelonlyjjdcteleport_addr.value() + 3 + 5 + *(int32_t*)(doppelonlyjjdcteleport_addr.value() + 4);
@@ -717,7 +758,28 @@ static int read_equipped_weapon_info(uintptr_t vergil, uintptr_t* out) {
     }
 }
 
+static void trace_doppel_decisions() {
+    // TU8 port: one line whenever a detour counter moves (Verbose=1 only)
+    static uint32_t last[9]{};
+    static bool last_flag = false;
+    const uint32_t now[9]{ dws_tr_doppel_setaction, dws_tr_swap, dws_tr_skip_jjdc, dws_tr_skip_r14, dws_tr_alt_set,
+        dws_tr_jjdc_set, dws_tr_fix_clear, dws_tr_last_r14, dws_tr_last_vergil_weapon };
+    const bool flag = justjdcflag;
+    if (std::equal(std::begin(now), std::end(now), std::begin(last)) && flag == last_flag) {
+        return;
+    }
+    spdlog::info("[DoppelWeaponSwitcher] trace: doppel setAction {} (swap {}, skip-jjdcflag {}, skip-r14 {}), last r14d {:x}, "
+        "vergil weapon at last swap {}, doppelweaponid {}, justjdcflag {} (set by alt {}, by jjdc {}, cleared {}), cheat {}",
+        now[0], now[1], now[2], now[3], now[7], now[8], DoppelWeaponSwitcher::doppelweaponid, flag ? 1 : 0, now[4], now[5],
+        now[6], DoppelWeaponSwitcher::cheaton ? 1 : 0);
+    std::copy(std::begin(now), std::end(now), std::begin(last));
+    last_flag = flag;
+}
+
 void DoppelWeaponSwitcher::on_frame() {
+    if (tu8debug::verbose()) {
+        trace_doppel_decisions();
+    }
     static bool logged = false;
     if (logged || PlayerTracker::vergilentity == 0) {
         return;
