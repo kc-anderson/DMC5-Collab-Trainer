@@ -30,16 +30,22 @@ _Last updated: 2026-12-15 (session 2)._ Update this file at the end of every wor
    Cause 2 (first TU8.3 launch, still DX12): the new crash handler fired on REFramework's guarded startup probes of game
    code and listed hooks without the lock while the trainer thread was adding hooks (fixed in TU8.4).
    **TU8.4**: crash report (execute faults / faults outside modules / in sssiyan only), `[HookWatch]` once-a-second
-   hook-chain verification logging the first change of any hook, 3 generations of trainer logs. Next: Kris's TU8.4
-   repro on DX12.
+   hook-chain verification logging the first change of any hook, 3 generations of trainer logs.
+   **TU8.4 repro (07:34 UTC):** no crash report, no REFramework dump, no WER record (WER folder empty; read-only
+   access granted), trainer log just stops. `[HookWatch]` saw no hook change before it (only the Steam-overlay hook
+   that REFramework chains at startup). Consistent with the game hanging in our handler (GetModuleHandleEx /
+   GetModuleFileName take the loader lock) rather than crashing. **TU8.5**: handler uses a module snapshot, no
+   loader-lock calls, writes a one-line note first. Asked Kris whether the game froze or closed.
    Older note: the friend's report had every option off except Turbo.
-0b. **Doppel weapon swap on recall** (Kris wants it; it's in the mod description). Swap code and all fields it uses
-   are unchanged on TU8 (PlayerVergilPL.setAction chunk identical to TU6; `weaponS_00` +0x1980 → `WeaponData.Obj`
-   +0x10 → `CommonParameter` +0x300; ChargeChecker `Enable` +0x10 / `state` +0x30; WeaponS enum Yamato 0, Force Edge 1,
-   Beowulf 2). The decision is suspect: `justjdcflag` blocks the swap, is set from `BeowulfCharge.isJust` in
-   `updateDoppel` (only while Beowulf is equipped) and from `isJudgeMentCutJR`, and is cleared only during a doppel
-   JJdC, so it can stay 1 and block every later recall. Alternatively the `r14d == -1/0` summon/recall test doesn't
-   match the d-pad recall. TU8.3 logs `[DoppelWeaponSwitcher] trace:` lines (Verbose=1) to decide.
+0b. **Doppel weapon swap on recall: fixed in TU8.5 (untested).** TU8.4 trace: first summon `r14d 0` → swap; d-pad
+   recalls `r14d 0x0D4D2250` → skipped; full resummons swap. `justjdcflag` never involved. Cause: in
+   `PlayerVergilPL.setAction` (+5BD9E0) r14 is only loaded on the ShotAir (0x7D2) path, otherwise it's the caller's
+   leftover; `comeBackDoppelGanger` doesn't touch r14 (TU6 or TU8), so 1.23ca's `r14d == -1/0` test relied on TU6
+   register allocation. TU8.5 hooks the setAction calls in `generateDoppelGanger` (+5C61F0 +0x426/+0x5F9) and
+   `comeBackDoppelGanger` (+5C7370 +0x222/+0x2EF), sets `dws_spawn_call` around them, and swaps only then (still
+   IsDoppel + JJdC exclusion). Sites verified at init (E8 → +5BD9E0), else the r14 test is kept. Swap mechanics and
+   fields were verified on TU8 (session 2). Assumption to confirm in the trace: the doppel's summon setAction comes
+   through generateDoppelGanger (trace line shows `detection call sites` and the doppel's action id).
 1. **REFramework menu didn't expand (one run on `bb8ac36`); not reproducible on the next launch.** Latent
    candidates if it comes back: the trainer re-creating its WndProc hook on swapchain reset can unhook REF; the trainer's
    `RE_TOGGLE_CURSOR` (WM_APP+1, `l_param=0`) is read by REF as the game's cursor state.

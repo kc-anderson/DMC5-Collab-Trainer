@@ -30,7 +30,7 @@
    name and `cat` them into place.
 5. Verify with `sha1sum` on both sides. Only then tell Kris to build.
 
-Last synced rev: **`567c501`** (2026-12-15, `tu8_19.patch`, v1.23ca-TU8.4). Sync now uses `git apply` of `git diff --binary`
+Last synced rev: **`2acf6fd`** (2026-12-15, `tu8_20.patch`, v1.23ca-TU8.5). Sync now uses `git apply` of `git diff --binary`
 (handles new files) in a scratch git dir on the PC, then `cat` back. The build folder holds only build inputs (no `docs/`,
 `tools/`; its `.github/` copy is stale and unused), so diff with `-- src build_tu8.bat package CMakeLists.txt dependencies`.
 
@@ -60,6 +60,8 @@ which you can read through the bridge. Needs VS 2022 Build Tools with "Desktop d
 - `il2cpp_dump.json` (REFramework type dump of TU8) was produced there; `tools/data/tu8_*.json.gz` were derived from it.
 
 ## Logs (read them yourself through the bridge)
+- `WER` (read-only, `C:\ProgramData\Microsoft\Windows\WER`): Windows Error Reporting records. Granted in session 2 for
+  crashes that leave nothing else; it was empty for the TU8.4 repro.
 - `Collab Trainer\Log\DMC5_collab_trainer_log.txt`: trainer log, overwritten each launch, flushed per line.
   Large (it lists every type at startup). Grep for `[TU8]`, `TU8Debug`, `Hook`, `error`, `failed`.
 - `Collab Trainer\Log\DMC5_collab_trainer_log.prev.txt`, `.prev2.txt`, `.prev3.txt` (since TU8.4): the last three
