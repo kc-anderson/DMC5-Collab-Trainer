@@ -33,7 +33,13 @@ norm() { grep 'error:' "$1" 2>/dev/null | sed -E "s#$2/##; s#:[0-9]+:[0-9]+:#:#"
 status=0
 for f in $tus; do
   log=$(echo "$f" | tr '/' '_').log
-  new=$(diff <(norm "$baseout/$log" "$basedir") <(norm "$newout/$log" "$ROOT") | grep '^>' || true)
+  if [ -f "$basedir/$f" ]; then
+    new=$(diff <(norm "$baseout/$log" "$basedir") <(norm "$newout/$log" "$ROOT") | grep '^>' || true)
+  else
+    # New file, no baseline: count only errors located in the file itself. Errors in shared headers are the
+    # mingw baseline noise every TU has (and are checked through the existing TUs that include them).
+    new=$(norm "$newout/$log" "$ROOT" | grep -F "$f:" | sed 's/^/> /' || true)
+  fi
   if [ -n "$new" ]; then
     status=1; echo "NEW ERRORS in $f:"; echo "$new" | head -40
   else
