@@ -35,17 +35,25 @@ _Last updated: 2026-12-15 (session 2)._ Update this file at the end of every wor
    access granted), trainer log just stops. `[HookWatch]` saw no hook change before it (only the Steam-overlay hook
    that REFramework chains at startup). Consistent with the game hanging in our handler (GetModuleHandleEx /
    GetModuleFileName take the loader lock) rather than crashing. **TU8.5**: handler uses a module snapshot, no
-   loader-lock calls, writes a one-line note first. Asked Kris whether the game froze or closed.
+   loader-lock calls, writes a one-line note first.
+   **TU8.5 repro (08:03 UTC):** Kris: "the game freezes and pops up a crash error I have to click okay on after a
+   few seconds". Again no report, no REFramework dump, no DevilMayCry5 WER entry; trainer log stops mid-frame.
+   **Key finding (re-reading dump 1):** right below rsp sit r15..r8 in exactly the order GameInput's
+   hold/press/release detours push them, values equal to the crash registers. So the detour ran, popped, and
+   `jmp [X_jmp_ret]` read **0**. Dump 2 fits a clear* detour in PadInput.update doing the same. The hook chain was
+   intact (HookWatch), no dll code writes those slots after install → something overwrites the trainer's
+   GameInput statics (dll .data `+6AF7F0..+6AF830` in TU8.2's layout) within a frame. If it writes garbage instead of 0,
+   the jump lands in game code, which TU8.4/8.5's handler ignored (explains the empty report).
+   **TU8.6:** hardware write-watchpoints (DR0-DR3, every thread, TU8Debug `WatchJmpRet=1`) on
+   hold/press/release/clearhold_jmp_ret; each write is logged with the writer's RIP and stack to `crash_report.txt`.
+   The handler also records up to 3 game-code faults after startup. Next: Kris's TU8.6 repro, read the WRITE entries.
    Older note: the friend's report had every option off except Turbo.
-0b. **Doppel weapon swap on recall: fixed in TU8.5 (untested).** TU8.4 trace: first summon `r14d 0` → swap; d-pad
-   recalls `r14d 0x0D4D2250` → skipped; full resummons swap. `justjdcflag` never involved. Cause: in
-   `PlayerVergilPL.setAction` (+5BD9E0) r14 is only loaded on the ShotAir (0x7D2) path, otherwise it's the caller's
-   leftover; `comeBackDoppelGanger` doesn't touch r14 (TU6 or TU8), so 1.23ca's `r14d == -1/0` test relied on TU6
-   register allocation. TU8.5 hooks the setAction calls in `generateDoppelGanger` (+5C61F0 +0x426/+0x5F9) and
-   `comeBackDoppelGanger` (+5C7370 +0x222/+0x2EF), sets `dws_spawn_call` around them, and swaps only then (still
-   IsDoppel + JJdC exclusion). Sites verified at init (E8 → +5BD9E0), else the r14 test is kept. Swap mechanics and
-   fields were verified on TU8 (session 2). Assumption to confirm in the trace: the doppel's summon setAction comes
-   through generateDoppelGanger (trace line shows `detection call sites` and the doppel's action id).
+0b. **Doppel weapon swap on recall** (TU8.6, untested). r14 test was register luck (see git log 2026-12-15). TU8.5's
+   call-site hooks never installed (`generateDoppelGanger`/`comeBackDoppelGanger` missing from the Mod.hpp TU8 table;
+   lesson: anything using `find_method_addr` needs its table entry, and the syntax gate can't see that). TU8.5 trace:
+   the doppel's own setAction action ids are summon 47 `CreateDoppel`, recall 45 `ComeBackDoppel`, destroy 49
+   `DestroyDoppel` (enum `app.PlayerVergilPL.Actions`). TU8.6 swaps when the doppel's action (esi) is 45..48; JJdC
+   exclusion unchanged; no extra hooks.
 1. **REFramework menu didn't expand (one run on `bb8ac36`); not reproducible on the next launch.** Latent
    candidates if it comes back: the trainer re-creating its WndProc hook on swapchain reset can unhook REF; the trainer's
    `RE_TOGGLE_CURSOR` (WM_APP+1, `l_param=0`) is read by REF as the game's cursor state.

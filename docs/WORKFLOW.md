@@ -30,7 +30,7 @@
    name and `cat` them into place.
 5. Verify with `sha1sum` on both sides. Only then tell Kris to build.
 
-Last synced rev: **`2acf6fd`** (2026-12-15, `tu8_20.patch`, v1.23ca-TU8.5). Sync now uses `git apply` of `git diff --binary`
+Last synced rev: **`95b8b86`** (2026-12-15, `tu8_21.patch`, v1.23ca-TU8.6). Sync now uses `git apply` of `git diff --binary`
 (handles new files) in a scratch git dir on the PC, then `cat` back. The build folder holds only build inputs (no `docs/`,
 `tools/`; its `.github/` copy is stale and unused), so diff with `-- src build_tu8.bat package CMakeLists.txt dependencies`.
 
@@ -86,6 +86,7 @@ bridge between Kris's test runs, so bisect steps need no rebuild.
 | `ControllerHookMode=0/1/2` | 0 normal, 1 call the game function only, 2 hotkeys but never modify pad data |
 | `DisableDInputHook=1` | don't install the DInput `GetDeviceState` hook (keyboard hotkeys come from the polling fallback) |
 | `Verbose=1` | input/UI diagnostics (`[ControllerHook]`, `[DInputHook]`, `[KeyBinder]`, `[TU8] poll/key down/UI/heartbeat`). Off by default since `TU8.1`. |
+| `WatchJmpRet=1` | (TU8.6) hardware write-watchpoints on GameInput's hold/press/release/clearhold return slots; writes logged to `crash_report.txt` |
 | `SkipMods=A,B` | don't initialise these mods (names as in the log). Skipping core mods (InputSystem, PlayerTracker, GameplayStateTracker) may crash the game. |
 
 ## Test protocol with Kris
