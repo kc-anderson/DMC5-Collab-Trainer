@@ -52,7 +52,7 @@ logic is identical to 1.23ca's (inside AllOrNothing's detour).
 
 **(2)+(3) Lua: next.** Research notes (session 2 subagent, not yet verified line by line) in the session-2 log below.
 Key facts to verify before writing code:
-- 1.24's `LuaMod` does **not** run its own Lua VM: it asks REFramework for a script state through the plugin API
+- (Verified in 1.24h source: `LuaMod.hpp:24`, `Main.cpp:77`, `dependencies/lua` = 5.4.3.) 1.24's `LuaMod` does **not** run its own Lua VM: it asks REFramework for a script state through the plugin API
   (`API::get()->param()->functions->create_script_state()`, plugin API minor 5), then runs a statically linked
   Lua 5.4.3 + sol2 on REFramework's `lua_State`. That only works if REF's Lua build is ABI-compatible, and it needs
   the trainer to export `reframework_plugin_initialize` (ours doesn't use the plugin API at all; REF logs "sssiyan has
