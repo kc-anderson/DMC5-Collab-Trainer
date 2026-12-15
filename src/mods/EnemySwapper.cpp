@@ -98,8 +98,13 @@ void EnemySwapper::on_draw_ui() {
             uniqStr = EnemyData::EnemyNames[i];
         }
 
-        if (ImGui::Selectable(uniqStr.c_str(), state, ImGuiSelectableFlags_AllowDoubleClick))
-            _swapSettings[i]->swapId = EnemyData::indx_to_id(_selectedCbIndex);
+        // from upstream 1.24 (0909e5a): double-click resets this entry to itself
+        if (ImGui::Selectable(uniqStr.c_str(), state, ImGuiSelectableFlags_AllowDoubleClick)) {
+            if (ImGui::IsMouseDoubleClicked(0))
+                set_swapper_setting(i, i);
+            else
+                _swapSettings[i]->swapId = EnemyData::indx_to_id(_selectedCbIndex);
+        }
         else
             index = i;
         ImGui::PopStyleColor(2);
@@ -112,7 +117,7 @@ void EnemySwapper::on_draw_ui() {
     ImGui::Spacing();
     ImGui::Separator();
 
-    ImGui::TextWrapped(EnemyData::EnemyNames[index]);
+    ImGui::TextWrapped("Swap selections to enemy:"); // from upstream 1.24: the old label showed a misleading name
     uniqComboStr = "##SwapToCustom";
     ImGui::Combo(uniqComboStr.c_str(), &_selectedCbIndex, EnemyData::EnemyNames.data(), EnemyData::EnemyNames.size(), 20);
     ImGui::Spacing();

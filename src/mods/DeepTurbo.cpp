@@ -30,6 +30,10 @@ static naked void detour2() {
         jmp code
 
     cheatcode:
+        // from upstream 1.24 (dfe1968, "speedy cutscenes fix"): never apply turbo during cutscenes; 1.23ca only
+        // checked this on the menu-speed path
+        cmp byte ptr [GameplayStateTracker::isCutscene], 1
+        je code
         cmp byte ptr [DeepTurbo::isSpeedUpMenu], 1
         je menucheck
         xor byte ptr [state], 0

@@ -9,6 +9,7 @@ Read in this order before doing anything:
 2. `docs/WORKFLOW.md`: how code gets from this repo to Kris's PC, how he builds/tests, where logs are.
 3. `docs/PORTING-TU8.md`: everything learned about TU6→TU8 (addresses, rules, per-mod changes).
 4. `docs/TOOLING.md`: the binary-diffing/analysis scripts in `tools/` and how to rerun them.
+5. `docs/UPSTREAM-1.24-TRIAGE.md`: which upstream 1.24h fixes are applied, skipped or open.
 
 ## Kris's rules (non-negotiable)
 - Be direct, no flattery.

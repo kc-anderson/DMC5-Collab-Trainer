@@ -51,7 +51,12 @@ rem ---- assemble a Fluffy Mod Manager test package next to the original 1.23ca 
 set "SRCPKG=%~dp0..\DMC5 Trainer"
 set "TESTPKG=%~dp0..\DMC5 Trainer TU8 test"
 if exist "!SRCPKG!\modinfo.ini" (
-  robocopy "!SRCPKG!" "!TESTPKG!" /E /NFL /NDL /NJH /NJS /XF AOBList.ini sssiyan.dll modinfo.ini
+  rem The 1.23ca package also replaces Dante's default costume with a Bayonetta-style skin: body mesh, textures, the
+  rem dirt-variant materials and the player-select portrait. Not part of the trainer: excluded from the package.
+  robocopy "!SRCPKG!" "!TESTPKG!" /E /NFL /NDL /NJH /NJS /XF AOBList.ini sssiyan.dll modinfo.ini /XD pl0100_dante pl0130_dante_dirt pl0131_dante_middirt ui2100
+  for %%D in ("natives\x64\character\player\pl0100_dante" "natives\x64\character\player\pl0130_dante_dirt" "natives\x64\character\player\pl0131_dante_middirt" "natives\x64\ui\gui\ui2100") do (
+    if exist "!TESTPKG!\%%~D" rmdir /s /q "!TESTPKG!\%%~D"
+  )
   copy /y "build64\fluffymod\reframework\plugins\sssiyan.dll" "!TESTPKG!\reframework\plugins\sssiyan.dll" >nul
   if exist "package\README-TU8.txt" copy /y "package\README-TU8.txt" "!TESTPKG!\README-TU8.txt" >nul
   > "!TESTPKG!\modinfo.ini" (

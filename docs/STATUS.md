@@ -27,6 +27,9 @@ Done at the end of session 1 (build `7059128`, version `v1.23ca-TU8.1`, CI green
   pick was wrong.
 - EnemyFixes Cerberus thunder-wave fix ported (comiss/cmovbe codegen).
 - AssetSwapper ported (all 6 hooks resolve on TU8).
+After that: 1.24h fixes triaged (`docs/UPSTREAM-1.24-TRIAGE.md`; 3 applied). The Bayonetta Dante skin shipped in
+the 1.23ca package (pl0100/pl0130/pl0131 Dante body + ui2100 player-select portrait) is excluded from the test package
+by `build_tu8.bat`.
 Next: Kris/friend test reports. Specifically verify AssetSwapper (costume swap list in the costume select screen),
 Cerberus fight with Enemy Fixes on, doppel JCE/weapon switching.
 
