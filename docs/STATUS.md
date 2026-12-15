@@ -74,8 +74,9 @@ Key facts to verify before writing code:
   plain imgui calls, no shared sol usertypes).
 - Plan: L1 = runtime (LuaMod, ImGuiLua, plugin entry with null-safe callbacks, Lua 5.4.3 + sol2 in CMake) + Hold to
   Mash (no native detours) to prove it; L2 = Breaker Switcher V5 (strip the closure-type lines) + NeoBalrog (verify
-  its detour on TU8, add a cheaton gate); L3 = Lua Doppelganger Weapons as a separate optional mod (gate its two
-  detours), native DoppelWeaponSwitcher stays default. Every type/method name in the scripts checked against the TU8
+  its detour on TU8, add a cheaton gate). **Lua Doppelganger Weapons dropped** (Kris, 2026-12-15): 1.24h's
+  LuaDoppelWeaponSwitcher has the identical description; it's a Lua rewrite of the same feature, broke weapon
+  switching for Kris on 1.24, and the native one now works on TU8 (recall swap + JJC fixed). Every type/method name in the scripts checked against the TU8
   dump before shipping.
 - New hooks needing TU8 verification: NeoBalrog `8B 91 CC 18 00 00 48 85 C0 0F 84 81` (`mov edx,[rcx+18CCh]`),
   LuaDoppel `44 38 BF F0 17 00 00 75 5A` and `80 BA F0 17 00 00 00 48 8B BF` (pl0800 IsDoppel +0x17F0). 1.24 enables
