@@ -1,5 +1,6 @@
 
 #include "GameInput.hpp"
+#include "CrashReport.hpp"
 #include "mods/PlayerTracker.hpp"
 #include "mods/BreakerSwitcher.hpp"
 #include "mods/HoldToMash.hpp"
@@ -355,6 +356,7 @@ std::optional<std::string> GameInput::on_initialize() {
   auto release_addr         = m_patterns_cache->find_addr(base, "85 AB 94 00 00 00");
   auto releasewhenheld_addr = m_patterns_cache->find_addr(base, "85 73 3C 75 03");
   auto clearrelease_addr    = m_patterns_cache->find_addr(base, "45 89 66 44 48 8B 46 50");
+  crashreport::watch("GameInput::validcontrols", &GameInput::validcontrols); // TU8 port: crash report context
   if (!validcontrol_addr) 
     return "Unable to find ValidControl pattern.";
    if (!hold_addr)

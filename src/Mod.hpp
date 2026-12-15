@@ -436,6 +436,7 @@ public:
 		else {
 			*ret = hook->get_original();
 		}
+		hook->set_ret_slot(ret); // TU8 port: checked by the crash report
 		return true;
 	}
 
@@ -459,6 +460,7 @@ public:
 		else {
 			*ret = hook->get_original();
 		}
+		hook->set_ret_slot(ret); // TU8 port: checked by the crash report
 		return true;
 	}
 

@@ -23,6 +23,7 @@
 #include "utility/Module.hpp"
 
 #include "ExceptionHandler.hpp"
+#include "CrashReport.hpp"
 
 #include "Mod.hpp"
 #include "Mods.hpp"
@@ -66,11 +67,20 @@ ModFramework::ModFramework()
     ::CreateDirectory(path(KEYBIND_CONFIG_FILENAME).parent_path().string().c_str(), nullptr);
     ::CreateDirectory(path(AOB_LIST_FILENAME).parent_path().string().c_str(), nullptr);
 
+    // TU8 port: keep the previous session's log. Kris relaunches after a crash, and the log is truncated on start.
+    {
+        std::string prev{ LOG_FILENAME };
+        const auto dot = prev.rfind(".txt");
+        prev = (dot == std::string::npos) ? prev + ".prev" : prev.substr(0, dot) + ".prev.txt";
+        ::CopyFileA(LOG_FILENAME, prev.c_str(), FALSE);
+    }
     m_logger = spdlog::basic_logger_mt("Collab Trainer", LOG_FILENAME, true);
 
     spdlog::set_default_logger(m_logger);
     spdlog::flush_on(spdlog::level::info);
     spdlog::info(LOG_ENTRY);
+    spdlog::info("Version {}", TRAINER_VERSION_STR);
+    crashreport::install(TRAINER_VERSION_STR); // TU8 port: see CrashReport.hpp
 
     // Initialize the pattern manager
     Mod::m_patterns_cache = std::make_unique<InitPatternsManager>(AOB_LIST_FILENAME, "IsUsingPatternsList");

@@ -60,6 +60,21 @@ public:
     static void set_current_owner(const void* owner) { s_current_owner = owner; }
     static void remove_all_owned_by(const void* owner);
 
+    // TU8 port: crash diagnostics (CrashReport.cpp). install_hook_* records the detour's return slot so a crash
+    // report can show whether it still holds the value written at install time.
+    void set_ret_slot(uintptr_t* slot) { m_ret_slot = slot; m_ret_expected = slot ? *slot : 0; }
+    uintptr_t target() const { return m_target; }
+    uintptr_t destination() const { return m_destination; }
+    const void* owner() const { return m_owner; }
+    const uintptr_t* ret_slot() const { return m_ret_slot; }
+    uintptr_t ret_expected() const { return m_ret_expected; }
+    // Crash-time iteration: takes the registry lock only if it is free (the crashing thread may hold it).
+    template <typename F> static void for_each_hook_crash(F&& f) {
+        const bool locked = s_registry_mutex.try_lock();
+        for (auto* h : s_registry) { f(*h); }
+        if (locked) { s_registry_mutex.unlock(); }
+    }
+
 private:
     uintptr_t m_target{ 0 };
     uintptr_t m_destination{ 0 };
@@ -72,6 +87,8 @@ private:
     std::recursive_mutex m_hook_mutex;
 
     const void* m_owner{ nullptr };
+    uintptr_t* m_ret_slot{ nullptr };
+    uintptr_t m_ret_expected{ 0 };
     inline static const void* s_current_owner = nullptr;
     inline static std::recursive_mutex s_registry_mutex;
     inline static std::vector<FunctionHook*> s_registry;

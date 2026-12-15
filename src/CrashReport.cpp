@@ -1,0 +1,223 @@
+#include <windows.h>
+#include <cstdio>
+#include <cstdarg>
+#include <cstring>
+
+#include "utility/FunctionHook.hpp"
+#include "Mod.hpp"
+#include "CrashReport.hpp"
+
+// See CrashReport.hpp. Everything here runs inside a vectored exception handler on the faulting thread, so it
+// avoids the heap, spdlog and locks it might already hold: fixed buffers, snprintf, WriteFile.
+
+namespace {
+    const char* g_version = "?";
+    HMODULE g_self = nullptr;
+    volatile LONG g_reports = 0;
+    constexpr LONG MAX_REPORTS = 6;
+
+    struct Watched { const char* name; const uintptr_t* value; };
+    Watched g_watched[64]{};
+    volatile LONG g_watched_count = 0;
+
+    char g_buf[1 << 17];
+    size_t g_len = 0;
+
+    void w(const char* fmt, ...) {
+        if (g_len >= sizeof(g_buf) - 1) return;
+        va_list ap;
+        va_start(ap, fmt);
+        const int n = _vsnprintf_s(g_buf + g_len, sizeof(g_buf) - g_len, _TRUNCATE, fmt, ap);
+        va_end(ap);
+        if (n > 0) g_len += (size_t)n; else g_len = sizeof(g_buf) - 1;
+    }
+
+    bool readable(uintptr_t p, size_t n) {
+        if (p < 0x10000) return false;
+        MEMORY_BASIC_INFORMATION mbi{};
+        if (!VirtualQuery((LPCVOID)p, &mbi, sizeof(mbi))) return false;
+        if (mbi.State != MEM_COMMIT) return false;
+        if (mbi.Protect & (PAGE_NOACCESS | PAGE_GUARD)) return false;
+        return p + n <= (uintptr_t)mbi.BaseAddress + mbi.RegionSize;
+    }
+
+    HMODULE module_of(uintptr_t a) {
+        HMODULE m = nullptr;
+        if (a < 0x10000) return nullptr;
+        GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+            (LPCSTR)a, &m);
+        return m;
+    }
+
+    // "DevilMayCry5.exe+1A4BC30", or "" when the address is not inside a module
+    const char* sym(uintptr_t a, char* out, size_t n) {
+        out[0] = 0;
+        const HMODULE m = module_of(a);
+        if (!m) return out;
+        char path[MAX_PATH]{};
+        GetModuleFileNameA(m, path, MAX_PATH);
+        const char* base = strrchr(path, '\\');
+        base = base ? base + 1 : path;
+        _snprintf_s(out, n, _TRUNCATE, "%s+%llX", base, (unsigned long long)(a - (uintptr_t)m));
+        return out;
+    }
+
+    void flush_to_file() {
+        char path[MAX_PATH]{};
+        GetModuleFileNameA(nullptr, path, MAX_PATH);
+        char* slash = strrchr(path, '\\');
+        if (slash) slash[1] = 0;
+        strcat_s(path, "Collab Trainer\\Log\\crash_report.txt");
+        const HANDLE f = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_ALWAYS,
+            FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (f == INVALID_HANDLE_VALUE) return;
+        DWORD written = 0;
+        WriteFile(f, g_buf, (DWORD)g_len, &written, nullptr);
+        FlushFileBuffers(f);
+        CloseHandle(f);
+    }
+
+    void report_hooks() {
+        w("\n-- trainer hooks (site bytes / where the site really jumps / return slot) --\n");
+        unsigned total = 0, bad = 0;
+        FunctionHook::for_each_hook_crash([&](const FunctionHook& h) {
+            ++total;
+            char s1[160], s2[160];
+            const uintptr_t t = h.target();
+            const char* owner = "?";
+            char ownerbuf[96];
+            if (h.owner()) {
+                const auto name = static_cast<const Mod*>(h.owner())->get_name();
+                _snprintf_s(ownerbuf, sizeof(ownerbuf), _TRUNCATE, "%.*s", (int)name.size(), name.data());
+                owner = ownerbuf;
+            }
+            if (t == 0) {
+                w("  [%s] removed/invalid hook object\n", owner);
+                return;
+            }
+            const char* status = "ok";
+            uintptr_t relay = 0, final_dest = 0;
+            unsigned char b[8]{};
+            if (!readable(t, 8)) {
+                status = "SITE UNREADABLE";
+            } else {
+                memcpy(b, (const void*)t, 8);
+                if (b[0] != 0xE9) {
+                    status = "SITE NOT PATCHED";
+                } else {
+                    relay = t + 5 + *(const int32_t*)(t + 1);
+                    if (!readable(relay, 14)) {
+                        status = "RELAY UNREADABLE";
+                    } else {
+                        const auto* r = (const unsigned char*)relay;
+                        if (r[0] == 0xFF && r[1] == 0x25 && *(const int32_t*)(relay + 2) == 0) {
+                            final_dest = *(const uintptr_t*)(relay + 6);
+                        } else {
+                            final_dest = relay; // direct jump to the detour (no relay)
+                        }
+                        if (final_dest != h.destination()) status = "DEST MISMATCH";
+                    }
+                }
+            }
+            const uintptr_t* slot = h.ret_slot();
+            const uintptr_t ret_now = slot ? *slot : 0;
+            const bool ret_bad = slot && ret_now != h.ret_expected();
+            if (strcmp(status, "ok") != 0 || ret_bad || (slot && ret_now == 0)) ++bad;
+            w("  %-28s %-26s %02X %02X %02X %02X %02X %02X %02X %02X  relay=%llX dest=%llX (detour %llX) %s",
+                owner, sym(t, s1, sizeof(s1)), b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7],
+                (unsigned long long)relay, (unsigned long long)final_dest, (unsigned long long)h.destination(), status);
+            if (slot) {
+                w("  ret=%llX %s%s", (unsigned long long)ret_now, sym(ret_now, s2, sizeof(s2)),
+                    ret_bad ? "  RET CHANGED" : (ret_now == 0 ? "  RET NULL" : ""));
+            }
+            w("\n");
+        });
+        w("  %u hooks, %u with problems\n", total, bad);
+    }
+
+    void write_report(EXCEPTION_POINTERS* ep) {
+        g_len = 0;
+        const auto* er = ep->ExceptionRecord;
+        const auto* c = ep->ContextRecord;
+        char s[160];
+        SYSTEMTIME st{};
+        GetLocalTime(&st);
+        w("\n==== crash report %04u-%02u-%02u %02u:%02u:%02u.%03u  trainer %s  thread %lu  (first-chance) ====\n",
+            st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds, g_version,
+            GetCurrentThreadId());
+        w("code %08lX at %llX %s", er->ExceptionCode, (unsigned long long)(uintptr_t)er->ExceptionAddress,
+            sym((uintptr_t)er->ExceptionAddress, s, sizeof(s)));
+        if (er->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && er->NumberParameters >= 2) {
+            const auto kind = er->ExceptionInformation[0];
+            w("  (%s %llX)", kind == 8 ? "execute" : kind == 1 ? "write" : "read",
+                (unsigned long long)er->ExceptionInformation[1]);
+        }
+        w("\n");
+#define REG(n) w("%-4s %016llX %s\n", #n, (unsigned long long)c->n, sym(c->n, s, sizeof(s)))
+        REG(Rip); REG(Rsp); REG(Rax); REG(Rbx); REG(Rcx); REG(Rdx); REG(Rsi); REG(Rdi); REG(Rbp);
+        REG(R8); REG(R9); REG(R10); REG(R11); REG(R12); REG(R13); REG(R14); REG(R15);
+#undef REG
+        w("EFlags %08lX\n", c->EFlags);
+
+        w("\n-- stack (module addresses annotated) --\n");
+        for (int i = 0; i < 96; ++i) {
+            const uintptr_t p = c->Rsp + i * 8;
+            if (!readable(p, 8)) { w("  rsp+%03X unreadable\n", i * 8); break; }
+            const uintptr_t v = *(const uintptr_t*)p;
+            sym(v, s, sizeof(s));
+            if (i < 16 || s[0]) w("  rsp+%03X %016llX %s\n", i * 8, (unsigned long long)v, s);
+        }
+
+        const LONG nw = g_watched_count < 64 ? g_watched_count : 64;
+        if (nw > 0) {
+            w("\n-- watched values --\n");
+            for (LONG i = 0; i < nw; ++i) {
+                const uintptr_t v = g_watched[i].value ? *g_watched[i].value : 0;
+                w("  %-40s %016llX %s\n", g_watched[i].name, (unsigned long long)v, sym(v, s, sizeof(s)));
+            }
+        }
+
+        report_hooks();
+        flush_to_file();
+    }
+
+    LONG CALLBACK veh(EXCEPTION_POINTERS* ep) {
+        const auto* er = ep->ExceptionRecord;
+        const DWORD code = er->ExceptionCode;
+        if (code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_ILLEGAL_INSTRUCTION &&
+            code != EXCEPTION_PRIV_INSTRUCTION) {
+            return EXCEPTION_CONTINUE_SEARCH;
+        }
+        const uintptr_t at = (uintptr_t)er->ExceptionAddress;
+        const HMODULE m = module_of(at);
+        const bool exec = code == EXCEPTION_ACCESS_VIOLATION && er->NumberParameters >= 2 &&
+            er->ExceptionInformation[0] == 8;
+        const bool null_data = code == EXCEPTION_ACCESS_VIOLATION && er->NumberParameters >= 2 &&
+            er->ExceptionInformation[1] < 0x10000 && m == GetModuleHandleA(nullptr);
+        if (!(exec || m == nullptr || m == g_self || null_data)) {
+            return EXCEPTION_CONTINUE_SEARCH;
+        }
+        if (InterlockedIncrement(&g_reports) > MAX_REPORTS) {
+            return EXCEPTION_CONTINUE_SEARCH;
+        }
+        write_report(ep);
+        return EXCEPTION_CONTINUE_SEARCH;
+    }
+}
+
+void crashreport::watch(const char* name, const uintptr_t* value) {
+    const LONG i = InterlockedIncrement(&g_watched_count) - 1;
+    if (i < 64) {
+        g_watched[i] = { name, value };
+    }
+}
+
+void crashreport::install(const char* version) {
+    static bool installed = false;
+    if (installed) return;
+    installed = true;
+    g_version = version;
+    GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+        (LPCSTR)&crashreport::install, &g_self);
+    AddVectoredExceptionHandler(1, veh);
+}

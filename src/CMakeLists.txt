@@ -361,6 +361,8 @@ set(FRAMEWORK_SRC
     InitPatternsManager.hpp
 	ExceptionHandler.hpp
 	ExceptionHandler.cpp
+	CrashReport.hpp
+	CrashReport.cpp
 )
 
 set(LISTEDITOR_SRC
