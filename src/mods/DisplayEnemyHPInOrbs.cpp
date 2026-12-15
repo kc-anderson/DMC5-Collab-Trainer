@@ -52,13 +52,13 @@ std::optional<std::string> DisplayEnemyHPInOrbs::on_initialize() {
   set_up_hotkey();
 
   auto base = g_framework->get_module().as<HMODULE>(); // note HMODULE
-  auto addr = m_patterns_cache->find_addr(base, "8B 6A 78 EB 02");
-  DisplayEnemyHPInOrbs::jmp_cont = m_patterns_cache->find_addr(base, "44 8B 05 ? ? ? ? 48 63 CD 49").value(); // TU8: DevilMayCry5.exe+249859C
-  // DisplayEnemyHPInOrbs::jmp_cont = (base + 0x02494A0C); // ?? 
-
+  auto addr = m_patterns_cache->find_addr(base, "8B 6A 78 EB 02"); // mov ebp,[rdx+78h]; jmp +2 (TU8: +2498595)
   if (!addr) {
     return "Unable to find DisplayEnemyHPInOrbs pattern.";
   }
+  // Continue where the game's own `jmp short` goes (upstream 1.24h computes addr+7). Taken from the rel8 at addr+3
+  // (PORTING-TU8 rule 3) instead of 1.23ca's second, rip-relative-operand pattern. TU8: +249859C, same as before.
+  DisplayEnemyHPInOrbs::jmp_cont = addr.value() + 5 + *(int8_t*)(addr.value() + 4);
 
   if (!install_hook_absolute(addr.value(), m_function_hook, &detour, &jmp_ret, 5)) {
     //  return a error string in case something goes wrong
