@@ -8,15 +8,29 @@ _Last updated: 2026-12-15 (session 2)._ Update this file at the end of every wor
 - No gameplay feature has been verified in game yet. Input is still being fixed (see open issues).
 
 ## Open issues (in priority order)
-0. **Crash: Just Judgement Cut with Doppelganger** (friend's report, Dec 15). Session 2: no repro run yet (the PC's
-   newest logs/dumps predate the `faabd1c` build). Waiting for Kris's run on the current build. Every option except Turbo was disabled.
-   Unknown which build the friend had, and no logs yet. Checked statically: all 16 DoppelWeaponSwitcher hook sites
-   match TU6 instruction for instruction, including the registers/fields the detours read around them (`r13+0x17F0`,
-   `rdi+0x1C3D`, `rdi+0x18B0`). If the friend's build is older than `bb8ac36`, the naked-asm `call [abs32]` bug is the
-   prime suspect. Next: Kris reproduces on the current build (Vergil, doppel out, JJC), then read
-   `re2_framework_log.txt` + the trainer log + `Collab Trainer\Log\collabtrainer_crash.dmp`.
-   Same report: the doppel spawns with the weapon held at summon time; resummoning (d-pad) doesn't swap it. The friend
-   isn't sure that ever worked, so low priority.
+0. **Crash: Just Judgement Cut with Doppelganger.** Kris reproduced it on TU8.2 (2026-12-15 06:17 UTC). His relaunch
+   overwrote both logs; only `reframework_crash.dmp` survived (REFramework replaces our unhandled-exception filter).
+   Dump facts: execute AV at **RIP = 0**, stack balanced inside `app.PadInput.checkButton` (TU8 `+1A4BBA0`, called
+   from `PadInput.update` `+1A4DE1B`; return address at rsp+0x28 = after `push rdi; sub rsp,20h`). Registers match
+   the point right after `mov rax,[rdi+50h]; mov rcx,[rax+18h]` (rcx = 0) before GameInput's **press** (`+1A4BC30`) or
+   **release** (`+1A4BCB0`) hook. So either the hook's jump into its MinHook relay, or the detour's final
+   `jmp [press_jmp_ret]`/`jmp [release_jmp_ret]`, went to 0. `[rsp]` = 0x3C888889 (1/60f), i.e. a jmp, not a call.
+   Ruled out statically: GameInput detours (balanced, flags preserved, correct RIP-relative operands in the built dll),
+   overflow of GameInput's arrays into the jmp_ret statics (layout at dll `+6AF7F0..+6AFA20`, all writes bounded),
+   DoppelWeaponSwitcher JJdC targets (`jne +38h` lands on the teleport hook `+455941`; call targets from rel32),
+   jjdcaltcheck site (`+5A66F0` identical to the real TU6 site `+528BA2`). Runtime hook churn exists only in
+   ControllerHook (startup) and a lazy BossVergilMoves hook. Options enabled in Kris's run: unknown
+   (`DMC5_fw_config.ini` is 0 bytes, so nothing persists between launches; check why).
+   **TU8.3 (debug)** adds `crash_report.txt` (CrashReport.cpp): every hook's site bytes, real relay destination and
+   return slot at the moment of the fault, plus the previous trainer log as `.prev.txt`. Next: Kris's TU8.3 repro.
+   Older note: the friend's report had every option off except Turbo.
+0b. **Doppel weapon swap on recall** (Kris wants it; it's in the mod description). Swap code and all fields it uses
+   are unchanged on TU8 (PlayerVergilPL.setAction chunk identical to TU6; `weaponS_00` +0x1980 → `WeaponData.Obj`
+   +0x10 → `CommonParameter` +0x300; ChargeChecker `Enable` +0x10 / `state` +0x30; WeaponS enum Yamato 0, Force Edge 1,
+   Beowulf 2). The decision is suspect: `justjdcflag` blocks the swap, is set from `BeowulfCharge.isJust` in
+   `updateDoppel` (only while Beowulf is equipped) and from `isJudgeMentCutJR`, and is cleared only during a doppel
+   JJdC, so it can stay 1 and block every later recall. Alternatively the `r14d == -1/0` summon/recall test doesn't
+   match the d-pad recall. TU8.3 logs `[DoppelWeaponSwitcher] trace:` lines (Verbose=1) to decide.
 1. **REFramework menu didn't expand (one run on `bb8ac36`); not reproducible on the next launch.** Latent
    candidates if it comes back: the trainer re-creating its WndProc hook on swapchain reset can unhook REF; the trainer's
    `RE_TOGGLE_CURSOR` (WM_APP+1, `l_param=0`) is read by REF as the game's cursor state.

@@ -8,6 +8,7 @@
   followed; pass the key TUs explicitly when you touch a widely included header
   (`src/Mods.cpp src/ModFramework.cpp` plus a few mods).
 - `syncheck.sh <root> <out> files...`: the raw checker. `setup_shim.sh`: case-matching Windows header symlinks.
+- New `.cpp` files (absent at `base-rev`) have no baseline: only errors located in the file itself count.
 - It catches syntax, type and name errors. It does **not** catch link errors, MSVC/clang-cl-specific issues, or
   naked-asm problems. The real build is Kris's `build_tu8.bat`; read `build_log.txt` through the bridge when it fails.
 
@@ -56,3 +57,11 @@ F = json.load(gzip.open('tools/data/tu8_fields.json.gz'))     # {type: {field: o
 2. For a trainer frame: stage the built dll, find the containing function via `.pdata`, and identify it from the
    strings/format strings it references (a log message is usually enough).
 3. For a game frame: disassemble the TU8 exe there; `tu8_methods` gives the managed method name if it's one.
+
+## Reading a crash dump (`reframework_crash.dmp`)
+`pip install minidump`. `MinidumpFile.parse(path)`: `exception.exception_records[0]` has the code, address and
+`ThreadContext` (parse with `minidump.streams.ContextStream.CONTEXT`); `get_reader().get_buffered_reader()` reads the
+saved stack (stay inside one memory segment). REFramework's dumps hold stacks and ~0x100 bytes around each thread's RIP,
+not module data, so trainer statics are not in them; that's what `crash_report.txt` is for. Name game frames with
+`tools/data/tu8_methods.json.gz` (bisect on the RVA). The built dll's detours can be found by their byte shape
+(capstone over `.text`) to map the dll's own statics.
