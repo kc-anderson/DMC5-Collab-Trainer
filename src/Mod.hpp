@@ -361,6 +361,20 @@ public:
 		return known;
 	}
 
+	// TU8 port: target of a relative jump/call, from the instruction's own displacement (PORTING rule 3).
+	// disp_addr: address of the rel8/rel32, next_insn: address of the following instruction. Must run before a hook
+	// covers those bytes: refuses (nullopt) if a trainer hook's jmp already overlaps them. TU8.1-TU8.6 read several
+	// displacements after hooking, i.e. MinHook's jmp bytes (DoppelWeaponSwitcher JJdC calls -> the JJC crash).
+	static std::optional<uintptr_t> rel_target(uintptr_t disp_addr, int disp_size, uintptr_t next_insn) {
+		if (FunctionHook::patched_bytes(disp_addr, (size_t)disp_size)) {
+			spdlog::error("[TU8] rel_target: displacement at {:x} is already overwritten by a hook",
+				disp_addr - (uintptr_t)GetModuleHandle(nullptr));
+			return std::nullopt;
+		}
+		const int64_t disp = disp_size == 1 ? *(const int8_t*)disp_addr : *(const int32_t*)disp_addr;
+		return next_insn + disp;
+	}
+
 	static std::optional<uintptr_t> find_method_addr(std::string_view type_name, std::string_view method) {
 		struct Entry { std::string_view type, method; uint32_t rva; };
 		static constexpr Entry table[] = {
@@ -425,18 +439,21 @@ public:
 		printf("Installing offset hook at location: %p\n", location);
 #endif
 		hook = std::make_unique<FunctionHook>(location, detour);
-		if (!hook->create()) {
-			spdlog::error("Failed to create hook!");
-			return false;
-		}
-
+		// TU8 port: the return slot must be valid before the hook goes live. 1.23ca set it after create(); a game
+		// thread running through the site in between (create() even writes a log line) jumped to 0.
+		const uintptr_t prev_ret = *ret;
 		if (next_instruction_offset) {
 			*ret = location + next_instruction_offset;
 		}
 		else {
-			*ret = hook->get_original();
+			*ret = hook->get_original(); // the trampoline exists once MH_CreateHook succeeded
 		}
 		hook->set_ret_slot(ret); // TU8 port: checked by the crash report
+		if (!hook->create()) {
+			*ret = prev_ret;
+			spdlog::error("Failed to create hook!");
+			return false;
+		}
 		return true;
 	}
 
@@ -449,18 +466,21 @@ public:
 		printf("Installing absolute hook at location: %p\n", location);
 #endif
 		hook = std::make_unique<FunctionHook>(location, detour);
-		if (!hook->create()) {
-			spdlog::error("Failed to create hook!");
-			return false;
-		}
-
+		// TU8 port: the return slot must be valid before the hook goes live. 1.23ca set it after create(); a game
+		// thread running through the site in between (create() even writes a log line) jumped to 0.
+		const uintptr_t prev_ret = *ret;
 		if (next_instruction_offset) {
 			*ret = location + next_instruction_offset;
 		}
 		else {
-			*ret = hook->get_original();
+			*ret = hook->get_original(); // the trampoline exists once MH_CreateHook succeeded
 		}
 		hook->set_ret_slot(ret); // TU8 port: checked by the crash report
+		if (!hook->create()) {
+			*ret = prev_ret;
+			spdlog::error("Failed to create hook!");
+			return false;
+		}
 		return true;
 	}
 
