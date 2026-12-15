@@ -18,13 +18,13 @@ _Last updated: 2026-12-15 (session 2)._ Update this file at the end of every wor
    Separate startup race fixed too: `install_hook_*` set the return slot after enabling the hook (TU8.6 startup crash).
    Diagnostics removed after use (Kris): doppel trace, write-watchpoints, HookWatch. Kept: `crash_report.txt` (only
    written on a fault), last three trainer logs. History of the hunt: git log 2026-12-15 and PORTING rules 7-8.
-0a. **Friend (TU8.7?): infinite loading into the Void and Bloody Palace; missions load. Kris can't reproduce.**
-   JJC fixed for both. Main suspect: Turbo. Kris has `DeepTurbo_on=false`; the friend plays with Turbo on. TU8.2
-   replaced 1.23ca's turbo with 1.24h's: one hook on `mulss xmm1,[rbx+388h]` (+24B8465) that substitutes turbospeed
-   for the game's own time scale in every flow except cutscenes (and paused gameplay). 1.23ca's version only applied
-   turbo when its second hook's `state` (`[rsi+68h]` at TU6 +11736DD) was 0, a guard 1.24h dropped in "turbo cleanup";
-   if the game holds time scale at 0 while loading the Void/BP, turbo overrides that. Unconfirmed: next step is Kris
-   reproducing with Turbo on (logs readable here), plus the friend's version, enabled options and logs.
+0a. **Friend (TU8.7): infinite loading into the Void and Bloody Palace; missions load. Not Turbo** (Kris loads fine
+   with Turbo on; the friend still hangs with it off). Friend's logs (2026-12-15 15:03): TU8.7, no trainer errors,
+   REFramework c79beac same as Kris. **Difference: the friend runs `coop_trainer.dll` (Co-op Trainer) alongside ours;
+   Kris's plugins folder has only `sssiyan.dll`** (the dll isn't on his PC any more, only `coop_trainer_config.ini`).
+   Co-op trainer hooks `app.fsm2.mission.PlayerResourceUnload::update` (+1BD4300) through REFramework's HookManager; our
+   AOB list has no hook near it. Next: Kris reinstalls Co-op Trainer 1.3.19 and reproduces (then logs are readable
+   here); ask which trainer build the friend last had working with co-op, to bisect.
 0b. **Doppel weapon swap on recall: working (Kris, TU8.6), by the doppel's action id** (45..48 ComeBackDoppel/
    CreateDoppel; the 1.23ca r14 test was TU6 register luck). Not 100% consistent: the swap copies Vergil's
    `currentWeaponS` at the doppel's setAction, which the game updates a few frames after the weapon switch input.
