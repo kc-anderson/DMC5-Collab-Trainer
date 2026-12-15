@@ -1,4 +1,4 @@
-SSSiyan Collaborative Cheat Trainer v1.23ca - TU8 port (v1.23ca-TU8.5)
+SSSiyan Collaborative Cheat Trainer v1.23ca - TU8 port (v1.23ca-TU8.6)
 =====================================================================
 
 For the current Steam version of Devil May Cry 5 (TU8). Older game versions are not supported.

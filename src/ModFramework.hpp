@@ -94,7 +94,7 @@ private:
     enum PanelID_ : uint8_t;
     enum OptionID_ : uint8_t;
 
-    static constexpr char TRAINER_VERSION_STR[] = "v1.23ca-TU8.5"; // TU8 port release number after the dash
+    static constexpr char TRAINER_VERSION_STR[] = "v1.23ca-TU8.6"; // TU8 port release number after the dash
 
     void draw_ui();
     void draw_panels() const;
