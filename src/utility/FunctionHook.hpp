@@ -68,11 +68,13 @@ public:
     const void* owner() const { return m_owner; }
     const uintptr_t* ret_slot() const { return m_ret_slot; }
     uintptr_t ret_expected() const { return m_ret_expected; }
-    // Crash-time iteration: takes the registry lock only if it is free (the crashing thread may hold it).
-    template <typename F> static void for_each_hook_crash(F&& f) {
-        const bool locked = s_registry_mutex.try_lock();
+    // Iterates only if the registry lock is free: another thread may be adding hooks (vector reallocation), and in
+    // a crash handler the faulting thread may hold it. Returns false if it couldn't look.
+    template <typename F> static bool try_for_each_hook(F&& f) {
+        if (!s_registry_mutex.try_lock()) { return false; }
         for (auto* h : s_registry) { f(*h); }
-        if (locked) { s_registry_mutex.unlock(); }
+        s_registry_mutex.unlock();
+        return true;
     }
 
 private:

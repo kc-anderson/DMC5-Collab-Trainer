@@ -2,6 +2,8 @@
 #include <cstdio>
 #include <cstdarg>
 #include <cstring>
+#include <unordered_set>
+#include <spdlog/spdlog.h>
 
 #include "utility/FunctionHook.hpp"
 #include "Mod.hpp"
@@ -77,62 +79,70 @@ namespace {
         CloseHandle(f);
     }
 
+    // Where a hook's site really leads right now. Shared by the crash report and the periodic watchdog.
+    struct HookState {
+        const char* status = "ok";
+        uintptr_t relay = 0, final_dest = 0, ret_now = 0;
+        unsigned char site[8]{};
+        bool ret_changed = false, ret_null = false;
+        bool bad() const { return strcmp(status, "ok") != 0 || ret_changed || ret_null; }
+    };
+
+    HookState inspect(const FunctionHook& h) {
+        HookState st{};
+        const uintptr_t t = h.target();
+        if (t == 0) { st.status = "removed"; return st; }
+        if (!readable(t, 8)) { st.status = "SITE UNREADABLE"; return st; }
+        memcpy(st.site, (const void*)t, 8);
+        if (st.site[0] != 0xE9) {
+            st.status = "SITE NOT PATCHED";
+        } else {
+            st.relay = t + 5 + *(const int32_t*)(t + 1);
+            if (!readable(st.relay, 14)) {
+                st.status = "RELAY UNREADABLE";
+            } else {
+                const auto* r = (const unsigned char*)st.relay;
+                st.final_dest = (r[0] == 0xFF && r[1] == 0x25 && *(const int32_t*)(st.relay + 2) == 0)
+                    ? *(const uintptr_t*)(st.relay + 6) : st.relay;
+                if (st.final_dest != h.destination()) st.status = "DEST MISMATCH";
+            }
+        }
+        if (const uintptr_t* slot = h.ret_slot()) {
+            st.ret_now = *slot;
+            st.ret_changed = st.ret_now != h.ret_expected();
+            st.ret_null = st.ret_now == 0;
+        }
+        return st;
+    }
+
+    void owner_name(const FunctionHook& h, char* out, size_t n) {
+        if (!h.owner()) { strcpy_s(out, n, "?"); return; }
+        const auto name = static_cast<const Mod*>(h.owner())->get_name();
+        _snprintf_s(out, n, _TRUNCATE, "%.*s", (int)name.size(), name.data());
+    }
+
     void report_hooks() {
         w("\n-- trainer hooks (site bytes / where the site really jumps / return slot) --\n");
         unsigned total = 0, bad = 0;
-        FunctionHook::for_each_hook_crash([&](const FunctionHook& h) {
+        const bool looked = FunctionHook::try_for_each_hook([&](const FunctionHook& h) {
             ++total;
-            char s1[160], s2[160];
-            const uintptr_t t = h.target();
-            const char* owner = "?";
-            char ownerbuf[96];
-            if (h.owner()) {
-                const auto name = static_cast<const Mod*>(h.owner())->get_name();
-                _snprintf_s(ownerbuf, sizeof(ownerbuf), _TRUNCATE, "%.*s", (int)name.size(), name.data());
-                owner = ownerbuf;
-            }
-            if (t == 0) {
-                w("  [%s] removed/invalid hook object\n", owner);
-                return;
-            }
-            const char* status = "ok";
-            uintptr_t relay = 0, final_dest = 0;
-            unsigned char b[8]{};
-            if (!readable(t, 8)) {
-                status = "SITE UNREADABLE";
-            } else {
-                memcpy(b, (const void*)t, 8);
-                if (b[0] != 0xE9) {
-                    status = "SITE NOT PATCHED";
-                } else {
-                    relay = t + 5 + *(const int32_t*)(t + 1);
-                    if (!readable(relay, 14)) {
-                        status = "RELAY UNREADABLE";
-                    } else {
-                        const auto* r = (const unsigned char*)relay;
-                        if (r[0] == 0xFF && r[1] == 0x25 && *(const int32_t*)(relay + 2) == 0) {
-                            final_dest = *(const uintptr_t*)(relay + 6);
-                        } else {
-                            final_dest = relay; // direct jump to the detour (no relay)
-                        }
-                        if (final_dest != h.destination()) status = "DEST MISMATCH";
-                    }
-                }
-            }
-            const uintptr_t* slot = h.ret_slot();
-            const uintptr_t ret_now = slot ? *slot : 0;
-            const bool ret_bad = slot && ret_now != h.ret_expected();
-            if (strcmp(status, "ok") != 0 || ret_bad || (slot && ret_now == 0)) ++bad;
+            char s1[160], s2[160], owner[96];
+            owner_name(h, owner, sizeof(owner));
+            const HookState st = inspect(h);
+            if (st.bad()) ++bad;
+            const auto* b = st.site;
             w("  %-28s %-26s %02X %02X %02X %02X %02X %02X %02X %02X  relay=%llX dest=%llX (detour %llX) %s",
-                owner, sym(t, s1, sizeof(s1)), b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7],
-                (unsigned long long)relay, (unsigned long long)final_dest, (unsigned long long)h.destination(), status);
-            if (slot) {
-                w("  ret=%llX %s%s", (unsigned long long)ret_now, sym(ret_now, s2, sizeof(s2)),
-                    ret_bad ? "  RET CHANGED" : (ret_now == 0 ? "  RET NULL" : ""));
+                owner, sym(h.target(), s1, sizeof(s1)), b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7],
+                (unsigned long long)st.relay, (unsigned long long)st.final_dest, (unsigned long long)h.destination(),
+                st.status);
+            if (h.ret_slot()) {
+                w("  ret=%llX %s%s", (unsigned long long)st.ret_now, sym(st.ret_now, s2, sizeof(s2)),
+                    st.ret_changed ? "  RET CHANGED" : (st.ret_null ? "  RET NULL" : ""));
             }
             w("\n");
         });
-        w("  %u hooks, %u with problems\n", total, bad);
+        if (looked) w("  %u hooks, %u with problems\n", total, bad);
+        else w("  hook registry busy (another thread is adding hooks); not listed\n");
     }
 
     void write_report(EXCEPTION_POINTERS* ep) {
@@ -192,9 +202,8 @@ namespace {
         const HMODULE m = module_of(at);
         const bool exec = code == EXCEPTION_ACCESS_VIOLATION && er->NumberParameters >= 2 &&
             er->ExceptionInformation[0] == 8;
-        const bool null_data = code == EXCEPTION_ACCESS_VIOLATION && er->NumberParameters >= 2 &&
-            er->ExceptionInformation[1] < 0x10000 && m == GetModuleHandleA(nullptr);
-        if (!(exec || m == nullptr || m == g_self || null_data)) {
+        // Not: faults in game code. REFramework probes game code under SEH during startup (TU8.3 logged those).
+        if (!(exec || m == nullptr || m == g_self)) {
             return EXCEPTION_CONTINUE_SEARCH;
         }
         if (InterlockedIncrement(&g_reports) > MAX_REPORTS) {
@@ -220,4 +229,32 @@ void crashreport::install(const char* version) {
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
         (LPCSTR)&crashreport::install, &g_self);
     AddVectoredExceptionHandler(1, veh);
+}
+
+void crashreport::check_hooks_periodic() {
+    static ULONGLONG next = 0;
+    const ULONGLONG now = GetTickCount64();
+    if (now < next) return;
+    next = now + 1000;
+    static std::unordered_set<uintptr_t> reported;
+    unsigned checked = 0;
+    FunctionHook::try_for_each_hook([&](const FunctionHook& h) {
+        ++checked;
+        if (h.target() == 0 || reported.count(h.target())) return;
+        const HookState st = inspect(h);
+        if (!st.bad()) return;
+        reported.insert(h.target());
+        char owner[96], s1[160], s2[160];
+        owner_name(h, owner, sizeof(owner));
+        spdlog::error("[HookWatch] {} hook at {} changed: {} (site {:02X} {:02X} {:02X} {:02X} {:02X}, relay {:x} -> {:x}, "
+            "detour {:x}){}{}", owner, sym(h.target(), s1, sizeof(s1)), st.status, st.site[0], st.site[1], st.site[2],
+            st.site[3], st.site[4], st.relay, st.final_dest, h.destination(),
+            st.ret_changed ? ", return slot changed to " : (st.ret_null ? ", return slot is 0" : ""),
+            st.ret_changed ? sym(st.ret_now, s2, sizeof(s2)) : "");
+    });
+    static bool announced = false;
+    if (!announced && checked > 0) {
+        announced = true;
+        spdlog::info("[HookWatch] watching {} hooks (checked once a second; only changes are logged)", checked);
+    }
 }

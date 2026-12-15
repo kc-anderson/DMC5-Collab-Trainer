@@ -68,11 +68,15 @@ ModFramework::ModFramework()
     ::CreateDirectory(path(AOB_LIST_FILENAME).parent_path().string().c_str(), nullptr);
 
     // TU8 port: keep the previous session's log. Kris relaunches after a crash, and the log is truncated on start.
+    // Three generations: .prev.txt (last launch), .prev2.txt, .prev3.txt (the game can relaunch itself several times).
     {
-        std::string prev{ LOG_FILENAME };
-        const auto dot = prev.rfind(".txt");
-        prev = (dot == std::string::npos) ? prev + ".prev" : prev.substr(0, dot) + ".prev.txt";
-        ::CopyFileA(LOG_FILENAME, prev.c_str(), FALSE);
+        const std::string base{ LOG_FILENAME };
+        const auto dot = base.rfind(".txt");
+        const std::string stem = (dot == std::string::npos) ? base : base.substr(0, dot);
+        const std::string p1 = stem + ".prev.txt", p2 = stem + ".prev2.txt", p3 = stem + ".prev3.txt";
+        ::CopyFileA(p2.c_str(), p3.c_str(), FALSE);
+        ::CopyFileA(p1.c_str(), p2.c_str(), FALSE);
+        ::CopyFileA(LOG_FILENAME, p1.c_str(), FALSE);
     }
     m_logger = spdlog::basic_logger_mt("Collab Trainer", LOG_FILENAME, true);
 
@@ -554,6 +558,7 @@ void ModFramework::on_frame_d3d11() {
 
     if (m_error.empty() && m_game_data_initialized) {
         m_mods->on_frame();
+        crashreport::check_hooks_periodic(); // TU8 port: logs [HookWatch] when a hook's jump chain changes
     }
 
     draw_ui();
@@ -621,6 +626,7 @@ void ModFramework::on_frame_d3d12() {
 
     if (m_error.empty() && m_game_data_initialized) {
         m_mods->on_frame();
+        crashreport::check_hooks_periodic(); // TU8 port: logs [HookWatch] when a hook's jump chain changes
     }
 
     draw_ui();
