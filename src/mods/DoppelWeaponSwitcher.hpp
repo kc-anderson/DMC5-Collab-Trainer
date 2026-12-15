@@ -23,6 +23,8 @@ public:
   static uintptr_t doppelonlyjjdc_jmp_call;
   static uintptr_t doppelonlyjjdcteleport_jmp_ret;
   static uintptr_t doppelonlyjjdcteleport_jmp_call;
+  static uintptr_t setaction_fn;       // TU8: PlayerVergilPL.setAction(Actions, ...)
+  static uintptr_t spawncall_ret[4];   // TU8: returns of the summon/recall setAction call-site hooks
 
   static uintptr_t doppelidle1_jmp_ret;
   static uintptr_t doppelidle2_jmp_ret;
@@ -77,4 +79,5 @@ private:
   std::unique_ptr<FunctionHook> m_soundchargeend_hook;
   std::unique_ptr<FunctionHook> m_soundchargelevel1_hook;
   std::unique_ptr<FunctionHook> m_soundchargelevel2_hook;
+  std::unique_ptr<FunctionHook> m_spawncall_hook[4];
 };

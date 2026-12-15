@@ -19,6 +19,8 @@ uintptr_t DoppelWeaponSwitcher::doppelonlyjjdc_jmp_ret{NULL};
 uintptr_t DoppelWeaponSwitcher::doppelonlyjjdc_jmp_call{NULL};
 uintptr_t DoppelWeaponSwitcher::doppelonlyjjdcteleport_jmp_ret{NULL};
 uintptr_t DoppelWeaponSwitcher::doppelonlyjjdcteleport_jmp_call{NULL};
+uintptr_t DoppelWeaponSwitcher::setaction_fn{NULL};
+uintptr_t DoppelWeaponSwitcher::spawncall_ret[4]{};
 
 uintptr_t DoppelWeaponSwitcher::doppelidle1_jmp_ret{NULL};
 uintptr_t DoppelWeaponSwitcher::doppelidle2_jmp_ret{NULL};
@@ -54,9 +56,53 @@ uint32_t dws_tr_last_vergil_weapon{ 0 };
 uint32_t dws_tr_alt_set{ 0 };          // jjdcaltcheck wrote 1 (BeowulfCharge.isJust)
 uint32_t dws_tr_jjdc_set{ 0 };         // doppeljjdc set the flag (isJudgeMentCutJR)
 uint32_t dws_tr_fix_clear{ 0 };        // fixjdc cleared it (doppel JJdC)
+uint32_t dws_tr_last_action{ 0 };      // app.PlayerVergilPL.Actions of the last doppel setAction (esi)
+
+// TU8 port: "is the doppel being summoned or recalled?" The 1.23ca test was r14d == -1 or 0 at the doppel's
+// setAction. In PlayerVergilPL.setAction r14 is only loaded on the ShotAir (0x7D2) path; on every other path it is
+// whatever the caller left there. On TU6 the callers happened to leave 0/-1; on TU8 the recall path leaves a pointer,
+// so recall never swapped (Kris, TU8.4 trace: recall r14d = 0x0D4D2250). Instead, the four setAction calls in
+// generateDoppelGanger and comeBackDoppelGanger set dws_spawn_call around the call.
+uint8_t dws_spawn_call{ 0 };
+uint8_t dws_use_callsites{ 0 };        // 1 when all four call-site hooks are in; else the old r14 test is used
 bool      DoppelWeaponSwitcher::cheaton{NULL};
 // clang-format off
 // only in clang/icl mode on x64, sorry
+
+// TU8 port: setAction calls inside generateDoppelGanger / comeBackDoppelGanger (see dws_spawn_call).
+// The detour replays the 5-byte call with dws_spawn_call set; stack alignment is unchanged (entered by jmp).
+static naked void spawncall0_detour() {
+    __asm {
+        mov byte ptr [dws_spawn_call], 1
+        call qword ptr [DoppelWeaponSwitcher::setaction_fn]
+        mov byte ptr [dws_spawn_call], 0
+        jmp qword ptr [DoppelWeaponSwitcher::spawncall_ret]
+    }
+}
+static naked void spawncall1_detour() {
+    __asm {
+        mov byte ptr [dws_spawn_call], 1
+        call qword ptr [DoppelWeaponSwitcher::setaction_fn]
+        mov byte ptr [dws_spawn_call], 0
+        jmp qword ptr [DoppelWeaponSwitcher::spawncall_ret + 8]
+    }
+}
+static naked void spawncall2_detour() {
+    __asm {
+        mov byte ptr [dws_spawn_call], 1
+        call qword ptr [DoppelWeaponSwitcher::setaction_fn]
+        mov byte ptr [dws_spawn_call], 0
+        jmp qword ptr [DoppelWeaponSwitcher::spawncall_ret + 16]
+    }
+}
+static naked void spawncall3_detour() {
+    __asm {
+        mov byte ptr [dws_spawn_call], 1
+        call qword ptr [DoppelWeaponSwitcher::setaction_fn]
+        mov byte ptr [dws_spawn_call], 0
+        jmp qword ptr [DoppelWeaponSwitcher::spawncall_ret + 24]
+    }
+}
 
 static naked void updateweapon_detour() {
 	__asm {
@@ -82,13 +128,21 @@ static naked void updateweapon_detour() {
             je originalcode
             inc dword ptr [dws_tr_doppel_setaction]
             mov dword ptr [dws_tr_last_r14], r14d
+            mov dword ptr [dws_tr_last_action], esi
             //normal vergil
             mov r11, [PlayerTracker::vergilentity]
 
             //don't swap on just judgement cuts
             cmp byte ptr [justjdcflag], 1
-            //this confirms doppel is either being summoned or recalled, and prevents it changing on trick
             je skip_jjdc
+            //only when the doppel is being summoned or recalled (prevents it changing on trick)
+            cmp byte ptr [dws_use_callsites], 1
+            jne r14test
+            cmp byte ptr [dws_spawn_call], 1
+            je swapcondition
+            inc dword ptr [dws_tr_skip_r14]
+            jmp originalcode
+        r14test: // 1.23ca's test, only if the call-site hooks couldn't be installed (unknown exe)
             cmp r14d, 0xFFFFFFFF
             je swapcondition
             cmp r14d, 0x0
@@ -654,6 +708,37 @@ std::optional<std::string> DoppelWeaponSwitcher::on_initialize() {
   // TU8 port: derive the call targets from the call instructions' rel32 instead of fixed distances
   DoppelWeaponSwitcher::doppelonlyjjdc_jmp_call = doppelonlyjjdc_addr.value() + 5 + *(int32_t*)(doppelonlyjjdc_addr.value() + 1);
   DoppelWeaponSwitcher::doppelonlyjjdcteleport_jmp_call = doppelonlyjjdcteleport_addr.value() + 3 + 5 + *(int32_t*)(doppelonlyjjdcteleport_addr.value() + 4);
+
+  // TU8 port: recall/summon detection at the setAction calls in generateDoppelGanger / comeBackDoppelGanger.
+  // Sites are fixed TU8 offsets inside methods from the TU8 table; each must be a `call` to the same function, which
+  // must be PlayerVergilPL.setAction(Actions, ...) (+5BD9E0). Anything else: keep 1.23ca's r14 test.
+  {
+      const auto gen  = find_method_addr("app.PlayerVergilPL", "generateDoppelGanger");
+      const auto come = find_method_addr("app.PlayerVergilPL", "comeBackDoppelGanger");
+      if (gen && come) {
+          const uintptr_t sites[4]{ *gen + 0x426, *gen + 0x5F9, *come + 0x222, *come + 0x2EF };
+          void* detours[4]{ (void*)&spawncall0_detour, (void*)&spawncall1_detour, (void*)&spawncall2_detour, (void*)&spawncall3_detour };
+          std::unique_ptr<FunctionHook>* hooks[4]{ &m_spawncall_hook[0], &m_spawncall_hook[1], &m_spawncall_hook[2], &m_spawncall_hook[3] };
+          const uintptr_t expected = g_framework->get_module().as<uintptr_t>() + 0x5BD9E0; // TU8 PlayerVergilPL.setAction
+          bool ok = true;
+          for (auto site : sites) {
+              const uintptr_t target = site + 5 + *(int32_t*)(site + 1);
+              if (*(uint8_t*)site != 0xE8 || target != expected) {
+                  spdlog::error("[DoppelWeaponSwitcher] doppel setAction call site {:x} doesn't verify (byte {:02x}, target {:x})",
+                      site - g_framework->get_module().as<uintptr_t>(), *(uint8_t*)site, target);
+                  ok = false;
+              }
+          }
+          if (ok) {
+              DoppelWeaponSwitcher::setaction_fn = expected;
+              for (int i = 0; i < 4 && ok; ++i) {
+                  ok = install_hook_absolute(sites[i], *hooks[i], detours[i], &DoppelWeaponSwitcher::spawncall_ret[i], 5);
+              }
+          }
+          dws_use_callsites = ok ? 1 : 0;
+          spdlog::info("[DoppelWeaponSwitcher] summon/recall detection: {}", ok ? "setAction call sites (TU8)" : "1.23ca r14 test");
+      }
+  }
   /// <summary>
   /// Make the doppelganger use proper idle animations
   /// </summary>
@@ -768,10 +853,11 @@ static void trace_doppel_decisions() {
     if (std::equal(std::begin(now), std::end(now), std::begin(last)) && flag == last_flag) {
         return;
     }
-    spdlog::info("[DoppelWeaponSwitcher] trace: doppel setAction {} (swap {}, skip-jjdcflag {}, skip-r14 {}), last r14d {:x}, "
-        "vergil weapon at last swap {}, doppelweaponid {}, justjdcflag {} (set by alt {}, by jjdc {}, cleared {}), cheat {}",
-        now[0], now[1], now[2], now[3], now[7], now[8], DoppelWeaponSwitcher::doppelweaponid, flag ? 1 : 0, now[4], now[5],
-        now[6], DoppelWeaponSwitcher::cheaton ? 1 : 0);
+    spdlog::info("[DoppelWeaponSwitcher] trace: doppel setAction {} (swap {}, skip-jjdcflag {}, skip-not-summon/recall {}), "
+        "last action {} r14d {:x}, vergil weapon at last swap {}, doppelweaponid {}, justjdcflag {} (set by alt {}, by jjdc {}, "
+        "cleared {}), cheat {}, detection {}", now[0], now[1], now[2], now[3], dws_tr_last_action, now[7], now[8],
+        DoppelWeaponSwitcher::doppelweaponid, flag ? 1 : 0, now[4], now[5], now[6], DoppelWeaponSwitcher::cheaton ? 1 : 0,
+        dws_use_callsites ? "call sites" : "r14");
     std::copy(std::begin(now), std::end(now), std::begin(last));
     last_flag = flag;
 }
