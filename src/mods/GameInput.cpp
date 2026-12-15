@@ -429,6 +429,12 @@ std::optional<std::string> GameInput::on_initialize() {
     spdlog::error("[{}] failed to initialize", get_name());
     return "Failed to initialize clear release";
   }
+  // TU8 port: two JJC+Doppelganger crashes were these detours jumping through a return slot that held 0, with the hook
+  // chain intact (HookWatch). Hardware write-watchpoints catch whatever overwrites them (TU8Debug WatchJmpRet=1).
+  crashreport::watch_writes("GameInput::hold_jmp_ret", &GameInput::hold_jmp_ret);
+  crashreport::watch_writes("GameInput::press_jmp_ret", &GameInput::press_jmp_ret);
+  crashreport::watch_writes("GameInput::release_jmp_ret", &GameInput::release_jmp_ret);
+  crashreport::watch_writes("GameInput::clearhold_jmp_ret", &GameInput::clearhold_jmp_ret);
   return Mod::on_initialize();
 }
 
