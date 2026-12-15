@@ -62,7 +62,7 @@ if exist "!SRCPKG!\modinfo.ini" (
   > "!TESTPKG!\modinfo.ini" (
     echo name=SSSiyan Collaborative Cheat Trainer TU8 test
     echo description=1.23ca ported to TU8 - test build
-    echo version=v1.23ca-TU8.1
+    echo version=v1.23ca-TU8.2
     echo author=The Hitchhiker, SSSiyan, Dr. Penguin, Lidemi, DeepDarkKapustka, VPZadov, The Darkness.
   )
   set "RESULT=!RESULT! - test package: DMC5 Trainer TU8 test"

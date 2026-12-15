@@ -98,6 +98,11 @@ Full mapping evidence: `tools/data/statics_mapped.json`.
 - **EnemyFixes**: `cerberusThunderWave` hooked again. TU6 hooked `maxss xmm0,[rdi+24]` in `Em5700.generateThunderWave`.
   TU8 computes the same max as `movss xmm0,[rdi+24]; comiss xmm1,xmm0; ... cmovbe` (height in xmm1), so the hook is at
   `+0xFEE04B` (8 bytes) and the cheat path sets both xmm0 and xmm1 to `Character.groundPos.y` (`+0x3E4`, offset unchanged).
+- **DeepTurbo** (session 2): replaced by the 1.24h design, a single hook on `mulss xmm1,[rbx+388h]` at `+24B8465`.
+  The session-1 detour rewrite for the old `[rsi+68h]` site is gone with that site.
+- **DisplayEnemyHPInOrbs** (session 2): `jmp_cont` from the rel8 of the overwritten `jmp short` (= addr+7, `+249859C`).
+- **ChargeChecker** (session 2): Long Barrel branch reads `PlayerTracker::danteweapon` (= `PlayerDante+0x18B0`
+  `currentWeaponS`, verified in the TU8 field table; enum `app.PlayerDante.WeaponS` read from `il2cpp_dump.json`).
 - **SpardaWorkshop** enemy placer `0x1B9B852-3`; DanteSDTRework addr8; DanteSDTRegen; NoScreenShake; VergilAirTrick speedAcc.
 - **AssetSwapper / FileEditor** (ported end of session 1, untested): `setupCostumeList` hook from the method table
   (`0x380450`, new prologue). scroll_list at `0x37FBF1` in `updateCostumeList` (r15→r14; the 1.23ca detour's 8-byte

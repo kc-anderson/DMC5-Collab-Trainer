@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-14 (session 1, late)._ Update this file at the end of every working session.
+_Last updated: 2026-12-15 (session 2)._ Update this file at the end of every working session.
 
 ## Where things stand
 - The trainer **builds** (VS 2022 Build Tools + ClangCL, `build_tu8.bat`) and **loads** on TU8 with REFramework
@@ -8,7 +8,8 @@ _Last updated: 2026-12-14 (session 1, late)._ Update this file at the end of eve
 - No gameplay feature has been verified in game yet. Input is still being fixed (see open issues).
 
 ## Open issues (in priority order)
-0. **Crash: Just Judgement Cut with Doppelganger** (friend's report, Dec 15). Every option except Turbo was disabled.
+0. **Crash: Just Judgement Cut with Doppelganger** (friend's report, Dec 15). Session 2: no repro run yet (the PC's
+   newest logs/dumps predate the `faabd1c` build). Waiting for Kris's run on the current build. Every option except Turbo was disabled.
    Unknown which build the friend had, and no logs yet. Checked statically: all 16 DoppelWeaponSwitcher hook sites
    match TU6 instruction for instruction, including the registers/fields the detours read around them (`r13+0x17F0`,
    `rdi+0x1C3D`, `rdi+0x18B0`). If the friend's build is older than `bb8ac36`, the naked-asm `call [abs32]` bug is the
@@ -40,20 +41,28 @@ the 1.23ca package (pl0100/pl0130/pl0131 Dante body + ui2100 player-select portr
 by `build_tu8.bat`.
 Next: Kris/friend test reports.
 
-## Feature port from 1.24h (Kris: "we want to be the ultimate trainer"), planned for the next session
-1.24 added (upstream `3aa32ee`): Breaker Switcher V5 (`LuaDevilBreakerSwitcher` + `Scripts/BreakerSwitcher.lua`),
-Hold to Mash (`HoldToMash` + `Scripts/HoldToMash.lua`), Doppelganger weapons via Lua (`LuaDoppelWeaponSwitcher` +
-`Scripts/doppelweaponswitcher.lua`, `vergilloadweaponoverride.lua`), NeoBalrog (`BalrogScript.lua`), No One Takes
-Damage, Dante Long Barrel charge multiplier (`ChargeChecker`), menu Turbo, Taunt Selector updates, Enemy HP in Orbs
-changes (file exists in 1.23ca; diff it).
-The Lua-based ones need 1.24's embedded Lua runtime: `dependencies/lua`, `src/LuaMod.hpp`, `src/fw-imgui/ImGuiLua.*`,
-`Scripts/PlayerManipulator.lua`, `enumerator.lua`. That's a separate trainer Lua state, not REFramework's. Order:
-(1) native features (NoOneTakesDamage, ChargeChecker/Long Barrel, menu Turbo, Taunt Selector, HP in Orbs) adapted to
-1.23ca's hook API; (2) the Lua runtime + LuaMod base; (3) the Lua mods. Every new hook site must be verified on TU8
-(the 1.24 patterns are TU7). Caution: Kris said 1.24 *broke* doppel weapon switching. Keep 1.23ca's native
-DoppelWeaponSwitcher as default and add the Lua doppel weapons as a separate, optional mod.
- Specifically verify AssetSwapper (costume swap list in the costume select screen),
-Cerberus fight with Enemy Fixes on, doppel JCE/weapon switching.
+## Feature port from 1.24h (Kris: "we want to be the ultimate trainer")
+Work order: (1) native features, (2) Lua runtime + LuaMod base, (3) Lua mods. Keep 1.23ca's native
+DoppelWeaponSwitcher as default; the Lua doppel weapons are a separate optional mod (1.24's broke switching for Kris).
+
+**(1) Native features: done in session 2, build `TU8.2` (see Session log), untested in game.** Details and TU8
+verification in `UPSTREAM-1.24-TRIAGE.md` ("Features ported"): Long Barrel charge multiplier, Turbo rework (menu
+turbo), Enemy HP in Orbs continue address, Taunt Selector lists/dev names. "No One Takes Damage" needed nothing: 1.24h's
+logic is identical to 1.23ca's (inside AllOrNothing's detour).
+
+**(2)+(3) Lua: next.** Research notes (session 2 subagent, not yet verified line by line) in the session-2 log below.
+Key facts to verify before writing code:
+- 1.24's `LuaMod` does **not** run its own Lua VM: it asks REFramework for a script state through the plugin API
+  (`API::get()->param()->functions->create_script_state()`, plugin API minor 5), then runs a statically linked
+  Lua 5.4.3 + sol2 on REFramework's `lua_State`. That only works if REF's Lua build is ABI-compatible, and it needs
+  the trainer to export `reframework_plugin_initialize` (ours doesn't use the plugin API at all; REF logs "sssiyan has
+  no reframework_plugin_required_version"). Must check against REF nightly `c79beac`'s Lua version/struct layout.
+- New hooks needing TU8 verification: NeoBalrog `8B 91 CC 18 00 00 48 85 C0 0F 84 81` (`mov edx,[rcx+18CCh]`),
+  LuaDoppel `44 38 BF F0 17 00 00 75 5A` and `80 BA F0 17 00 00 00 48 8B BF` (pl0800 IsDoppel +0x17F0). 1.24 enables
+  detours per mod; our FunctionHooks are always live, so those unconditional detours need a cheaton gate.
+- `BreakerSwitcher.lua` looks up compiler-generated closure types `app.PlayerNero.<>c__DisplayClass1128_0/1130_0`
+  at load; if TU8 renumbered them, the script aborts before its main hook. Check against the TU8 dump.
+- HoldToMash: 1.24 comments out the native hook and moves the logic to Lua.
 
 ## Test priorities once input works
 Vergil air trick (`VergilAirTrick`, `VergilAirTrickNoSS`), Doppelganger weapon switching (`DoppelWeaponSwitcher`;
@@ -69,6 +78,9 @@ start, then everything else.
 - `PositionHooks` is not instantiated in 1.23ca and is ignored.
 
 ## Session log
+- **2026-12-15, session 2:** no JJC repro yet. Native 1.24h features ported (`172e3e4`..`ed3c654`). New CI check:
+  absolute `[disp32]` data operands (scan of the `faabd1c` dll found 7, all a dead null branch in EnemyDataSettings'
+  UI, fixed in the same push). Lua runtime research: notes above.
 - **2026-12-14, session 1:** repo analysis, TU6/TU8 binary matching pipeline, 74 patterns re-derived, ~40 statics
   remapped, name-resolved hooks, soft-fail init, AOB cache verification, DX11 crash fix, boot-race fixes, input
   bisect. Repo created; history = upstream `6bd6dec` + port commits.
