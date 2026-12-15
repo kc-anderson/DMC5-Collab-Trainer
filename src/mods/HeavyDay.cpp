@@ -845,6 +845,16 @@ std::optional<std::string> HeavyDay::on_initialize() {
         return "Failed to initialize dantefix";
     }
 
+    // TU8 port: je/ja targets from the instructions' rel32, read before these hooks overwrite them (TU8.1-TU8.6 read
+    // them afterwards; styleenable2's rel32 at +2 was inside MinHook's jmp, so its ja target was garbage).
+    const auto se1_je = rel_target(styleenable1_addr.value() + 5, 4, styleenable1_addr.value() + 3 + 6);
+    const auto se2_ja = rel_target(styleenable2_addr.value() + 2, 4, styleenable2_addr.value() + 6);
+    if (!se1_je || !se2_ja) {
+        return "HeavyDay: styleenable jump targets unreadable";
+    }
+    HeavyDay::styleenable1_jmp_je = *se1_je;
+    HeavyDay::styleenable2_jmp_ja = *se2_ja;
+
     if (!install_hook_absolute(styleenable1_addr.value(), m_styleenable1_hook,
         &styleenable1_detour, &styleenable1_jmp_ret, 9)) {
         //  return a error string in case something goes wrong
@@ -861,8 +871,6 @@ std::optional<std::string> HeavyDay::on_initialize() {
     HeavyDay::enemystep_je_ret = enemystep_addr.value() + 0xB2;
     HeavyDay::dtenable_ja_ret  = dtenable_addr.value() + 0x166;
     
-    HeavyDay::styleenable1_jmp_je = styleenable1_addr.value() + 3 + 6 + *(int32_t*)(styleenable1_addr.value() + 5); // je target
-    HeavyDay::styleenable2_jmp_ja = styleenable2_addr.value() + 6 + *(int32_t*)(styleenable2_addr.value() + 2);     // ja target
   return Mod::on_initialize();
 }
 

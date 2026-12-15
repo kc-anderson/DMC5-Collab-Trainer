@@ -328,6 +328,14 @@ std::optional<std::string> FileEditor::on_initialize() {
       return "Failed to initialize m_scroll_list_hook";
   }
 
+  // TU8 port: jge target from the rel8 at +4, read before the hook overwrites it (TU8.1-TU8.6 read it afterwards,
+  // i.e. a byte of MinHook's jmp). TU6 used a fixed +0x5B, which TU8 happens to keep.
+  const auto costume_list_jge = rel_target(costume_list_addr.value() + 4, 1, costume_list_addr.value() + 5);
+  if (!costume_list_jge) {
+      return "costume_list jge target unreadable";
+  }
+  FileEditor::m_costume_list_jnl_ret = *costume_list_jge;
+
   // This constrols the information of each costume slot in the selection menu
   if (!install_hook_absolute(costume_list_addr.value(), m_costume_list_hook, &costume_list_detour, &m_costume_list_jmp_ret, 12)) {
       //return an error string in case something goes wrong
@@ -335,8 +343,6 @@ std::optional<std::string> FileEditor::on_initialize() {
       return "Failed to initialize m_costume_list_hook";
   }
 
-  // TU8 port: jge target from the rel8 at +3 (TU6 used a fixed +0x5B, which TU8 happens to keep)
-  FileEditor::m_costume_list_jnl_ret = costume_list_addr.value() + 5 + *(int8_t*)(costume_list_addr.value() + 4);
 
   m_file_loader_hook = std::make_unique<FunctionHook>(*file_loader_fn, (uintptr_t)&FileEditor::file_loader_internal);
   m_costume_list_maker_hook = std::make_unique<FunctionHook>(*costume_list_maker_fn, (uintptr_t)&FileEditor::costume_list_maker_internal);

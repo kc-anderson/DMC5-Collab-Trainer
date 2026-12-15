@@ -68,6 +68,16 @@ public:
     const void* owner() const { return m_owner; }
     const uintptr_t* ret_slot() const { return m_ret_slot; }
     uintptr_t ret_expected() const { return m_ret_expected; }
+    // True if a registered hook's 5-byte jmp overlaps [addr, addr+size): those bytes are no longer the game's.
+    static bool patched_bytes(uintptr_t addr, size_t size) {
+        std::scoped_lock __{ s_registry_mutex };
+        for (auto* h : s_registry) {
+            const uintptr_t t = h->m_target;
+            if (t != 0 && addr < t + 5 && t < addr + size) return true;
+        }
+        return false;
+    }
+
     // Iterates only if the registry lock is free: another thread may be adding hooks (vector reallocation), and in
     // a crash handler the faulting thread may hold it. Returns false if it couldn't look.
     template <typename F> static bool try_for_each_hook(F&& f) {
