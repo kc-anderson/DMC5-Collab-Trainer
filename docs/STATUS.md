@@ -25,6 +25,10 @@ _Last updated: 2026-12-15 (session 2)._ Update this file at the end of every wor
    Co-op trainer hooks `app.fsm2.mission.PlayerResourceUnload::update` (+1BD4300) through REFramework's HookManager; our
    AOB list has no hook near it. Next: Kris reinstalls Co-op Trainer 1.3.19 and reproduces (then logs are readable
    here); ask which trainer build the friend last had working with co-op, to bisect.
+   **Update:** Kris loads the Void fine *with* Co-op Trainer too. Friend has no Lua scripts or other mods (REF log), so
+   the difference is his trainer options (`DMC5_fw_config.ini`) or what he loads in with (character, Void vs BP
+   settings, co-op session). Asked for his config, character/mode, last working build; quick bisect for him: move
+   `DMC5_fw_config.ini` away (all options default) and retry.
 0b. **Doppel weapon swap on recall: working (Kris, TU8.6), by the doppel's action id** (45..48 ComeBackDoppel/
    CreateDoppel; the 1.23ca r14 test was TU6 register luck). Not 100% consistent: the swap copies Vergil's
    `currentWeaponS` at the doppel's setAction, which the game updates a few frames after the weapon switch input.
