@@ -90,7 +90,10 @@ bool D3D11Hook::hook() {
 }
 
 bool D3D11Hook::unhook() {
-	if (m_present_hook->remove() && m_resize_buffers_hook->remove()) {
+	// TU8 port: hook() refuses to hook when REFramework already owns DXGI, leaving these null (crash on DX11 in TU8.3)
+	const bool present_ok = !m_present_hook || m_present_hook->remove();
+	const bool resize_ok  = !m_resize_buffers_hook || m_resize_buffers_hook->remove();
+	if (present_ok && resize_ok) {
 		m_hooked = false;
 		return true;
 	}

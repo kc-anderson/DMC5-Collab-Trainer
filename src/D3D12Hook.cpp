@@ -195,7 +195,11 @@ bool D3D12Hook::hook() {
 }
 
 bool D3D12Hook::unhook() {
-    if (m_present_hook->remove() && m_resize_buffers_hook->remove() && m_resize_target_hook->remove() /*&& m_create_swap_chain_hook->remove()*/) {
+    // TU8 port: tolerate hooks that were never created (hook() can fail before creating all of them)
+    const bool present_ok = !m_present_hook || m_present_hook->remove();
+    const bool resize_ok  = !m_resize_buffers_hook || m_resize_buffers_hook->remove();
+    const bool target_ok  = !m_resize_target_hook || m_resize_target_hook->remove();
+    if (present_ok && resize_ok && target_ok /*&& m_create_swap_chain_hook->remove()*/) {
         m_hooked = false;
         return true;
     }
