@@ -222,16 +222,48 @@ static naked void detour() {
         jmp retcode
 
     randomstagestart:
-        push rax
-		sub rsp, 0x20 // Shadow space
+        // next_floor() can run std::mt19937, whose clang build saves xmm6-8 with movdqa:
+        // the stack must be 16-byte aligned at the call (TU8.7 crashed here with Endless,
+        // the only path that draws a number inside this hook). Align explicitly and keep
+        // the volatile registers; rax is reloaded at retcode.
+        push rbp
+        mov rbp, rsp
+        push rcx
+        push rdx
+        push r8
+        push r9
+        push r10
+        push r11
+        and rsp, -16
+        sub rsp, 0x60
+        movdqu [rsp], xmm0
+        movdqu [rsp+0x10], xmm1
+        movdqu [rsp+0x20], xmm2
+        movdqu [rsp+0x30], xmm3
+        movdqu [rsp+0x40], xmm4
+        movdqu [rsp+0x50], xmm5
+        sub rsp, 0x20 // shadow space
         call BpStageJump::next_floor
-		Add rsp, 0x20
-        mov [rbx+68h], al
-        pop rax
+        add rsp, 0x20
+        mov [rbx+68h], eax
+        movdqu xmm0, [rsp]
+        movdqu xmm1, [rsp+0x10]
+        movdqu xmm2, [rsp+0x20]
+        movdqu xmm3, [rsp+0x30]
+        movdqu xmm4, [rsp+0x40]
+        movdqu xmm5, [rsp+0x50]
+        lea rsp, [rbp-0x30]
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rdx
+        pop rcx
+        pop rbp
         jmp retcode
 
     code:
-        inc byte ptr [rbx+68h]
+        inc dword ptr [rbx+68h] // game: FF 43 68 inc dword ptr [rbx+68h]
     retcode:
         mov rax, [rdi+50h]
         jmp qword ptr [BpStageJump::jmp_ret]
@@ -265,13 +297,18 @@ std::optional<std::string> BpStageJump::on_initialize() {
     return "Unable to find BpStageJump pattern.";
   }
 
+  // jne rel8 at +4 (next instruction +5): read it before the hook overwrites it (TU8 +3C01CB -> +3C01D0)
+  auto jne_target = rel_target(addr.value() + 4, 1, addr.value() + 5);
+  if (!jne_target) {
+    return "Unable to read BpStageJump jne target.";
+  }
+  BpStageJump::jmp_jne = jne_target.value();
+
   if (!install_hook_absolute(addr.value(), m_function_hook, &detour, &jmp_ret, 12)) {
     //return a error string in case something goes wrong
     spdlog::error("[{}] failed to initialize", get_name());
     return "Failed to initialize BpStageJump";
   }
-
-  BpStageJump::jmp_jne = addr.value() + 8;
 
   // might as well randomize seed on boot
   seed = std::random_device{}(); // Get a random seed from the OS

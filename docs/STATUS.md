@@ -1,14 +1,22 @@
 # Status
 
-_Last updated: 2026-12-15 (session 2)._ Update this file at the end of every working session.
+_Last updated: 2026-12-16 (session 2, TU8.8)._ Update this file at the end of every working session.
 
 ## Where things stand
 - The trainer **builds** (VS 2022 Build Tools + ClangCL, `build_tu8.bat`) and **loads** on TU8 with REFramework
   nightly `c79beac` on **DX12**. 152 of 153 mods initialise; only `AssetSwapper` (FileEditor) is disabled.
-- No gameplay feature has been verified in game yet. Input is still being fixed (see open issues).
+- Verified in game (Kris/friend): input, Dante style switching, JJC with Doppelganger (TU8.7), doppel recall weapon
+  swap, Void/BP loading, Turbo, co-op DLL coexistence for loading. Everything else: see "Awaiting test" below.
+- Last built/synced code rev: see WORKFLOW.md. Current build: `v1.23ca-TU8.8`.
 
 ## Open issues (in priority order)
-0. **Crash: Just Judgement Cut with Doppelganger: root cause found, fixed in TU8.7 (awaiting Kris's test).**
+00. **Crash: BP randomizer "Truly Random Palace" + Endless on loading a floor: fixed in TU8.8 (awaiting test).**
+   BpStageJump's `randomstagestart` detour called `next_floor()` with rsp ≡ 0 mod 16 at callee entry (hook site in
+   `BloodyPalaceManager.updateFloorInit` +3C01C8 has rsp 16-aligned; detour did `push rax; sub rsp,20h`). Endless is
+   the only path that draws `std::mt19937` inside the hook; clang vectorises its twist and saves xmm6-8 with `movdqa
+   [rsp+..]` → #GP. Detour now aligns rsp explicitly, keeps rcx/rdx/r8-r11/xmm0-5, writes the full dword. The MSVC
+   1.23ca build probably didn't vectorise it, hence no upstream reports. PORTING rule 10.
+0. **Crash: Just Judgement Cut with Doppelganger: fixed in TU8.7, confirmed by Kris and his friend.**
    DoppelWeaponSwitcher's JJdC detours call `judgementCutCancel` (+5C7750) and `comeBackDoppelGanger` (+5C7370)
    through targets that session 1 derived from the calls' rel32, but read *after* installing the hooks over those
    bytes (MinHook's jmp). TU8.6's crash report showed `doppelonlyjjdc_jmp_call` = MinHook relay page and
@@ -63,27 +71,20 @@ verification in `UPSTREAM-1.24-TRIAGE.md` ("Features ported"): Long Barrel charg
 turbo), Enemy HP in Orbs continue address, Taunt Selector lists/dev names. "No One Takes Damage" needed nothing: 1.24h's
 logic is identical to 1.23ca's (inside AllOrNothing's detour).
 
-**(2)+(3) Lua: next.** Research notes (session 2 subagent, not yet verified line by line) in the session-2 log below.
-Key facts to verify before writing code:
-- (Verified in 1.24h source: `LuaMod.hpp:24`, `Main.cpp:77`, `dependencies/lua` = 5.4.3.) 1.24's `LuaMod` does **not** run its own Lua VM: it asks REFramework for a script state through the plugin API
-  (`API::get()->param()->functions->create_script_state()`, plugin API minor 5), then runs a statically linked
-  Lua 5.4.3 + sol2 on REFramework's `lua_State`. That only works if REF's Lua build is ABI-compatible, and it needs
-  the trainer to export `reframework_plugin_initialize` (ours doesn't use the plugin API at all; REF logs "sssiyan has
-  no reframework_plugin_required_version"). **Checked: REF `c79beac`'s dinput8.dll contains Lua 5.4.3**, the same
-  version 1.24h bundles, so the approach is viable (remaining risk: compiler/luaconf differences; scripts only use
-  plain imgui calls, no shared sol usertypes).
-- Plan: L1 = runtime (LuaMod, ImGuiLua, plugin entry with null-safe callbacks, Lua 5.4.3 + sol2 in CMake) + Hold to
-  Mash (no native detours) to prove it; L2 = Breaker Switcher V5 (strip the closure-type lines) + NeoBalrog (verify
-  its detour on TU8, add a cheaton gate). **Lua Doppelganger Weapons dropped** (Kris, 2026-12-15): 1.24h's
-  LuaDoppelWeaponSwitcher has the identical description; it's a Lua rewrite of the same feature, broke weapon
-  switching for Kris on 1.24, and the native one now works on TU8 (recall swap + JJC fixed). Every type/method name in the scripts checked against the TU8
-  dump before shipping.
-- New hooks needing TU8 verification: NeoBalrog `8B 91 CC 18 00 00 48 85 C0 0F 84 81` (`mov edx,[rcx+18CCh]`),
-  LuaDoppel `44 38 BF F0 17 00 00 75 5A` and `80 BA F0 17 00 00 00 48 8B BF` (pl0800 IsDoppel +0x17F0). 1.24 enables
-  detours per mod; our FunctionHooks are always live, so those unconditional detours need a cheaton gate.
-- `BreakerSwitcher.lua` looks up compiler-generated closure types `app.PlayerNero.<>c__DisplayClass1128_0/1130_0`
-  at load; if TU8 renumbered them, the script aborts before its main hook. Check against the TU8 dump.
-- HoldToMash: 1.24 comments out the native hook and moves the logic to Lua.
+**(2)+(3) Lua: dropped (Kris, 2026-12-16: "whatever is the cheapest that gets the trainer fully working").**
+The 1.24h Lua runtime would need REF plugin-API plumbing, a statically linked Lua 5.4.3 + sol2 on REF's state, and
+TU8 checks of every script, for little gain: Doppelganger Weapons = same feature as the working native mod; Hold to
+Mash and Breaker Switcher already exist natively in 1.23ca (V5 adds only "disable diagonal slots"; Lua HoldToMash adds
+per-move sliders/activation type). Only **NeoBalrog** is new. Open question to Kris: port it later as a standalone
+REF autorun script plus a small native toggle for its patch (`8B 91 CC 18 00 00 48 85 C0 0F 84 81`,
+`mov edx,[rcx+18CCh]` → `mov edx,1`; verify on TU8 first), or drop it.
+
+## Awaiting test (Kris)
+- TU8.2 features: Long Barrel charge multiplier, Turbo menu speed / normal speed while paused, Taunt Selector + dev
+  names, Enemy HP in Orbs.
+- TU8.7: Asset Swapper costume list; HeavyDay (PvP styles) with the co-op DLL.
+- Native Hold to Mash and Breaker Switcher on TU8.
+- TU8.8: BP randomizer, Truly Random Palace + Endless.
 
 ## Test priorities once input works
 Vergil air trick (`VergilAirTrick`, `VergilAirTrickNoSS`), Doppelganger weapon switching (`DoppelWeaponSwitcher`;
@@ -99,6 +100,10 @@ start, then everything else.
 - `PositionHooks` is not instantiated in 1.23ca and is ignored.
 
 ## Session log
+- **2026-12-16, session 2 (cont.):** JJC fix confirmed. Friend's Void/BP infinite load = his model mods. Lua runtime
+  dropped. BP Endless crash: misaligned stack in BpStageJump detour (TU8.8). Audit of all naked detours calling C++:
+  DMC3JCE (can_execute/use_default_behaviour), JCENoMotivationLimit, LDK set_hitvfxstate also call with an odd
+  alignment, but their callees are leaf checks of globals (no SSE spills), so left as upstream.
 - **2026-12-15, session 2:** no JJC repro yet. Native 1.24h features ported (`172e3e4`..`ed3c654`). New CI check:
   absolute `[disp32]` data operands (scan of the `faabd1c` dll found 7, all a dead null branch in EnemyDataSettings'
   UI, fixed in the same push). Lua runtime research: notes above.

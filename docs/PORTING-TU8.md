@@ -49,6 +49,11 @@
    which refuses if a registered hook already overlaps the bytes.
 8. `install_hook_*` writes the return slot before enabling the hook (1.23ca did it after; startup race to 0).
 9. A function used through `find_method_addr` needs its entry in the Mod.hpp TU8 table; the syntax gate can't tell.
+10. **A naked detour that calls compiled C++ must align rsp to 16 at the call** (and give 32 bytes of shadow space,
+   and keep the volatile registers the game still uses). Mid-function hook sites normally have rsp ≡ 0 mod 16, so the
+   detour's pushes + `sub rsp` must total a multiple of 16; safest is `push rbp; mov rbp,rsp; ...; and rsp,-16`.
+   Our clang build vectorises more than MSVC did (e.g. `std::mt19937` saves xmm6-8 with `movdqa`), so a misalignment
+   that was harmless in 1.23ca can #GP now (BpStageJump Endless, TU8.8).
 
 ## Managed methods resolved by fixed TU8 RVA (`Mod.hpp` table)
 | Type::Method | TU8 RVA |
