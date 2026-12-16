@@ -30,7 +30,7 @@
    name and `cat` them into place.
 5. Verify with `sha1sum` on both sides. Only then tell Kris to build.
 
-Last synced rev: **`ddc9007`** (2026-12-15, `tu8_22.patch`, v1.23ca-TU8.7). Sync now uses `git apply` of `git diff --binary`
+Last synced rev: **`1da6102`** (2026-12-16, `tu8_23.patch`, v1.23ca-TU8.8). Sync now uses `git apply` of `git diff --binary`
 (handles new files) in a scratch git dir on the PC, then `cat` back. The build folder holds only build inputs (no `docs/`,
 `tools/`; its `.github/` copy is stale and unused), so diff with `-- src build_tu8.bat package CMakeLists.txt dependencies`.
 
